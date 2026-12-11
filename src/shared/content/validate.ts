@@ -1,4 +1,5 @@
 import { FORMAT_VERSION, manifestSchema, testSchema } from './schema'
+import { sectionParts } from './parts'
 import type { Manifest, QuestionGroup, Test } from './schema'
 
 export { isSafeRelativePath } from './schema'
@@ -48,10 +49,17 @@ export function partNumbers(p: { groups: QuestionGroup[] }): number[] {
   return p.groups.flatMap(groupNumbers)
 }
 
-export function isReadingExamEligible(t: Test): boolean {
-  if (!t.reading) return false
-  const numbers = t.reading.passages.flatMap(partNumbers).sort(numeric)
+function isFullExam(parts: { groups: QuestionGroup[] }[]): boolean {
+  const numbers = parts.flatMap(partNumbers).sort(numeric)
   return numbers.length === 40 && numbers.every((n, i) => n === i + 1)
+}
+
+export function isReadingExamEligible(t: Test): boolean {
+  return t.reading !== undefined && isFullExam(t.reading.passages)
+}
+
+export function isListeningExamEligible(t: Test): boolean {
+  return t.listening?.parts.length === 4 && isFullExam(t.listening.parts)
 }
 
 function placeholders(texts: string[]): string[] {
@@ -149,19 +157,23 @@ function checkGroup(g: QuestionGroup, path: string): string[] {
   return errors
 }
 
+const partLists = { reading: 'passages', listening: 'parts' } as const
+
 function checkTest(test: Test): string[] {
   const errors: string[] = []
-  const seen = new Set<number>()
-  test.reading?.passages.forEach((passage, pi) => {
-    passage.groups.forEach((group, gi) => {
-      const path = `reading.passages[${pi}].groups[${gi}]`
-      errors.push(...checkGroup(group, path))
-      for (const n of groupNumbers(group)) {
-        if (seen.has(n)) errors.push(`${path}: duplicate question ${n}`)
-        seen.add(n)
-      }
+  for (const section of ['reading', 'listening'] as const) {
+    const seen = new Set<number>()
+    sectionParts(test, section).forEach((part, pi) => {
+      part.groups.forEach((group, gi) => {
+        const path = `${section}.${partLists[section]}[${pi}].groups[${gi}]`
+        errors.push(...checkGroup(group, path))
+        for (const n of groupNumbers(group)) {
+          if (seen.has(n)) errors.push(`${path}: duplicate question ${n}`)
+          seen.add(n)
+        }
+      })
     })
-  })
+  }
   return errors
 }
 

@@ -60,8 +60,9 @@ hand, see "Publishing".
 `kind` is `academic` or `general`. Unknown keys are rejected. A `formatVersion` above 1 is
 reported as "This test needs a newer app version".
 
-Question numbers must be unique across the whole test. A test counts as a full exam only when
-its numbers are exactly 1 to 40.
+Question numbers must be unique within a section (reading and listening are numbered
+independently). A section counts as a full exam only when its numbers are exactly 1 to 40; for
+listening it must also have exactly 4 parts.
 
 ### Passage blocks
 
@@ -154,6 +155,44 @@ accepted answers. An optional word goes in brackets: `"(the) river"` accepts bot
 
 `wordLimit.maxWords` is the most words an answer may have. `allowNumber` says whether a number
 counts as an allowed answer. Both are shown in the instructions and used when checking.
+
+## Listening
+
+Add a `listening` object next to `reading`. Each part has an audio file, an optional transcript
+and question groups (the same group types as in reading).
+
+```json
+"listening": {
+  "parts": [
+    {
+      "id": "l1",
+      "title": "Part 1",
+      "audio": { "src": "audio/part1.m4a", "durationSec": 410 },
+      "transcript": [
+        { "id": "t1", "type": "paragraph", "label": "Clerk", "text": "Good morning, library." }
+      ],
+      "groups": [
+        {
+          "id": "g1",
+          "type": "gap-fill",
+          "instructions": "Write ONE WORD for each answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": false },
+          "layout": "text",
+          "lines": ["The library opens at {{1}}."],
+          "answers": { "1": ["nine"] }
+        }
+      ]
+    }
+  ]
+}
+```
+
+`audio.src` is relative to the test folder and must be an `.m4a` or `.mp3` file listed in the
+manifest `files`. The `transcript` uses the same blocks as passages and is shown after the
+student checks their answers.
+
+`durationSec` (above 0) sets the exam timer: the time limit is the sum of all part durations
+plus 2 minutes at the end to review answers. The timer runs during the audio and the review.
 
 ## Publishing
 

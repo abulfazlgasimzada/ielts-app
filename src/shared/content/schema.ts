@@ -150,6 +150,21 @@ const passageSchema = z.strictObject({
   groups: z.array(questionGroupSchema)
 })
 
+const audioSchema = z.strictObject({
+  src: safePath.refine((p) => /\.(m4a|mp3)$/i.test(p), {
+    message: 'audio must be an .m4a or .mp3 file'
+  }),
+  durationSec: z.number().positive()
+})
+
+const listeningPartSchema = z.strictObject({
+  id: z.string(),
+  title: z.string(),
+  audio: audioSchema,
+  transcript: z.array(blockSchema).optional(),
+  groups: z.array(questionGroupSchema)
+})
+
 const testKind = z.enum(['academic', 'general'])
 
 export const testSchema = z.strictObject({
@@ -157,7 +172,8 @@ export const testSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string(),
   kind: testKind,
-  reading: z.strictObject({ passages: z.array(passageSchema).min(1) }).optional()
+  reading: z.strictObject({ passages: z.array(passageSchema).min(1) }).optional(),
+  listening: z.strictObject({ parts: z.array(listeningPartSchema).min(1) }).optional()
 })
 
 const manifestFileSchema = z.strictObject({
@@ -185,6 +201,7 @@ export type WordLimit = z.infer<typeof wordLimitSchema>
 export type Block = z.infer<typeof blockSchema>
 export type QuestionGroup = z.infer<typeof questionGroupSchema>
 export type Passage = z.infer<typeof passageSchema>
+export type ListeningPart = z.infer<typeof listeningPartSchema>
 export type Test = z.infer<typeof testSchema>
 export type ManifestFile = z.infer<typeof manifestFileSchema>
 export type ManifestEntry = z.infer<typeof manifestEntrySchema>

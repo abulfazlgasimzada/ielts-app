@@ -2,7 +2,14 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { validateManifest, validateTest } from '../src/shared/content/validate'
-import type { Manifest, ManifestEntry, ManifestFile, Test } from '../src/shared/content/schema'
+import type {
+  Block,
+  Manifest,
+  ManifestEntry,
+  ManifestFile,
+  QuestionGroup,
+  Test
+} from '../src/shared/content/schema'
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -55,19 +62,37 @@ function checkFiles(root: string, files: ManifestFile[]): string[] {
 }
 
 function imageSources(test: Test): string[] {
-  return (test.reading?.passages ?? []).flatMap((passage) => [
-    ...passage.blocks.flatMap((block) => (block.type === 'image' ? [block.src] : [])),
-    ...passage.groups.flatMap((group) => (group.type === 'diagram-label' ? [group.image.src] : []))
-  ])
+  const fromBlocks = (blocks: Block[]): string[] =>
+    blocks.flatMap((block) => (block.type === 'image' ? [block.src] : []))
+  const fromGroups = (groups: QuestionGroup[]): string[] =>
+    groups.flatMap((group) => (group.type === 'diagram-label' ? [group.image.src] : []))
+  return [
+    ...(test.reading?.passages ?? []).flatMap((passage) => [
+      ...fromBlocks(passage.blocks),
+      ...fromGroups(passage.groups)
+    ]),
+    ...(test.listening?.parts ?? []).flatMap((part) => [
+      ...fromBlocks(part.transcript ?? []),
+      ...fromGroups(part.groups)
+    ])
+  ]
 }
 
-function checkImages(root: string, entry: ManifestEntry, test: Test): string[] {
+function audioSources(test: Test): string[] {
+  return (test.listening?.parts ?? []).map((part) => part.audio.src)
+}
+
+function checkAssets(root: string, entry: ManifestEntry, test: Test): string[] {
   const listed = entry.files.map((file) => file.path)
-  return imageSources(test).flatMap((src) => {
+  const check = (kind: string, src: string): string[] => {
     const path = `tests/${entry.id}/${src}`
-    if (!existsSync(join(root, path))) return [`missing image: ${src}`]
-    return listed.includes(path) ? [] : [`image not in manifest files: ${src}`]
-  })
+    if (!existsSync(join(root, path))) return [`missing ${kind}: ${src}`]
+    return listed.includes(path) ? [] : [`${kind} not in manifest files: ${src}`]
+  }
+  return [
+    ...imageSources(test).flatMap((src) => check('image', src)),
+    ...audioSources(test).flatMap((src) => check('audio', src))
+  ]
 }
 
 function checkTestFile(root: string, entry: ManifestEntry): string[] {
@@ -83,7 +108,7 @@ function checkTestFile(root: string, entry: ManifestEntry): string[] {
   const result = validateTest(json)
   if (!result.ok) return result.errors
   if (result.test.id !== id) return [`id: test says "${result.test.id}", manifest says "${id}"`]
-  return checkImages(root, entry, result.test)
+  return checkAssets(root, entry, result.test)
 }
 
 function validateManifestShape(json: unknown): Manifest | null {
