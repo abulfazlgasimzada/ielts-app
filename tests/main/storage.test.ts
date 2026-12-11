@@ -62,7 +62,19 @@ function attempt(id: string, updatedAt: string, finished = false): Attempt {
     mode: 'practice',
     createdAt: updatedAt,
     updatedAt,
-    session: { any: 'thing' },
+    session: {
+      mode: 'practice',
+      passageIds: ['p1'],
+      status: 'running',
+      timeLimitMs: null,
+      remainingMs: null,
+      responses: {},
+      flagged: [],
+      checkedPassageIds: [],
+      currentPassageIndex: 0,
+      currentQuestion: 1,
+      annotations: []
+    },
     result: finished ? { raw: 1, total: 2, band: null } : null
   }
 }
