@@ -58,31 +58,21 @@
             },
             "layout": "text",
             "lines": [
-              "At first, fires were burned in {{1}} on top of stone towers.",
+              "In the earliest stone towers, fires were burned in {{1}} at the top.",
               "In many places wood was later replaced by {{2}}, but both fuels made a lot of smoke.",
               "A lamp with a hollow wick allowed {{3}} to reach the centre of the flame.",
               "A new lens was built from {{4}} of glass, which bent the light into a single beam.",
               "The lens was turned by a clockwork motor driven by a falling {{5}}."
             ],
             "answers": {
-              "1": [
-                "iron baskets"
-              ],
-              "2": [
-                "coal"
-              ],
-              "3": [
-                "air"
-              ],
-              "4": [
-                "concentric rings"
-              ],
-              "5": [
-                "weight"
-              ]
+              "1": ["iron baskets"],
+              "2": ["coal"],
+              "3": ["air"],
+              "4": ["concentric rings", "rings"],
+              "5": ["weight"]
             },
             "explanations": {
-              "1": "Paragraph A: 'These flames were usually held in iron baskets'.",
+              "1": "Paragraph A: 'builders began to raise stone towers and burn fires at their summits. These flames were usually held in iron baskets'.",
               "2": "Paragraph A: 'in many places it was later replaced by coal'.",
               "3": "Paragraph B: 'The new design allowed air to reach the centre of the flame'.",
               "4": "Paragraph C: 'a lens made of concentric rings of glass'.",
@@ -130,45 +120,35 @@
             },
             "image": {
               "src": "images/diagram.svg",
-              "alt": "Cross-section of a lighthouse showing the lantern room, a gallery, a staircase and the base of the tower"
+              "alt": "Cross-section of a lighthouse with four numbered parts, 10 to 13, each marked by a line."
             },
             "labels": [
               {
                 "number": 10,
                 "x": 80,
                 "y": 20.7,
-                "answer": [
-                  "lantern room"
-                ],
+                "answer": ["lantern room"],
                 "explanation": "Paragraph D: 'At the top stood the lantern room, a small chamber with glass on every side'."
               },
               {
                 "number": 11,
                 "x": 80,
                 "y": 25.8,
-                "answer": [
-                  "gallery"
-                ],
+                "answer": ["gallery"],
                 "explanation": "Paragraph D: 'a narrow walkway called the gallery ran around the outside of the tower'."
               },
               {
                 "number": 12,
                 "x": 80,
                 "y": 50,
-                "answer": [
-                  "spiral staircase",
-                  "staircase"
-                ],
+                "answer": ["spiral staircase", "staircase"],
                 "explanation": "Paragraph D: 'Inside, a spiral staircase wound upward through the thick walls'."
               },
               {
                 "number": 13,
                 "x": 80,
                 "y": 86.7,
-                "answer": [
-                  "foundation",
-                  "foundations"
-                ],
+                "answer": ["foundation", "foundations"],
                 "explanation": "Paragraph E: 'The foundation had to be anchored into the rock itself'."
               }
             ]
@@ -240,7 +220,7 @@
               },
               {
                 "key": "iii",
-                "text": "How the shape of streets restricts air movement"
+                "text": "How the layout of streets traps heat"
               },
               {
                 "key": "iv",
@@ -365,41 +345,20 @@
             },
             "layout": "table",
             "table": [
-              [
-                "Topic",
-                "Detail"
-              ],
-              [
-                "Health",
-                "Groups most at risk include young children and {{23}}."
-              ],
-              [
-                "Energy",
-                "Demand for {{24}} rises as air conditioners work harder."
-              ],
-              [
-                "Air quality",
-                "Heat speeds up the formation of {{25}} from traffic fumes."
-              ],
+              ["Topic", "Detail"],
+              ["Health", "Besides young children, the group most at risk is {{23}}."],
+              ["Energy", "Demand for {{24}} rises as air conditioners work harder."],
+              ["Air quality", "Heat speeds up the formation of {{25}} from traffic fumes."],
               [
                 "Pale roofs",
                 "In one trial, afternoon air temperatures near treated roofs fell by around {{26}} degrees Celsius."
               ]
             ],
             "answers": {
-              "23": [
-                "elderly people"
-              ],
-              "24": [
-                "electricity"
-              ],
-              "25": [
-                "smog"
-              ],
-              "26": [
-                "3",
-                "three"
-              ]
+              "23": ["elderly people", "elderly"],
+              "24": ["electricity"],
+              "25": ["smog"],
+              "26": ["3", "three"]
             },
             "explanations": {
               "23": "Paragraph F: 'Young children and elderly people are most vulnerable'.",
@@ -526,23 +485,23 @@
               },
               {
                 "number": 33,
-                "prompt": "In paragraph D, which group does the writer say must always be able to use a keyboard?",
+                "prompt": "According to paragraph D, why must some students always be allowed to use a keyboard?",
                 "options": [
                   {
                     "key": "A",
-                    "text": "students who write very quickly"
+                    "text": "They write much faster than other students."
                   },
                   {
                     "key": "B",
-                    "text": "students for whom handwriting is painful or difficult"
+                    "text": "Handwriting is painful or difficult for them."
                   },
                   {
                     "key": "C",
-                    "text": "students who prefer working on screens"
+                    "text": "They prefer working on screens."
                   },
                   {
                     "key": "D",
-                    "text": "students who are preparing for university"
+                    "text": "They are preparing for university."
                   }
                 ],
                 "answer": "B",
@@ -602,10 +561,7 @@
             "id": "p3-g3",
             "type": "mcq-multi",
             "instructions": "Choose **TWO** letters, **A-E**. Write the correct letters in any order.",
-            "numbers": [
-              36,
-              37
-            ],
+            "numbers": [36, 37],
             "prompt": "Which TWO advantages of typing does the writer mention?",
             "options": [
               {
@@ -629,10 +585,7 @@
                 "text": "It helps students to understand lectures better."
               }
             ],
-            "answer": [
-              "A",
-              "B"
-            ],
+            "answer": ["A", "B"],
             "explanation": "Paragraph D: 'Typing is faster for most writers, and typed text is far easier to revise'."
           },
           {
@@ -647,26 +600,19 @@
               {
                 "number": 38,
                 "prompt": "What do teachers say pupils with slow, laboured handwriting tend to produce?",
-                "answer": [
-                  "shorter texts"
-                ],
+                "answer": ["shorter texts"],
                 "explanation": "Paragraph E: 'produce shorter texts and use simpler vocabulary'."
               },
               {
                 "number": 39,
                 "prompt": "What, rather than elegance, should be the purpose of early handwriting instruction?",
-                "answer": [
-                  "fluency"
-                ],
+                "answer": ["fluency"],
                 "explanation": "Paragraph E: 'The purpose of early handwriting instruction, then, should be fluency'."
               },
               {
                 "number": 40,
                 "prompt": "What kind of studies does the writer say are most urgently needed?",
-                "answer": [
-                  "long-term studies",
-                  "long term studies"
-                ],
+                "answer": ["long-term studies", "long term studies", "long-term", "long term"],
                 "explanation": "Paragraph G: 'The more pressing need is for long-term studies'."
               }
             ]

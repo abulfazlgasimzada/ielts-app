@@ -17,8 +17,8 @@
         },
         {
           "path": "tests/sample-academic-1/test.json",
-          "sha256": "9a0ab67c362daa14cf7bc2aa9eff55a7895e4d82a3bd6c45b51d35bb4cbf26a7",
-          "size": 39530
+          "sha256": "2b33ffc80e834894771d2a41fb12aba5d253d89a9662b1a7a907722e44c212eb",
+          "size": 38733
         }
       ]
     }

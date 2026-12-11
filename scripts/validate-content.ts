@@ -63,12 +63,11 @@ function imageSources(test: Test): string[] {
 
 function checkImages(root: string, entry: ManifestEntry, test: Test): string[] {
   const listed = entry.files.map((file) => file.path)
-  return imageSources(test)
-    .filter((src) => {
-      const path = `tests/${entry.id}/${src}`
-      return !existsSync(join(root, path)) || !listed.includes(path)
-    })
-    .map((src) => `missing image: ${src}`)
+  return imageSources(test).flatMap((src) => {
+    const path = `tests/${entry.id}/${src}`
+    if (!existsSync(join(root, path))) return [`missing image: ${src}`]
+    return listed.includes(path) ? [] : [`image not in manifest files: ${src}`]
+  })
 }
 
 function checkTestFile(root: string, entry: ManifestEntry): string[] {
