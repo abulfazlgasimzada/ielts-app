@@ -11,6 +11,7 @@ import styles from './Settings.module.css'
 
 const t = strings.settings
 const SAVE_DELAY_MS = 500
+const GITHUB_URL = 'https://github.com/wdest/ielts-app'
 
 const fontOptions: { value: SettingsData['examFontScale']; label: string }[] = [
   { value: 'standard', label: t.fontStandard },
@@ -40,6 +41,9 @@ export function Settings(): React.JSX.Element {
   const [name, setName] = useState(DEFAULT_SETTINGS.candidateName)
   const [version, setVersion] = useState('')
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const pendingUrl = useRef<string | null>(null)
+  const nameRef = useRef(DEFAULT_SETTINGS.candidateName)
+  const savedName = useRef(DEFAULT_SETTINGS.candidateName)
 
   useEffect(() => {
     api.settings
@@ -48,13 +52,31 @@ export function Settings(): React.JSX.Element {
         setSettings(loaded)
         setUrl(loaded.contentManifestUrl)
         setName(loaded.candidateName)
+        nameRef.current = loaded.candidateName
+        savedName.current = loaded.candidateName
       })
       .catch(() => showToast(strings.errors.load))
-    api.app.version().then(setVersion)
-    return () => clearTimeout(saveTimer.current)
+    api.app
+      .version()
+      .then(setVersion)
+      .catch(() => {})
   }, [showToast])
 
+  useEffect(
+    () => () => {
+      clearTimeout(saveTimer.current)
+      const patch: Partial<SettingsData> = {}
+      if (pendingUrl.current !== null) patch.contentManifestUrl = pendingUrl.current
+      const finalName = nameRef.current.trim() || DEFAULT_SETTINGS.candidateName
+      if (finalName !== savedName.current) patch.candidateName = finalName
+      if (Object.keys(patch).length > 0) void api.settings.set(patch).catch(() => {})
+    },
+    []
+  )
+
   function save(patch: Partial<SettingsData>): void {
+    if (patch.contentManifestUrl !== undefined) pendingUrl.current = null
+    if (patch.candidateName !== undefined) savedName.current = patch.candidateName
     api.settings
       .set(patch)
       .then(setSettings)
@@ -65,7 +87,9 @@ export function Settings(): React.JSX.Element {
     setUrl(value)
     setUrlError(false)
     clearTimeout(saveTimer.current)
+    pendingUrl.current = null
     if (isHttpsUrl(value)) {
+      pendingUrl.current = value
       saveTimer.current = setTimeout(() => save({ contentManifestUrl: value }), SAVE_DELAY_MS)
     }
   }
@@ -73,6 +97,7 @@ export function Settings(): React.JSX.Element {
   function validateUrl(): void {
     if (!isHttpsUrl(url)) {
       clearTimeout(saveTimer.current)
+      pendingUrl.current = null
       setUrlError(true)
     }
   }
@@ -144,7 +169,10 @@ export function Settings(): React.JSX.Element {
           id="candidate-name"
           className={styles.input}
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value)
+            nameRef.current = event.target.value
+          }}
           onBlur={() => save({ candidateName: name.trim() || DEFAULT_SETTINGS.candidateName })}
         />
       </section>
@@ -155,7 +183,15 @@ export function Settings(): React.JSX.Element {
           {t.appVersion}: {version}
         </p>
         <p>{t.disclaimer}</p>
-        <a href="https://github.com/wdest/ielts-app" target="_blank" rel="noreferrer">
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(event) => {
+            event.preventDefault()
+            api.app.openExternal(GITHUB_URL).catch(() => {})
+          }}
+        >
           {t.github}
         </a>
       </section>

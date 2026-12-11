@@ -104,7 +104,7 @@ export function Library(): React.JSX.Element {
       <div className={styles.header}>
         <h1 className={styles.title}>{t.title}</h1>
         <div className={styles.toolbar}>
-          <Button variant="secondary" onClick={checkForUpdates}>
+          <Button variant="secondary" disabled={updates === null} onClick={checkForUpdates}>
             {t.checkUpdates}
           </Button>
           <Button variant="secondary" onClick={importFolder}>

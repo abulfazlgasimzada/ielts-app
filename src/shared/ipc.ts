@@ -35,7 +35,7 @@ export interface IeltsApi {
     get(): Promise<Settings>
     set(patch: Partial<Settings>): Promise<Settings>
   }
-  app: { version(): Promise<string> }
+  app: { version(): Promise<string>; openExternal(url: string): Promise<void> }
 }
 
 export const CH = {
@@ -52,5 +52,6 @@ export const CH = {
   attemptsInProgress: 'attempts:in-progress',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
-  appVersion: 'app:version'
+  appVersion: 'app:version',
+  appOpenExternal: 'app:open-external'
 } as const

@@ -15,12 +15,14 @@ export type HandlerDeps = {
   pickFolder: () => Promise<string | null>
   sendProgress: (progress: InstallProgress) => void
   appVersion: () => string
+  openExternal: (url: string) => Promise<void>
 }
 
 export type Handlers = Record<string, (...args: unknown[]) => Promise<unknown>>
 
 const idSchema = z.string().regex(/^[a-z0-9-]+$/)
 const attemptIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/)
+const externalUrlSchema = z.string().startsWith('https://github.com/wdest/')
 const idListSchema = z.array(idSchema).nonempty().max(200)
 
 const settingsPatchSchema = z
@@ -74,7 +76,8 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     [CH.attemptsInProgress]: async () => attempts.inProgress(),
     [CH.settingsGet]: async () => settings.get(),
     [CH.settingsSet]: async (patch) => settings.set(settingsPatchSchema.parse(patch)),
-    [CH.appVersion]: async () => deps.appVersion()
+    [CH.appVersion]: async () => deps.appVersion(),
+    [CH.appOpenExternal]: async (url) => deps.openExternal(externalUrlSchema.parse(url))
   }
   return handlers
 }

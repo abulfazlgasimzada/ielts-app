@@ -30,6 +30,7 @@ export function TestDetail(): React.JSX.Element {
   const [timerEnabled, setTimerEnabled] = useState(true)
   const [oldAttempt, setOldAttempt] = useState<Attempt | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [starting, setStarting] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -80,26 +81,28 @@ export function TestDetail(): React.JSX.Element {
       session: createSession(loaded, { mode, passageIds: [...picked], timerEnabled }),
       result: null
     }
+    await api.attempts.save(attempt)
+    navigate(`/session/${attempt.id}`)
+  }
+
+  async function begin(replace: boolean): Promise<void> {
+    if (!test || starting) return
+    setStarting(true)
     try {
-      await api.attempts.save(attempt)
-      navigate(`/session/${attempt.id}`)
+      if (replace && oldAttempt) {
+        await api.attempts.remove(oldAttempt.id)
+        setOldAttempt(null)
+      }
+      await createAttempt(test)
     } catch {
       showToast(t.startFailed)
+      setStarting(false)
     }
   }
 
-  async function replaceOldAndStart(): Promise<void> {
-    if (!test || !oldAttempt) return
-    setConfirming(false)
-    await api.attempts.remove(oldAttempt.id)
-    setOldAttempt(null)
-    await createAttempt(test)
-  }
-
   function start(): void {
-    if (!test) return
     if (oldAttempt) setConfirming(true)
-    else void createAttempt(test)
+    else void begin(false)
   }
 
   return (
@@ -152,7 +155,7 @@ export function TestDetail(): React.JSX.Element {
       )}
 
       <div className={styles.actions}>
-        <Button variant="primary" size="l" disabled={!canStart} onClick={start}>
+        <Button variant="primary" size="l" disabled={!canStart || starting} onClick={start}>
           {t.start}
         </Button>
         {oldAttempt && !confirming && (
@@ -168,7 +171,10 @@ export function TestDetail(): React.JSX.Element {
           text={t.confirmText}
           confirmLabel={t.confirmYes}
           cancelLabel={t.confirmNo}
-          onConfirm={replaceOldAndStart}
+          onConfirm={() => {
+            setConfirming(false)
+            void begin(true)
+          }}
           onCancel={() => setConfirming(false)}
         />
       )}

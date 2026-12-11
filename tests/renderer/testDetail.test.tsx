@@ -27,7 +27,7 @@ vi.mock('../../src/renderer/api', () => ({
       get: () => Promise.resolve(DEFAULT_SETTINGS),
       set: (patch: unknown) => setSettings(patch)
     },
-    app: { version: () => Promise.resolve('1.2.3') }
+    app: { version: () => Promise.resolve('1.2.3'), openExternal: vi.fn() }
   }
 }))
 
@@ -95,7 +95,35 @@ describe('TestDetail', () => {
   })
 })
 
+describe('TestDetail double click', () => {
+  it('saves the attempt only once', async () => {
+    getTest.mockResolvedValue(shortTest)
+    inProgress.mockResolvedValue(null)
+    save.mockReturnValue(new Promise(() => {}))
+    renderDetail()
+    const start = await screen.findByRole('button', { name: 'Başla' })
+    fireEvent.click(start)
+    fireEvent.click(start)
+    expect(save).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('Settings', () => {
+  it('flushes a pending url save on unmount', async () => {
+    setSettings.mockResolvedValue(DEFAULT_SETTINGS)
+    const view = render(
+      <ToastProvider>
+        <Settings />
+      </ToastProvider>
+    )
+    const input = await screen.findByLabelText('Məzmun ünvanı')
+    fireEvent.change(input, { target: { value: 'https://example.com/manifest.json' } })
+    view.unmount()
+    expect(setSettings).toHaveBeenCalledWith({
+      contentManifestUrl: 'https://example.com/manifest.json'
+    })
+  })
+
   it('rejects an http:// manifest url', async () => {
     render(
       <ToastProvider>

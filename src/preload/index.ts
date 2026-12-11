@@ -33,7 +33,7 @@ const api: IeltsApi = {
     get: invoke(CH.settingsGet),
     set: invoke(CH.settingsSet)
   },
-  app: { version: invoke(CH.appVersion) }
+  app: { version: invoke(CH.appVersion), openExternal: invoke(CH.appOpenExternal) }
 }
 
 contextBridge.exposeInMainWorld('ielts', api)

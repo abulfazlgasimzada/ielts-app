@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog } from 'electron'
+import { app, BrowserWindow, dialog, shell } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { CH } from '../shared/ipc'
 import { createAttemptStore } from './attempts/store'
@@ -40,7 +40,8 @@ app.whenReady().then(() => {
           mainWindow.webContents.send(CH.contentProgress, progress)
         }
       },
-      appVersion: () => app.getVersion()
+      appVersion: () => app.getVersion(),
+      openExternal: (url) => shell.openExternal(url)
     })
   )
 

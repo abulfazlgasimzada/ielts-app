@@ -23,19 +23,50 @@ export function ConfirmDialog({
 }: Props): React.JSX.Element {
   const titleId = useId()
   const confirmButton = useRef<HTMLButtonElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
+  const onCancelRef = useRef(onCancel)
 
   useEffect(() => {
+    onCancelRef.current = onCancel
+  })
+
+  useEffect(() => {
+    const opener = document.activeElement
     confirmButton.current?.focus()
+
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        onCancelRef.current()
+        return
+      }
+      if (event.key !== 'Tab' || !dialog.current) return
+      const focusable = dialog.current.querySelectorAll<HTMLElement>('button:not([disabled])')
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+      if (!dialog.current.contains(active)) {
+        event.preventDefault()
+        first.focus()
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (opener instanceof HTMLElement) opener.focus()
+    }
   }, [])
 
   return (
-    <div
-      className={styles.backdrop}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onCancel()
-      }}
-    >
+    <div className={styles.backdrop}>
       <motion.div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

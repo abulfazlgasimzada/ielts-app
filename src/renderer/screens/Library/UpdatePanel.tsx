@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../api'
 import { Button } from '../../components/Button'
 import { ProgressBar } from '../../components/ProgressBar'
+import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { UpdateItem } from '../../../shared/ipc'
 import styles from './Library.module.css'
@@ -22,6 +23,7 @@ function statusLabel(status: UpdateItem['status']): string {
 }
 
 export function UpdatePanel({ items, onInstalled }: Props): React.JSX.Element {
+  const showToast = useToast()
   const [checked, setChecked] = useState<Set<string>>(
     () => new Set(items.filter((item) => item.status !== 'installed').map((i) => i.entry.id))
   )
@@ -53,6 +55,12 @@ export function UpdatePanel({ items, onInstalled }: Props): React.JSX.Element {
       report.failed.forEach((f) => (next[f.id] = { ok: false, error: f.error }))
       setOutcomes(next)
       if (report.installed.length > 0) onInstalled()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : strings.errors.load
+      const failed: Record<string, Outcome> = {}
+      ids.forEach((id) => (failed[id] = { ok: false, error: message }))
+      setOutcomes(failed)
+      showToast(message)
     } finally {
       setInstalling(false)
     }

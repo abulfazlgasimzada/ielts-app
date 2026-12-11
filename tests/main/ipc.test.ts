@@ -39,12 +39,22 @@ function makeDeps() {
     fetch: vi.fn(),
     pickFolder: vi.fn(),
     sendProgress: vi.fn(),
-    appVersion: () => '1.0.0'
+    appVersion: () => '1.0.0',
+    openExternal: vi.fn(async () => {})
   }
   return deps
 }
 
 describe('ipc handlers', () => {
+  it('opens only github.com/wdest links externally', async () => {
+    const { handlers, deps } = setup()
+    await handlers[CH.appOpenExternal]('https://github.com/wdest/ielts-app')
+    expect(deps.openExternal).toHaveBeenCalledWith('https://github.com/wdest/ielts-app')
+    await expect(handlers[CH.appOpenExternal]('https://evil.example/')).rejects.toThrow()
+    await expect(handlers[CH.appOpenExternal]('https://github.com/wdest.evil/x')).rejects.toThrow()
+    expect(deps.openExternal).toHaveBeenCalledTimes(1)
+  })
+
   it('rejects a non-object attempt', async () => {
     const { handlers, deps } = setup()
     await expect(handlers[CH.attemptsSave]('nope')).rejects.toThrow()
