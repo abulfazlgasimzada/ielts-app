@@ -1,6 +1,15 @@
 import { _electron as electron, expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -50,7 +59,10 @@ test('imports the sample content folder into the library', async () => {
 
   await page.evaluate(() => (window.location.hash = '#/library'))
   await page.getByRole('button', { name: 'Qovluqdan idxal et' }).click()
-  await expect(page.getByText(/sample/i).first()).toBeVisible()
+  await expect(
+    page.locator('a[href="#/tests/sample-academic-1"]', { hasText: 'Sample Academic Test 1' })
+  ).toBeVisible()
+  expect(existsSync(join(dataDir, 'content', 'sample-academic-1', 'test.json'))).toBe(true)
 })
 
 test('practice mode shows the expected answer after checking', async () => {
@@ -81,11 +93,8 @@ test('resumes an interrupted exam with answers, flags and timer', async () => {
   await first.page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('lighthouse')
   await first.page.getByRole('button', { name: /^Question 3/ }).click()
   await first.page.getByRole('checkbox', { name: 'Review' }).check()
-  const timerBefore = await first.page
-    .getByText(/minutes left|left$/)
-    .first()
-    .innerText()
-  await first.page.waitForTimeout(1500)
+  const saved = await waitForSavedAttempt()
+  await first.page.getByTestId('exam-timer').waitFor()
   await first.app.close()
 
   const second = await launch()
@@ -100,18 +109,38 @@ test('resumes an interrupted exam with answers, flags and timer', async () => {
   await expect(
     second.page.getByRole('button', { name: 'Question 3, marked for review' })
   ).toBeVisible()
-  const timerAfter = await second.page
-    .getByText(/minutes left|left$/)
-    .first()
-    .innerText()
-  expect(minutesOf(timerAfter)).toBeGreaterThanOrEqual(minutesOf(timerBefore) - 1)
-  expect(minutesOf(timerAfter)).toBeLessThanOrEqual(minutesOf(timerBefore))
+  const displayedMs = timerToMs(await second.page.getByTestId('exam-timer').innerText())
+  expect(Math.abs(displayedMs - saved.remainingMs)).toBeLessThanOrEqual(60_000)
 })
 
-function minutesOf(timer: string): number {
-  const minutes = timer.match(/^(\d+) minutes/)
-  if (minutes) return Number(minutes[1])
-  return Number(timer.slice(0, 2)) / 60
+type SavedAttempt = { remainingMs: number }
+
+async function waitForSavedAttempt(): Promise<SavedAttempt> {
+  const dir = join(dataDir, 'attempts')
+  let found: SavedAttempt | undefined
+  await expect
+    .poll(() => {
+      if (!existsSync(dir)) return false
+      for (const name of readdirSync(dir)) {
+        const { session } = JSON.parse(readFileSync(join(dir, name), 'utf8'))
+        const answered = JSON.stringify(session.responses).includes('lighthouse')
+        if (answered && session.flagged.includes(3)) {
+          found = { remainingMs: session.remainingMs }
+          return true
+        }
+      }
+      return false
+    })
+    .toBe(true)
+  return found as SavedAttempt
+}
+
+function timerToMs(text: string): number {
+  const minutes = text.match(/^(\d+) minutes left$/)
+  if (minutes) return Number(minutes[1]) * 60_000
+  const clock = text.match(/^(\d{2}):(\d{2}) left$/)
+  if (!clock) throw new Error(`Unexpected timer text: ${text}`)
+  return (Number(clock[1]) * 60 + Number(clock[2])) * 1000
 }
 
 test('yellow on black contrast changes the exam colours', async () => {

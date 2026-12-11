@@ -33,7 +33,10 @@ export function TopBar({
       </div>
       <div className={styles.timer} aria-live="off">
         {remainingMs !== null && !timerHidden && (
-          <span className={isTimerUrgent(remainingMs) ? styles.urgent : undefined}>
+          <span
+            data-testid="exam-timer"
+            className={isTimerUrgent(remainingMs) ? styles.urgent : undefined}
+          >
             {timerText(remainingMs)}
           </span>
         )}
