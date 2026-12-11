@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { validateManifest, validateTest } from '../src/shared/content/validate'
-import type { Manifest, ManifestFile } from '../src/shared/content/schema'
+import type { Manifest, ManifestEntry, ManifestFile, Test } from '../src/shared/content/schema'
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -54,7 +54,25 @@ function checkFiles(root: string, files: ManifestFile[]): string[] {
   return errors
 }
 
-function checkTestFile(root: string, id: string): string[] {
+function imageSources(test: Test): string[] {
+  return (test.reading?.passages ?? []).flatMap((passage) => [
+    ...passage.blocks.flatMap((block) => (block.type === 'image' ? [block.src] : [])),
+    ...passage.groups.flatMap((group) => (group.type === 'diagram-label' ? [group.image.src] : []))
+  ])
+}
+
+function checkImages(root: string, entry: ManifestEntry, test: Test): string[] {
+  const listed = entry.files.map((file) => file.path)
+  return imageSources(test)
+    .filter((src) => {
+      const path = `tests/${entry.id}/${src}`
+      return !existsSync(join(root, path)) || !listed.includes(path)
+    })
+    .map((src) => `missing image: ${src}`)
+}
+
+function checkTestFile(root: string, entry: ManifestEntry): string[] {
+  const id = entry.id
   const testPath = join(root, 'tests', id, 'test.json')
   if (!existsSync(testPath)) return [`tests/${id}/test.json: file is missing`]
   let json: unknown
@@ -65,7 +83,8 @@ function checkTestFile(root: string, id: string): string[] {
   }
   const result = validateTest(json)
   if (!result.ok) return result.errors
-  return result.test.id === id ? [] : [`id: test says "${result.test.id}", manifest says "${id}"`]
+  if (result.test.id !== id) return [`id: test says "${result.test.id}", manifest says "${id}"`]
+  return checkImages(root, entry, result.test)
 }
 
 function validateManifestShape(json: unknown): Manifest | null {
@@ -106,7 +125,7 @@ function main(): number {
 
   let failed = false
   for (const entry of parsed.manifest.tests) {
-    const errors = [...checkFiles(root, entry.files), ...checkTestFile(root, entry.id)]
+    const errors = [...checkFiles(root, entry.files), ...checkTestFile(root, entry)]
     console.log(`${errors.length === 0 ? '✓' : '✗'} ${entry.id}`)
     errors.forEach((error) => console.log(`  ${error}`))
     if (errors.length > 0) failed = true

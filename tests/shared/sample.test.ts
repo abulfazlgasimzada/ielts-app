@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   isReadingExamEligible,
@@ -38,5 +38,14 @@ describe('sample academic test', () => {
       'word-bank',
       'ynng'
     ])
+  })
+
+  it('has every diagram image next to the test', () => {
+    if (!result.ok) throw new Error(result.errors.join('\n'))
+    const sources = result.test.reading!.passages.flatMap((p) =>
+      p.groups.flatMap((g) => (g.type === 'diagram-label' ? [g.image.src] : []))
+    )
+    expect(sources.length).toBeGreaterThan(0)
+    for (const src of sources) expect(existsSync(resolve(dirname(testPath), src))).toBe(true)
   })
 })

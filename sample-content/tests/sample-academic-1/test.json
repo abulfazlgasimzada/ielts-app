@@ -129,7 +129,7 @@
               "allowNumber": false
             },
             "image": {
-              "src": "tests/sample-academic-1/images/diagram.svg",
+              "src": "images/diagram.svg",
               "alt": "Cross-section of a lighthouse showing the lantern room, a gallery, a staircase and the base of the tower"
             },
             "labels": [

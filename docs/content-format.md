@@ -18,8 +18,8 @@ tests/
 `<test-id>` uses lowercase letters, digits and hyphens only (`^[a-z0-9-]+$`) and must match the
 `id` inside `test.json`.
 
-All file paths in the manifest and all image `src` values are relative to the test folder or the
-content root. They must not be empty, start with `/` or `\`, contain a drive letter, a `..`
+Paths in the manifest's `files` are relative to the content root (`tests/<id>/test.json`). Image
+`src` values in `test.json` are relative to the test folder (`images/map.png`). Paths must not be empty, start with `/` or `\`, contain a drive letter, a `..`
 segment or a backslash.
 
 ## manifest.json
@@ -68,7 +68,7 @@ its numbers are exactly 1 to 40.
 ```json
 { "id": "b1", "type": "paragraph", "label": "A", "text": "Paragraph text." }
 { "id": "b2", "type": "heading", "text": "A heading" }
-{ "id": "b3", "type": "image", "src": "tests/sample/images/map.png", "alt": "Map of the town" }
+{ "id": "b3", "type": "image", "src": "images/map.png", "alt": "Map of the town" }
 ```
 
 `label` is optional (the paragraph letter shown in the margin).
@@ -146,7 +146,7 @@ accepted answers. An optional word goes in brackets: `"(the) river"` accepts bot
 ```json
 { "id": "g8", "type": "diagram-label", "instructions": "Label the diagram.",
   "wordLimit": { "maxWords": 1, "allowNumber": false },
-  "image": { "src": "tests/sample/images/engine.png", "alt": "Engine" },
+  "image": { "src": "images/engine.png", "alt": "Engine" },
   "labels": [ { "number": 10, "x": 42.5, "y": 18, "answer": ["valve"] } ] }
 ```
 
