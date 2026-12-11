@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { SessionState } from '../../shared/exam/session'
 import { passageNumbers } from '../../shared/content/validate'
+import { scoreResponses } from '../../shared/scoring/score'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { api } from '../api'
 import { useToast } from '../components/toastContext'
@@ -140,6 +141,17 @@ function ExamView({
   const askSubmit = useCallback(() => setConfirming('submit'), [])
   const askFinish = useCallback(() => setConfirming('finish'), [])
 
+  const onAnswer = useCallback(
+    (number: number, value: string | null) => dispatch({ type: 'answer', number, value }),
+    [dispatch]
+  )
+  const checked = state.mode === 'practice' && state.checkedPassageIds.includes(passage.id)
+  const locked = state.status !== 'running' || checked
+  const review = useMemo(
+    () => (checked ? scoreResponses([passage], state.responses).perQuestion : undefined),
+    [checked, passage, state.responses]
+  )
+
   const unanswered = order.filter((n) => state.responses[n] === undefined).length
 
   return (
@@ -185,7 +197,16 @@ function ExamView({
                 dispatch={dispatch}
               />
             }
-            right={<QuestionList numbers={numbers} />}
+            right={
+              <QuestionList
+                groups={passage.groups}
+                testId={test.id}
+                responses={state.responses}
+                onAnswer={onAnswer}
+                review={review}
+                locked={locked}
+              />
+            }
           />
           <BottomNav
             test={test}

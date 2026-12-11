@@ -58,6 +58,8 @@
   --exam-text: #000000;
   --exam-highlight: #fff176;
   --exam-highlight-text: #000000;
+  --exam-correct: #1b7a1b;
+  --exam-wrong: #c62828;
 }
 
 [data-exam-contrast='white-on-black'] {
@@ -65,6 +67,8 @@
   --exam-text: #ffffff;
   --exam-highlight: #c9a227;
   --exam-highlight-text: #000000;
+  --exam-correct: #5ee05e;
+  --exam-wrong: #ff6b6b;
 }
 
 [data-exam-contrast='yellow-on-black'] {
@@ -72,6 +76,8 @@
   --exam-text: #ffeb3b;
   --exam-highlight: #b8860b;
   --exam-highlight-text: #000000;
+  --exam-correct: #66ff66;
+  --exam-wrong: #ff7a7a;
 }
 
 [data-exam-font='standard'] {

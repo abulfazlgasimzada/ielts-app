@@ -1,0 +1,263 @@
+.group {
+  margin-bottom: 28px;
+}
+
+.group h3 {
+  margin: 0 0 6px;
+}
+
+.group h4 {
+  margin: 8px 0;
+}
+
+.instructions {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.question {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  line-height: 1.5;
+}
+
+.question legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.number {
+  display: inline-block;
+  min-width: 1.6em;
+  font-weight: bold;
+}
+
+.choice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  white-space: pre-wrap;
+}
+
+.hint {
+  margin: 0 0 6px;
+  font-style: italic;
+}
+
+.row {
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.prompt {
+  margin: 0 0 4px;
+}
+
+.reviewRow {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.box {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--exam-line);
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row select,
+.gapInput,
+.wideInput,
+.pin input {
+  padding: 3px 6px;
+  border: 1px solid var(--exam-text);
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font: inherit;
+}
+
+.wideInput {
+  width: min(100%, 28ch);
+}
+
+.gapFill,
+.line {
+  line-height: 2.2;
+}
+
+.line {
+  margin: 0;
+}
+
+.gap {
+  position: relative;
+  display: inline-block;
+  margin: 0 2px;
+}
+
+.table {
+  border-collapse: collapse;
+}
+
+.table td {
+  padding: 6px 10px;
+  border: 1px solid var(--exam-line);
+}
+
+.diagram {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.diagram img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translate(-50%, -50%);
+}
+
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 1px solid var(--exam-line);
+}
+
+.chip,
+.chipDragging,
+.slot,
+.slotFilled,
+.clear,
+.listbox button {
+  border: 1px solid var(--exam-text);
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip,
+.chipDragging {
+  padding: 3px 10px;
+  touch-action: none;
+  user-select: none;
+}
+
+.chipDragging {
+  position: relative;
+  z-index: 5;
+  background: var(--exam-highlight);
+  color: var(--exam-highlight-text);
+  cursor: grabbing;
+}
+
+.chip:disabled,
+.listbox button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.slot,
+.slotFilled {
+  min-width: 10ch;
+  padding: 2px 8px;
+  text-align: left;
+}
+
+.slot {
+  border-style: dashed;
+}
+
+.clear {
+  margin-left: 2px;
+  padding: 0 6px;
+}
+
+.listbox {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  margin: 2px 0 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--exam-text);
+  background: var(--exam-bg);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.listbox button {
+  width: 100%;
+  padding: 2px 8px;
+  border-color: transparent;
+  text-align: left;
+}
+
+.slot:focus-visible,
+.slotFilled:focus-visible,
+.clear:focus-visible,
+.chip:focus-visible,
+.listbox button:focus-visible,
+.row select:focus-visible,
+.gapInput:focus-visible,
+.wideInput:focus-visible,
+.pin input:focus-visible,
+.choice input:focus-visible {
+  outline: 2px solid var(--exam-text);
+  outline-offset: 2px;
+}
+
+.note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-left: 6px;
+  line-height: 1.4;
+}
+
+.right,
+.wrong {
+  font-weight: bold;
+}
+
+.right {
+  color: var(--exam-correct);
+}
+
+.wrong {
+  color: var(--exam-wrong);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.explanation {
+  padding: 4px 8px;
+  border-left: 3px solid var(--exam-line);
+  background: var(--exam-band);
+  font-size: 0.9em;
+  opacity: 0.85;
+}

@@ -1,13 +1,25 @@
 import { memo } from 'react'
-function QuestionListView({ numbers }: { numbers: number[] }): React.JSX.Element {
+import type { QuestionGroup } from '../../../shared/content/schema'
+import type { Responses } from '../../../shared/scoring/score'
+import { QuestionGroupView } from './QuestionGroupView'
+import type { AnswerHandler, Review } from './types'
+
+type Props = {
+  groups: QuestionGroup[]
+  testId: string
+  responses: Responses
+  onAnswer: AnswerHandler
+  review?: Review
+  locked: boolean
+}
+
+function QuestionListView({ groups, ...rest }: Props): React.JSX.Element {
   return (
-    <ul>
-      {numbers.map((n) => (
-        <li key={n} id={`q-${n}`} tabIndex={-1}>
-          Question {n}
-        </li>
+    <div>
+      {groups.map((group) => (
+        <QuestionGroupView key={group.id} group={group} {...rest} />
       ))}
-    </ul>
+    </div>
   )
 }
 
