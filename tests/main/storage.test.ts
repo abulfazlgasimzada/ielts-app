@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -143,13 +143,13 @@ describe('content store', () => {
     await expect(
       store.installFromDirectory(root, {
         ...entry,
-        files: [{ ...entry.files[0], path: 'tests/other/x' }]
+        files: [...entry.files, { ...entry.files[0], path: 'tests/other/x' }]
       })
     ).rejects.toThrow('unsafe path: tests/other/x')
     await expect(
       store.installFromDirectory(root, {
         ...entry,
-        files: [{ ...entry.files[0], path: 'tests/t1/no.json' }]
+        files: [...entry.files, { ...entry.files[0], path: 'tests/t1/no.json' }]
       })
     ).rejects.toThrow('missing file: tests/t1/no.json')
   })
@@ -186,5 +186,41 @@ describe('content store', () => {
     expect(report.failed).toEqual([{ id: 't2', error: 'missing file: tests/t2/test.json' }])
     const empty = await mkdtemp(join(tmpdir(), 'ielts-empty-'))
     expect((await store.importFolder(empty)).failed[0].id).toBe('manifest')
+  })
+})
+
+describe('content store edge cases', () => {
+  it('requires test.json in the entry', async () => {
+    const store = createContentStore(join(tmp, 'content'))
+    const { root, entry } = await makeSource(testJson)
+    await expect(store.installFromDirectory(root, { ...entry, files: [] })).rejects.toThrow(
+      'missing file: tests/t1/test.json'
+    )
+  })
+
+  it('rejects symlinks in the source', async () => {
+    const store = createContentStore(join(tmp, 'content'))
+    const { root, entry } = await makeSource(testJson)
+    await writeFile(join(tmp, 'outside.json'), testJson)
+    await symlink(join(tmp, 'outside.json'), join(root, 'tests/t1/link.json'))
+    const files = [...entry.files, { ...entry.files[0], path: 'tests/t1/link.json' }]
+    await expect(store.installFromDirectory(root, { ...entry, files })).rejects.toThrow(
+      'unsafe path: tests/t1/link.json'
+    )
+  })
+
+  it('treats unparseable test.json as invalid and removes leftovers', async () => {
+    const content = join(tmp, 'content')
+    await mkdir(join(content, 'bad'), { recursive: true })
+    await writeFile(join(content, 'bad/test.json'), '{"x')
+    await mkdir(join(content, '.staging-x-1'), { recursive: true })
+    const store = createContentStore(content)
+    await expect(store.getTest('bad')).rejects.toThrow('Test is invalid: bad')
+    await store.listInstalled()
+    expect((await readdir(content)).sort()).toEqual(['bad'])
+  })
+
+  it('allows names that merely start with two dots', () => {
+    expect(safeJoin('/a', '..foo/x')).toBe(join('/a', '..foo/x'))
   })
 })

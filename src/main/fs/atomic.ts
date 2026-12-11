@@ -1,12 +1,17 @@
 import { randomBytes } from 'node:crypto'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 export async function writeJsonAtomic(file: string, data: unknown): Promise<void> {
   await mkdir(dirname(file), { recursive: true })
   const temp = `${file}.${randomBytes(4).toString('hex')}.tmp`
-  await writeFile(temp, JSON.stringify(data, null, 2))
-  await rename(temp, file)
+  try {
+    await writeFile(temp, JSON.stringify(data, null, 2))
+    await rename(temp, file)
+  } catch (err) {
+    await rm(temp, { force: true })
+    throw err
+  }
 }
 
 export async function readJsonSafe<T>(

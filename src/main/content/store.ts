@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { copyFile, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { copyFile, lstat, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { ManifestEntry, Test } from '../../shared/content/schema'
 import {
@@ -74,7 +74,19 @@ export function createContentStore(dir: string): ContentStore {
     }
   }
 
+  // Leftovers from an install that was interrupted by a crash.
+  const cleanedUp = readdir(dir).then(
+    (names) =>
+      Promise.all(
+        names
+          .filter((name) => name.startsWith('.staging-') || name.startsWith('.old-'))
+          .map((name) => rm(join(dir, name), { recursive: true, force: true }))
+      ),
+    () => []
+  )
+
   async function listInstalled(): Promise<InstalledTest[]> {
+    await cleanedUp
     await mkdir(dir, { recursive: true })
     const entries = await readdir(dir, { withFileTypes: true })
     const ids = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name)
@@ -84,7 +96,7 @@ export function createContentStore(dir: string): ContentStore {
 
   async function getTest(id: string): Promise<Test> {
     const raw = await readRawTest(id)
-    if (raw === undefined || raw === null) throw new Error(`Test not found: ${id}`)
+    if (raw === undefined) throw new Error(`Test not found: ${id}`)
     const checked = validateTest(raw)
     if (!checked.ok) throw new Error(`Test is invalid: ${id}`)
     return checked.test
@@ -101,13 +113,18 @@ export function createContentStore(dir: string): ContentStore {
     staging: string
   ): Promise<void> {
     const prefix = `tests/${entry.id}/`
+    if (!entry.files.some((file) => file.path === `${prefix}test.json`)) {
+      throw new Error(`missing file: ${prefix}test.json`)
+    }
     for (const file of entry.files) {
       if (!isSafeRelativePath(file.path) || !file.path.startsWith(prefix)) {
         throw new Error(`unsafe path: ${file.path}`)
       }
       const source = safeJoin(srcRoot, file.path)
       if (source === null) throw new Error(`unsafe path: ${file.path}`)
-      if (!(await exists(source))) throw new Error(`missing file: ${file.path}`)
+      const info = await lstat(source).catch(() => null)
+      if (info === null) throw new Error(`missing file: ${file.path}`)
+      if (info.isSymbolicLink()) throw new Error(`unsafe path: ${file.path}`)
       const target = safeJoin(staging, file.path.slice(prefix.length))
       if (target === null) throw new Error(`unsafe path: ${file.path}`)
       await mkdir(dirname(target), { recursive: true })
@@ -120,6 +137,7 @@ export function createContentStore(dir: string): ContentStore {
   }
 
   async function installFromDirectory(srcRoot: string, entry: ManifestEntry): Promise<void> {
+    await cleanedUp
     const suffix = randomBytes(4).toString('hex')
     const staging = join(dir, `.staging-${entry.id}-${suffix}`)
     const old = join(dir, `.old-${entry.id}-${suffix}`)
@@ -134,7 +152,13 @@ export function createContentStore(dir: string): ContentStore {
     }
     const hadPrevious = await exists(target)
     if (hadPrevious) await rename(target, old)
-    await rename(staging, target)
+    try {
+      await rename(staging, target)
+    } catch (err) {
+      if (hadPrevious) await rename(old, target)
+      await rm(staging, { recursive: true, force: true })
+      throw err
+    }
     if (hadPrevious) await rm(old, { recursive: true, force: true })
   }
 
