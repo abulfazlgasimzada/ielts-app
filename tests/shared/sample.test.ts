@@ -1,0 +1,42 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  isReadingExamEligible,
+  passageNumbers,
+  validateTest
+} from '../../src/shared/content/validate'
+
+const testPath = resolve(__dirname, '../../sample-content/tests/sample-academic-1/test.json')
+const result = validateTest(JSON.parse(readFileSync(testPath, 'utf8')))
+
+describe('sample academic test', () => {
+  it('passes validation', () => {
+    expect(result.ok).toBe(true)
+  })
+
+  it('is a full reading exam numbered 1 to 40', () => {
+    if (!result.ok) throw new Error(result.errors.join('\n'))
+    const { passages } = result.test.reading!
+    const numbers = passages.flatMap(passageNumbers).sort((a, b) => a - b)
+    expect(isReadingExamEligible(result.test)).toBe(true)
+    expect(numbers).toEqual(Array.from({ length: 40 }, (_, i) => i + 1))
+    expect(passages.map((p) => passageNumbers(p).length)).toEqual([13, 13, 14])
+  })
+
+  it('uses every question type', () => {
+    if (!result.ok) throw new Error(result.errors.join('\n'))
+    const types = new Set(result.test.reading!.passages.flatMap((p) => p.groups.map((g) => g.type)))
+    expect([...types].sort()).toEqual([
+      'diagram-label',
+      'gap-fill',
+      'matching',
+      'mcq-multi',
+      'mcq-single',
+      'short-answer',
+      'tfng',
+      'word-bank',
+      'ynng'
+    ])
+  })
+})

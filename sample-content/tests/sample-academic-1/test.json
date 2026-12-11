@@ -1,0 +1,678 @@
+{
+  "formatVersion": 1,
+  "id": "sample-academic-1",
+  "title": "Sample Academic Test 1",
+  "kind": "academic",
+  "reading": {
+    "passages": [
+      {
+        "id": "passage-1",
+        "title": "Keeping a Light at Sea",
+        "blocks": [
+          {
+            "id": "p1-a",
+            "type": "paragraph",
+            "label": "A",
+            "text": "For as long as ships have crossed dangerous waters, coastal communities have tried to warn them of what lay ahead. The earliest warnings were simple bonfires lit on headlands, but a fire on open ground was easily lost in rain or blown out by wind. Around two thousand years ago, builders began to raise stone towers and burn fires at their summits. These flames were usually held in iron baskets, which kept the burning fuel together and allowed the wind to feed it. The arrangement worked after a fashion, yet it had serious drawbacks. Wood was bulky and had to be carried up long flights of steps, and in many places it was later replaced by coal, which was just as heavy. Both fuels produced a great deal of smoke. In damp weather, the smoke could hide the flames it was meant to display, and a light that cannot be seen is worse than none, because sailors may mistake its absence for safe water."
+          },
+          {
+            "id": "p1-b",
+            "type": "paragraph",
+            "label": "B",
+            "text": "A major improvement came in the late eighteenth century, when lamp makers developed a burner with a hollow wick. Earlier lamps had used a flat wick, which smoked and gave only a dim glow. The new design allowed air to reach the centre of the flame as well as its outer edge, so the fuel burned more completely. The result was a flame several times brighter than before and almost free of smoke. Oil, which was obtained first from whales and later from plants and minerals, now replaced coal in most towers. Keepers still had to trim the wicks and clean the glass chimneys every few hours, but a lamp of this kind could burn through the night with far less attention than a fire required, and it cost much less to supply."
+          },
+          {
+            "id": "p1-c",
+            "type": "paragraph",
+            "label": "C",
+            "text": "Brightness alone was not enough, because the light from a lamp spreads out in every direction and most of it is wasted over the sea. Early designers placed polished metal mirrors behind the flame to throw the light forward, but the metal tarnished quickly and soon lost much of its power. The decisive advance was a lens made of concentric rings of glass, each ring cut at a slightly different angle so that it bent the light into a single horizontal beam. Because the lens was built from many small sections rather than one thick piece, it was lighter and clearer than any solid lens of the same size could have been. Light from a single lamp could now be seen from many kilometres away. To make the beam sweep across the water, the lens was mounted on a turning frame and driven by a clockwork motor powered by a falling weight, which hung inside the tower and had to be wound back up every few hours."
+          },
+          {
+            "id": "p1-d",
+            "type": "paragraph",
+            "label": "D",
+            "text": "The tower that carried all this equipment had to be designed with great care. At the top stood the lantern room, a small chamber with glass on every side, which housed the lamp and the lens. Immediately beneath it, a narrow walkway called the gallery ran around the outside of the tower, so that keepers could clean the glass from outside and observe the weather. Inside, a spiral staircase wound upward through the thick walls, linking the living quarters and storerooms with the lamp. Some towers had more than two hundred steps, and keepers climbed them several times a day, often carrying cans of oil. The walls tapered towards the top, which lowered the centre of gravity of the structure and helped it to resist the force of the wind. Slender towers of this shape could stand for centuries, provided that the ground beneath them was sound."
+          },
+          {
+            "id": "p1-e",
+            "type": "paragraph",
+            "label": "E",
+            "text": "On a sea rock, providing sound ground was the hardest task of all. The foundation had to be anchored into the rock itself, and crews could work for only a few hours at low tide before the water returned. Stones were cut to shape on shore, numbered, and then assembled on the rock like a puzzle, each one fixed to its neighbours with iron pins and a hard-setting mortar. A single storm could wash away a season's work, and some towers took more than ten years to complete. Workers lived in temporary huts or on boats moored nearby, and building was possible only in the calmer months of the year. When a tower was finally finished, it often looked deceptively simple, a plain column of stone that gave no hint of the labour hidden in its base."
+          },
+          {
+            "id": "p1-f",
+            "type": "paragraph",
+            "label": "F",
+            "text": "Life inside such a tower was demanding in its own way. Keepers lived there for weeks at a time, trimming wicks, winding the clockwork, polishing the lens and recording the weather in a logbook. Supplies of oil, food and fresh water were delivered by boat, but rough seas could prevent a landing, and the arrival of replacement keepers was sometimes delayed for weeks. From the middle of the twentieth century, electric lamps and automatic timers began to change the profession. Most lights no longer needed a resident keeper, and station after station was switched to automatic operation. Satellite navigation has since reduced the dependence of sailors on the lights, yet many remain in service as a reliable back-up, and others are preserved as reminders of a demanding craft."
+          }
+        ],
+        "groups": [
+          {
+            "id": "p1-g1",
+            "type": "gap-fill",
+            "instructions": "Complete the notes below. Choose **NO MORE THAN TWO WORDS** from the passage for each answer.",
+            "title": "The development of lighthouse lights",
+            "wordLimit": {
+              "maxWords": 2,
+              "allowNumber": false
+            },
+            "layout": "text",
+            "lines": [
+              "At first, fires were burned in {{1}} on top of stone towers.",
+              "In many places wood was later replaced by {{2}}, but both fuels made a lot of smoke.",
+              "A lamp with a hollow wick allowed {{3}} to reach the centre of the flame.",
+              "A new lens was built from {{4}} of glass, which bent the light into a single beam.",
+              "The lens was turned by a clockwork motor driven by a falling {{5}}."
+            ],
+            "answers": {
+              "1": [
+                "iron baskets"
+              ],
+              "2": [
+                "coal"
+              ],
+              "3": [
+                "air"
+              ],
+              "4": [
+                "concentric rings"
+              ],
+              "5": [
+                "weight"
+              ]
+            },
+            "explanations": {
+              "1": "Paragraph A: 'These flames were usually held in iron baskets'.",
+              "2": "Paragraph A: 'in many places it was later replaced by coal'.",
+              "3": "Paragraph B: 'The new design allowed air to reach the centre of the flame'.",
+              "4": "Paragraph C: 'a lens made of concentric rings of glass'.",
+              "5": "Paragraph C: 'driven by a clockwork motor powered by a falling weight'."
+            }
+          },
+          {
+            "id": "p1-g2",
+            "type": "tfng",
+            "instructions": "Do the following statements agree with the information given in the passage? Choose **TRUE** if the statement agrees with the information, **FALSE** if the statement contradicts the information, or **NOT GIVEN** if there is no information on this.",
+            "questions": [
+              {
+                "number": 6,
+                "statement": "Smoke could make early beacon fires harder for sailors to see.",
+                "answer": "TRUE",
+                "explanation": "Paragraph A: 'In damp weather, the smoke could hide the flames it was meant to display'."
+              },
+              {
+                "number": 7,
+                "statement": "Keepers had to turn the lens by hand throughout the night.",
+                "answer": "FALSE",
+                "explanation": "Paragraph C: the lens was 'driven by a clockwork motor'; keepers only wound the weight back up every few hours."
+              },
+              {
+                "number": 8,
+                "statement": "Lighthouse keepers were paid more than ordinary sailors.",
+                "answer": "NOT GIVEN",
+                "explanation": "Paragraph F describes the keepers' work and supplies but says nothing about their pay."
+              },
+              {
+                "number": 9,
+                "statement": "Automatic equipment reduced the number of keepers that lighthouses needed.",
+                "answer": "TRUE",
+                "explanation": "Paragraph F: 'Most lights no longer needed a resident keeper'."
+              }
+            ]
+          },
+          {
+            "id": "p1-g3",
+            "type": "diagram-label",
+            "instructions": "Label the diagram below. Choose **NO MORE THAN TWO WORDS** from the passage for each answer.",
+            "wordLimit": {
+              "maxWords": 2,
+              "allowNumber": false
+            },
+            "image": {
+              "src": "tests/sample-academic-1/images/diagram.svg",
+              "alt": "Cross-section of a lighthouse showing the lantern room, a gallery, a staircase and the base of the tower"
+            },
+            "labels": [
+              {
+                "number": 10,
+                "x": 80,
+                "y": 20.7,
+                "answer": [
+                  "lantern room"
+                ],
+                "explanation": "Paragraph D: 'At the top stood the lantern room, a small chamber with glass on every side'."
+              },
+              {
+                "number": 11,
+                "x": 80,
+                "y": 25.8,
+                "answer": [
+                  "gallery"
+                ],
+                "explanation": "Paragraph D: 'a narrow walkway called the gallery ran around the outside of the tower'."
+              },
+              {
+                "number": 12,
+                "x": 80,
+                "y": 50,
+                "answer": [
+                  "spiral staircase",
+                  "staircase"
+                ],
+                "explanation": "Paragraph D: 'Inside, a spiral staircase wound upward through the thick walls'."
+              },
+              {
+                "number": 13,
+                "x": 80,
+                "y": 86.7,
+                "answer": [
+                  "foundation",
+                  "foundations"
+                ],
+                "explanation": "Paragraph E: 'The foundation had to be anchored into the rock itself'."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "passage-2",
+        "title": "Why Cities Run Hot",
+        "blocks": [
+          {
+            "id": "p2-a",
+            "type": "paragraph",
+            "label": "A",
+            "text": "Anyone who has walked from a city centre into the surrounding countryside on a warm evening will have noticed a change in the air. The streets feel stuffy, while the fields feel fresh. This difference is not imagination. Measurements taken across many cities show that built-up areas are consistently warmer than the land around them, a pattern known as the urban heat island effect. The gap is usually largest after sunset, when rural areas cool quickly but the city holds on to its warmth. In large cities on calm, clear nights the difference can reach several degrees, and it is generally greater in summer than in winter. Understanding why this happens is the first step towards living with it and, increasingly, towards reducing it."
+          },
+          {
+            "id": "p2-b",
+            "type": "paragraph",
+            "label": "B",
+            "text": "The most direct cause lies in the materials from which cities are built. Dark surfaces such as asphalt roads and tar-covered roofs absorb a large share of the sunlight that falls on them, whereas pale or reflective surfaces send more of it back into the sky. Stone, brick and concrete add a second problem: they take in heat slowly during the day and then release it equally slowly, so surfaces that were warmed at noon are still giving off warmth at midnight. A field of grass, by contrast, loses its heat soon after the sun goes down. Researchers describe the reflectivity of a surface with a value called albedo, and cities tend to have a lower albedo than most natural landscapes, which means that they keep more of the energy that reaches them."
+          },
+          {
+            "id": "p2-c",
+            "type": "paragraph",
+            "label": "C",
+            "text": "Plants play a quieter but equally important role. Through their leaves they release water vapour in a process known as evapotranspiration, and the evaporation of this water draws heat from the surrounding air, in the same way that sweat cools human skin. Trees add a second benefit by casting shade, which keeps direct sunlight off the ground beneath them. When woodland, gardens and wetland are replaced with pavement and buildings, both effects are lost together. Studies that compare neighbourhoods within the same city often find that streets lined with mature trees are several degrees cooler at midday than nearby streets with none, even when the buildings on both are of a similar age and design."
+          },
+          {
+            "id": "p2-d",
+            "type": "paragraph",
+            "label": "D",
+            "text": "The shape of a city also matters. Tall buildings on either side of a narrow street form what planners call an urban canyon. Sunlight that strikes one wall is reflected on to the opposite wall rather than escaping upward, so the energy bounces back and forth and is gradually absorbed. At night, the same walls block much of the open sky, which makes it harder for the heat they have stored to radiate away into space. Canyons also slow the wind. In an open landscape, moving air carries warmth away from the ground, but between tall buildings the air is often almost still, and heat accumulates in the street. Two districts with the same materials and the same amount of greenery can therefore differ markedly in temperature if one is densely packed and the other is open."
+          },
+          {
+            "id": "p2-e",
+            "type": "paragraph",
+            "label": "E",
+            "text": "Cities do not merely trap heat; they also produce it. Vehicle engines, factories, power stations and the machinery of everyday commerce all release waste heat directly into the air. The largest contribution in many cities now comes from air conditioning. An air conditioner moves heat from the inside of a building to the outside, so while a room becomes more comfortable, the street beside it becomes warmer. The warmer the street becomes, the more residents switch on their air conditioners, creating a cycle that is difficult to break. In winter, heating systems add a smaller amount of warmth to the air, which is one reason why the heat island effect is usually weaker in the cold season than in the hot one."
+          },
+          {
+            "id": "p2-f",
+            "type": "paragraph",
+            "label": "F",
+            "text": "The consequences go beyond simple discomfort. Prolonged high temperatures, particularly at night when the body would normally recover, increase the risk of heat exhaustion and heatstroke. Young children and elderly people are most vulnerable, as are those with heart conditions. Hot weather also pushes up the demand for electricity as air conditioners work harder, and in cities with ageing power networks this can lead to blackouts just when cooling is most needed. In addition, heat speeds up the chemical reactions between traffic fumes and sunlight that create smog, so the air in the hottest districts is often more polluted as well as warmer. Public health officials in several countries now treat extreme urban heat as a hazard that deserves the same planning attention as flooding."
+          },
+          {
+            "id": "p2-g",
+            "type": "paragraph",
+            "label": "G",
+            "text": "Fortunately, cities have a range of ways to respond. Painting roofs in a pale colour is one of the cheapest, because it raises reflectivity at very little cost; in one trial, afternoon air temperatures near treated roofs fell by around 3 degrees Celsius. Green roofs, which are covered with plants, cool the air through evapotranspiration and also insulate the building below. Planting trees along streets provides shade for pavements and walls, and replacing dark paving with lighter materials has a similar effect. At the scale of the whole city, planners can keep open corridors, such as wide avenues and river banks, that allow cooling breezes to pass through districts that would otherwise remain stagnant. No single measure is enough on its own, but together they can make summer in the city markedly more bearable."
+          }
+        ],
+        "groups": [
+          {
+            "id": "p2-g1",
+            "type": "matching",
+            "instructions": "The passage has seven paragraphs, **A-G**. Choose the correct heading for paragraphs **B-F** from the list of headings below. Write the correct number, **i-viii**.",
+            "optionsTitle": "List of Headings",
+            "allowReuse": false,
+            "options": [
+              {
+                "key": "i",
+                "text": "Materials that capture and keep the sun's warmth"
+              },
+              {
+                "key": "ii",
+                "text": "The cooling work that plants perform"
+              },
+              {
+                "key": "iii",
+                "text": "How the shape of streets restricts air movement"
+              },
+              {
+                "key": "iv",
+                "text": "Heat produced by everyday human activity"
+              },
+              {
+                "key": "v",
+                "text": "Risks to health, energy supply and air quality"
+              },
+              {
+                "key": "vi",
+                "text": "Why the effect disappears on windy nights"
+              },
+              {
+                "key": "vii",
+                "text": "The high price of replacing old buildings"
+              },
+              {
+                "key": "viii",
+                "text": "Rising sea levels in coastal cities"
+              }
+            ],
+            "questions": [
+              {
+                "number": 14,
+                "prompt": "Paragraph B",
+                "answer": "i",
+                "explanation": "Paragraph B: dark surfaces absorb sunlight, and stone, brick and concrete release stored heat slowly."
+              },
+              {
+                "number": 15,
+                "prompt": "Paragraph C",
+                "answer": "ii",
+                "explanation": "Paragraph C: plants release water vapour and trees cast shade; 'both effects are lost together'."
+              },
+              {
+                "number": 16,
+                "prompt": "Paragraph D",
+                "answer": "iii",
+                "explanation": "Paragraph D: urban canyons 'slow the wind' and block the sky."
+              },
+              {
+                "number": 17,
+                "prompt": "Paragraph E",
+                "answer": "iv",
+                "explanation": "Paragraph E: 'Cities do not merely trap heat; they also produce it'."
+              },
+              {
+                "number": 18,
+                "prompt": "Paragraph F",
+                "answer": "v",
+                "explanation": "Paragraph F: heatstroke risk, demand for electricity and smog."
+              }
+            ]
+          },
+          {
+            "id": "p2-g2",
+            "type": "word-bank",
+            "instructions": "Complete the summary using the list of words, **A-H**, below. Write the correct letter, **A-H**.",
+            "title": "Ways of cooling a city",
+            "options": [
+              {
+                "key": "A",
+                "text": "pale"
+              },
+              {
+                "key": "B",
+                "text": "dark"
+              },
+              {
+                "key": "C",
+                "text": "plants"
+              },
+              {
+                "key": "D",
+                "text": "shade"
+              },
+              {
+                "key": "E",
+                "text": "breezes"
+              },
+              {
+                "key": "F",
+                "text": "noise"
+              },
+              {
+                "key": "G",
+                "text": "traffic"
+              },
+              {
+                "key": "H",
+                "text": "glass"
+              }
+            ],
+            "lines": [
+              "Roofs painted a {{19}} colour reflect more sunlight than ordinary ones.",
+              "Green roofs are covered with {{20}}, which cool the air as water evaporates from their leaves.",
+              "Trees planted along streets provide {{21}} for pavements and walls.",
+              "Planners can also keep open corridors that allow cooling {{22}} to pass through the city."
+            ],
+            "answers": {
+              "19": "A",
+              "20": "C",
+              "21": "D",
+              "22": "E"
+            },
+            "explanations": {
+              "19": "Paragraph G: 'Painting roofs in a pale colour'.",
+              "20": "Paragraph G: 'Green roofs, which are covered with plants'.",
+              "21": "Paragraph G: 'Planting trees along streets provides shade for pavements and walls'.",
+              "22": "Paragraph G: 'allow cooling breezes to pass through districts'."
+            }
+          },
+          {
+            "id": "p2-g3",
+            "type": "gap-fill",
+            "instructions": "Complete the table below. Choose **NO MORE THAN TWO WORDS AND/OR A NUMBER** from the passage for each answer.",
+            "title": "Effects of urban heat and one response",
+            "wordLimit": {
+              "maxWords": 2,
+              "allowNumber": true
+            },
+            "layout": "table",
+            "table": [
+              [
+                "Topic",
+                "Detail"
+              ],
+              [
+                "Health",
+                "Groups most at risk include young children and {{23}}."
+              ],
+              [
+                "Energy",
+                "Demand for {{24}} rises as air conditioners work harder."
+              ],
+              [
+                "Air quality",
+                "Heat speeds up the formation of {{25}} from traffic fumes."
+              ],
+              [
+                "Pale roofs",
+                "In one trial, afternoon air temperatures near treated roofs fell by around {{26}} degrees Celsius."
+              ]
+            ],
+            "answers": {
+              "23": [
+                "elderly people"
+              ],
+              "24": [
+                "electricity"
+              ],
+              "25": [
+                "smog"
+              ],
+              "26": [
+                "3",
+                "three"
+              ]
+            },
+            "explanations": {
+              "23": "Paragraph F: 'Young children and elderly people are most vulnerable'.",
+              "24": "Paragraph F: 'pushes up the demand for electricity'.",
+              "25": "Paragraph F: 'the chemical reactions between traffic fumes and sunlight that create smog'.",
+              "26": "Paragraph G: 'fell by around 3 degrees Celsius'."
+            }
+          }
+        ]
+      },
+      {
+        "id": "passage-3",
+        "title": "Does Handwriting Still Matter?",
+        "blocks": [
+          {
+            "id": "p3-a",
+            "type": "paragraph",
+            "label": "A",
+            "text": "Few classroom changes have been as swift as the shift from pen to keyboard. Within a generation, tablets and laptops have become standard equipment in many schools, and in some places handwriting is taught for only a few minutes a week. This has prompted a fierce debate. Enthusiasts for technology argue that handwriting is a relic, comparable to the skills of the medieval scribe, while defenders of the pen insist that something essential is lost when children stop forming letters by hand. In my view, both camps overstate their case. The evidence is more modest than the defenders claim, and the arguments for abandoning handwriting rest on a narrow idea of what writing is for. A more useful question is not whether handwriting should survive, but what it does that nothing else does, and for whom."
+          },
+          {
+            "id": "p3-b",
+            "type": "paragraph",
+            "label": "B",
+            "text": "Consider first the research on young children. In several small experiments, pre-school children were taught unfamiliar letter shapes, some by copying them with a pencil and others by pressing the matching keys. When tested afterwards, the children who had written by hand identified the letters more reliably. Some researchers suggest that the movements involved in forming a letter help to fix its shape in the memory, and brain-imaging studies have been cited as support. These findings are interesting, and I do not dismiss them. But the groups involved were small, the tasks were brief, and no one has shown that the advantage lasts for years. The results are, at best, suggestive. To treat them as conclusive proof, as some commentators do, is to claim far more than the data allow."
+          },
+          {
+            "id": "p3-c",
+            "type": "paragraph",
+            "label": "C",
+            "text": "A second line of argument concerns older students. A widely reported study found that undergraduates who took lecture notes by hand later answered conceptual questions better than those who typed. The proposed explanation was appealing. Because handwriting is slow, students cannot record every word and must decide what matters, condensing the lecturer's ideas as they go; typists, by contrast, tend to transcribe almost word for word, without much thought. Yet when other teams repeated the experiment, the difference was often smaller than in the original, and in some cases it disappeared. I would therefore treat the original conclusion with caution. The sensible reading is that note-taking works best when it forces the writer to select and rephrase, whichever tool is used."
+          },
+          {
+            "id": "p3-d",
+            "type": "paragraph",
+            "label": "D",
+            "text": "Defenders of handwriting must also reckon with the real advantages of the keyboard. Typing is faster for most writers, and typed text is far easier to revise, which encourages students to redraft rather than settle for a first attempt. More importantly, there are learners for whom the pen is a barrier rather than a bridge. Children with dyslexia, with conditions that affect muscle control, or with injuries to the hand can find handwriting painful or exhausting, and for them a keyboard may be the difference between taking part in lessons and being excluded from them. Whatever position one takes in the wider argument, I believe that such students should never be denied a keyboard."
+          },
+          {
+            "id": "p3-e",
+            "type": "paragraph",
+            "label": "E",
+            "text": "None of this means that handwriting is unimportant, but its importance may lie somewhere other than where its supporters usually place it. Young children who must concentrate on forming each letter have less attention to spare for the ideas they are trying to express. Teachers often report that pupils whose handwriting is slow and laboured produce shorter texts and use simpler vocabulary, apparently because the effort of writing discourages ambition. The purpose of early handwriting instruction, then, should be fluency, the point at which the hand works almost automatically, rather than elegance. A page of beautiful script is pleasing, but it is of little educational value if the child needed a great deal of effort to produce it, and the time spent on perfecting it could have been used for composing."
+          },
+          {
+            "id": "p3-f",
+            "type": "paragraph",
+            "label": "F",
+            "text": "Policy has not always followed the evidence. Some education ministries have removed cursive, or joined-up, writing from the curriculum altogether, and a few have gone further by reducing handwriting lessons to a minimum. The first decision seems to me far less alarming than the second. There is little evidence that joined-up writing offers any advantage over carefully formed print, and many adults abandon cursive in favour of a personal mixture of the two without any loss of clarity. What matters is that children reach a stage where writing by hand is easy, not that they master any one style. To confuse the two questions, as many newspaper columns do, is to make the debate noisier and less productive than it needs to be."
+          },
+          {
+            "id": "p3-g",
+            "type": "paragraph",
+            "label": "G",
+            "text": "What, then, should schools do? My own recommendation is a sequence rather than a choice. In the first years of primary school, children should be taught to write by hand until it is comfortable and reasonably quick, since this seems to support both letter recognition and the expression of ideas. Keyboard skills can then be introduced alongside, and pupils should learn to choose the tool that suits the task: a pen for brainstorming or quick notes, a keyboard for long drafts. Neither tool deserves to be treated as a symbol of progress or of tradition. The more pressing need is for long-term studies that follow the same children for many years, for only these can show whether the early differences reported so far have lasting consequences."
+          }
+        ],
+        "groups": [
+          {
+            "id": "p3-g1",
+            "type": "ynng",
+            "instructions": "Do the following statements agree with the claims of the writer in the passage? Choose **YES** if the statement agrees with the claims of the writer, **NO** if the statement contradicts the claims of the writer, or **NOT GIVEN** if it is impossible to say what the writer thinks about this.",
+            "questions": [
+              {
+                "number": 27,
+                "statement": "Both supporters of typing and supporters of handwriting exaggerate the strength of their arguments.",
+                "answer": "YES",
+                "explanation": "Paragraph A: 'In my view, both camps overstate their case'."
+              },
+              {
+                "number": 28,
+                "statement": "The experiments with young children prove that handwriting improves the memory of letter shapes.",
+                "answer": "NO",
+                "explanation": "Paragraph B: the results are 'suggestive'; treating them as 'conclusive proof' claims 'far more than the data allow'."
+              },
+              {
+                "number": 29,
+                "statement": "The original findings about handwritten lecture notes should be accepted with some caution.",
+                "answer": "YES",
+                "explanation": "Paragraph C: 'I would therefore treat the original conclusion with caution'."
+              },
+              {
+                "number": 30,
+                "statement": "Removing cursive writing from the curriculum is as serious as removing handwriting altogether.",
+                "answer": "NO",
+                "explanation": "Paragraph F: 'The first decision seems to me far less alarming than the second'."
+              },
+              {
+                "number": 31,
+                "statement": "Schools have spent too much money on tablets and laptops.",
+                "answer": "NOT GIVEN",
+                "explanation": "Paragraph A mentions that tablets and laptops are now standard, but the writer never comments on their cost."
+              }
+            ]
+          },
+          {
+            "id": "p3-g2",
+            "type": "mcq-single",
+            "instructions": "Choose the correct letter, **A, B, C or D**.",
+            "questions": [
+              {
+                "number": 32,
+                "prompt": "According to the writer, why might handwritten lecture notes help students to learn?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "They are usually neater than typed notes."
+                  },
+                  {
+                    "key": "B",
+                    "text": "Writers have to select and condense the information."
+                  },
+                  {
+                    "key": "C",
+                    "text": "They allow students to record every word."
+                  },
+                  {
+                    "key": "D",
+                    "text": "They are quicker to produce than typed notes."
+                  }
+                ],
+                "answer": "B",
+                "explanation": "Paragraph C: students 'must decide what matters, condensing the lecturer's ideas'."
+              },
+              {
+                "number": 33,
+                "prompt": "In paragraph D, which group does the writer say must always be able to use a keyboard?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "students who write very quickly"
+                  },
+                  {
+                    "key": "B",
+                    "text": "students for whom handwriting is painful or difficult"
+                  },
+                  {
+                    "key": "C",
+                    "text": "students who prefer working on screens"
+                  },
+                  {
+                    "key": "D",
+                    "text": "students who are preparing for university"
+                  }
+                ],
+                "answer": "B",
+                "explanation": "Paragraph D: such students 'should never be denied a keyboard'."
+              },
+              {
+                "number": 34,
+                "prompt": "What does the writer say about young children who find handwriting laborious?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "They lose interest in school."
+                  },
+                  {
+                    "key": "B",
+                    "text": "They have less attention available for their ideas."
+                  },
+                  {
+                    "key": "C",
+                    "text": "They always produce untidy work."
+                  },
+                  {
+                    "key": "D",
+                    "text": "They remember letters better than others."
+                  }
+                ],
+                "answer": "B",
+                "explanation": "Paragraph E: such children 'have less attention to spare for the ideas they are trying to express'."
+              },
+              {
+                "number": 35,
+                "prompt": "What is the writer's main recommendation in the final paragraph?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Replace handwriting with typing as early as possible."
+                  },
+                  {
+                    "key": "B",
+                    "text": "Teach handwriting until it is comfortable, then add keyboard skills."
+                  },
+                  {
+                    "key": "C",
+                    "text": "Teach keyboard skills before any handwriting."
+                  },
+                  {
+                    "key": "D",
+                    "text": "Let each school choose a single tool for all pupils."
+                  }
+                ],
+                "answer": "B",
+                "explanation": "Paragraph G: children 'should be taught to write by hand until it is comfortable and reasonably quick' and keyboard skills 'can then be introduced alongside'."
+              }
+            ]
+          },
+          {
+            "id": "p3-g3",
+            "type": "mcq-multi",
+            "instructions": "Choose **TWO** letters, **A-E**. Write the correct letters in any order.",
+            "numbers": [
+              36,
+              37
+            ],
+            "prompt": "Which TWO advantages of typing does the writer mention?",
+            "options": [
+              {
+                "key": "A",
+                "text": "It is faster for most writers."
+              },
+              {
+                "key": "B",
+                "text": "It makes revising a text easier."
+              },
+              {
+                "key": "C",
+                "text": "It improves spelling."
+              },
+              {
+                "key": "D",
+                "text": "It helps children to learn letter shapes."
+              },
+              {
+                "key": "E",
+                "text": "It helps students to understand lectures better."
+              }
+            ],
+            "answer": [
+              "A",
+              "B"
+            ],
+            "explanation": "Paragraph D: 'Typing is faster for most writers, and typed text is far easier to revise'."
+          },
+          {
+            "id": "p3-g4",
+            "type": "short-answer",
+            "instructions": "Answer the questions below. Choose **NO MORE THAN THREE WORDS** from the passage for each answer.",
+            "wordLimit": {
+              "maxWords": 3,
+              "allowNumber": false
+            },
+            "questions": [
+              {
+                "number": 38,
+                "prompt": "What do teachers say pupils with slow, laboured handwriting tend to produce?",
+                "answer": [
+                  "shorter texts"
+                ],
+                "explanation": "Paragraph E: 'produce shorter texts and use simpler vocabulary'."
+              },
+              {
+                "number": 39,
+                "prompt": "What, rather than elegance, should be the purpose of early handwriting instruction?",
+                "answer": [
+                  "fluency"
+                ],
+                "explanation": "Paragraph E: 'The purpose of early handwriting instruction, then, should be fluency'."
+              },
+              {
+                "number": 40,
+                "prompt": "What kind of studies does the writer say are most urgently needed?",
+                "answer": [
+                  "long-term studies",
+                  "long term studies"
+                ],
+                "explanation": "Paragraph G: 'The more pressing need is for long-term studies'."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

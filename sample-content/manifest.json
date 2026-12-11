@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "tests": [
+    {
+      "id": "sample-academic-1",
+      "title": "Sample Academic Test 1",
+      "kind": "academic",
+      "sections": [
+        "reading"
+      ],
+      "version": 1,
+      "files": [
+        {
+          "path": "tests/sample-academic-1/images/diagram.svg",
+          "sha256": "571d7c43112502272814c6d90288de32ffbf897a5b9917ad1e6e4488e2765be1",
+          "size": 1709
+        },
+        {
+          "path": "tests/sample-academic-1/test.json",
+          "sha256": "c39fb318bf708c6066226a3f4af2753c37abf7c2d3a0b2dfa773a637c2d58669",
+          "size": 39554
+        }
+      ]
+    }
+  ]
+}
