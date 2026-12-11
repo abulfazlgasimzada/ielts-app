@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { PRACTICE_MS_PER_PASSAGE, READING_EXAM_TIME_MS } from '../config'
+import {
+  LISTENING_REVIEW_MS,
+  PRACTICE_MS_PER_PART_LISTENING,
+  PRACTICE_MS_PER_PASSAGE,
+  READING_EXAM_TIME_MS
+} from '../config'
 import { sectionParts, type Section } from '../content/parts'
 import type { Test } from '../content/schema'
 import { groupNumbers, partNumbers } from '../content/validate'
@@ -7,6 +12,12 @@ import type { Responses } from '../scoring/score'
 import { annotationSchema, type Annotation } from './annotations'
 
 export type SessionStatus = 'ready' | 'running' | 'paused' | 'submitted'
+
+const audioStateSchema = z.object({
+  partIndex: z.number().int().nonnegative(),
+  positionMs: z.number().nonnegative(),
+  finished: z.boolean()
+})
 
 export const sessionStateSchema = z.object({
   section: z.enum(['reading', 'listening']),
@@ -20,7 +31,8 @@ export const sessionStateSchema = z.object({
   checkedPartIds: z.array(z.string()),
   currentPartIndex: z.number().int().nonnegative(),
   currentQuestion: z.number().nullable(),
-  annotations: z.array(annotationSchema)
+  annotations: z.array(annotationSchema),
+  audio: audioStateSchema.nullable()
 })
 
 export interface SessionState {
@@ -36,6 +48,7 @@ export interface SessionState {
   currentPartIndex: number
   currentQuestion: number | null
   annotations: Annotation[]
+  audio: z.infer<typeof audioStateSchema> | null
 }
 
 export type SessionAction =
@@ -52,6 +65,8 @@ export type SessionAction =
   | { type: 'addAnnotation'; annotation: Annotation }
   | { type: 'removeAnnotation'; id: string }
   | { type: 'setNote'; id: string; note: string }
+  | { type: 'audioProgress'; positionMs: number }
+  | { type: 'audioEnded' }
   | { type: 'restore' }
 
 export function createSession(
@@ -72,9 +87,19 @@ export function createSession(
   const chosen = wanted ? all.filter((p) => wanted.includes(p.id)) : all
   if (chosen.length === 0) throw new Error('No parts selected')
 
+  const listening = opts.section === 'listening'
   let timeLimitMs: number | null = null
-  if (opts.mode === 'exam') timeLimitMs = READING_EXAM_TIME_MS
-  else if (opts.timerEnabled) timeLimitMs = chosen.length * PRACTICE_MS_PER_PASSAGE
+  if (opts.mode === 'exam') {
+    timeLimitMs = listening
+      ? listeningExamLimitMs(
+          test,
+          chosen.map((p) => p.id)
+        )
+      : READING_EXAM_TIME_MS
+  } else if (opts.timerEnabled) {
+    const perPart = listening ? PRACTICE_MS_PER_PART_LISTENING : PRACTICE_MS_PER_PASSAGE
+    timeLimitMs = chosen.length * perPart
+  }
 
   return {
     section: opts.section,
@@ -88,8 +113,21 @@ export function createSession(
     checkedPartIds: [],
     currentPartIndex: 0,
     currentQuestion: partNumbers(chosen[0])[0] ?? null,
-    annotations: []
+    annotations: [],
+    audio: listening ? { partIndex: 0, positionMs: 0, finished: false } : null
   }
+}
+
+function listeningExamLimitMs(test: Test, partIds: string[]): number {
+  const parts = test.listening?.parts ?? []
+  const audioMs = parts
+    .filter((p) => partIds.includes(p.id))
+    .reduce((sum, p) => sum + p.audio.durationSec * 1000, 0)
+  return audioMs + LISTENING_REVIEW_MS
+}
+
+export function inReview(s: SessionState): boolean {
+  return s.mode === 'exam' && s.audio?.finished === true
 }
 
 export function questionLocation(
@@ -140,6 +178,23 @@ function goToPart(test: Test, s: SessionState, index: number): SessionState {
   }
 }
 
+function audioProgress(s: SessionState, positionMs: number): SessionState {
+  if (s.status !== 'running' || !s.audio || s.audio.finished) return s
+  if (!Number.isFinite(positionMs) || positionMs < 0) return s
+  return { ...s, audio: { ...s.audio, positionMs } }
+}
+
+function audioEnded(test: Test, s: SessionState): SessionState {
+  if (s.status !== 'running' || !s.audio || s.audio.finished) return s
+  if (s.mode === 'practice') {
+    const part = test.listening?.parts.find((p) => p.id === s.partIds[s.audio?.partIndex ?? 0])
+    return { ...s, audio: { ...s.audio, positionMs: (part?.audio.durationSec ?? 0) * 1000 } }
+  }
+  const next = s.audio.partIndex + 1
+  if (next >= s.partIds.length) return { ...s, audio: { ...s.audio, finished: true } }
+  return { ...goToPart(test, s, next), audio: { partIndex: next, positionMs: 0, finished: false } }
+}
+
 function goToQuestion(test: Test, s: SessionState, n: number): SessionState {
   const index = selectedIndexOf(test, s, n)
   if (index === -1) return s
@@ -156,6 +211,10 @@ export function sessionReducer(test: Test, s: SessionState, a: SessionAction): S
       return s.mode === 'practice' && s.status === 'running' ? { ...s, status: 'paused' } : s
     case 'resume':
       return s.status === 'paused' ? { ...s, status: 'running' } : s
+    case 'audioProgress':
+      return audioProgress(s, a.positionMs)
+    case 'audioEnded':
+      return audioEnded(test, s)
     case 'restore':
       return s.status === 'running' ? { ...s, status: 'paused' } : s
     case 'answer':

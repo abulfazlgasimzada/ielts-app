@@ -73,7 +73,8 @@ function makeAttempt(result: Attempt['result'], responses = { 1: 'TRUE', 2: 'TRU
       checkedPartIds: [],
       currentPartIndex: 0,
       currentQuestion: 1,
-      annotations: []
+      annotations: [],
+      audio: null
     },
     result
   }

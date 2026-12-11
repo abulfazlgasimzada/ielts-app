@@ -74,7 +74,8 @@ function attempt(id: string, updatedAt: string, finished = false): Attempt {
       checkedPartIds: [],
       currentPartIndex: 0,
       currentQuestion: 1,
-      annotations: []
+      annotations: [],
+      audio: null
     },
     result: finished ? { raw: 1, total: 2, band: null } : null
   }
