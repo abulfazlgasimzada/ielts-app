@@ -28,5 +28,6 @@ export const strings = {
     results: 'Nəticələr'
   },
   toast: { close: 'Bağla' },
+  errors: { load: 'Məlumatları yükləmək olmadı' },
   loading: 'Yüklənir'
 }

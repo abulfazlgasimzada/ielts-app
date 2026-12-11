@@ -4,30 +4,44 @@ import { api } from '../../api'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { PageTransition } from '../../components/PageTransition'
+import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { Attempt, AttemptSummary } from '../../../shared/attempts'
 import styles from './Home.module.css'
 
 const t = strings.home
 
-function scoreLabel(result: NonNullable<AttemptSummary['result']>): string {
+type FinishedAttempt = AttemptSummary & { result: NonNullable<AttemptSummary['result']> }
+
+function hasResult(attempt: AttemptSummary): attempt is FinishedAttempt {
+  return attempt.result !== null
+}
+
+function scoreLabel(result: FinishedAttempt['result']): string {
   return result.band === null ? `${result.raw}/${result.total}` : `${t.band} ${result.band}`
 }
 
 export function Home(): React.JSX.Element {
   const navigate = useNavigate()
+  const showToast = useToast()
   const [pending, setPending] = useState<Attempt | null>(null)
-  const [recent, setRecent] = useState<AttemptSummary[]>([])
+  const [recent, setRecent] = useState<FinishedAttempt[]>([])
 
   useEffect(() => {
-    api.attempts.inProgress().then(setPending)
-    api.attempts.list().then((all) => {
-      const finished = all
-        .filter((attempt) => attempt.result !== null)
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      setRecent(finished.slice(0, 3))
-    })
-  }, [])
+    api.attempts
+      .inProgress()
+      .then(setPending)
+      .catch(() => showToast(strings.errors.load))
+    api.attempts
+      .list()
+      .then((all) => {
+        const finished = all
+          .filter(hasResult)
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        setRecent(finished.slice(0, 3))
+      })
+      .catch(() => showToast(strings.errors.load))
+  }, [showToast])
 
   return (
     <PageTransition>
@@ -47,8 +61,8 @@ export function Home(): React.JSX.Element {
 
       <div className={styles.cards}>
         <Card to="/library" title={t.reading} hint={t.readingHint} />
-        <Card to="/" title={t.listening} hint={t.listeningHint} badge={t.soon} disabled />
-        <Card to="/" title={t.writing} hint={t.writingHint} badge={t.soon} disabled />
+        <Card title={t.listening} hint={t.listeningHint} badge={t.soon} disabled />
+        <Card title={t.writing} hint={t.writingHint} badge={t.soon} disabled />
       </div>
 
       {recent.length > 0 && (
@@ -59,7 +73,7 @@ export function Home(): React.JSX.Element {
               <li key={attempt.id} className={styles.row}>
                 <span className={styles.rowTitle}>{attempt.testTitle}</span>
                 <span className={styles.meta}>{attempt.mode === 'exam' ? t.exam : t.practice}</span>
-                <span className={styles.score}>{scoreLabel(attempt.result!)}</span>
+                <span className={styles.score}>{scoreLabel(attempt.result)}</span>
                 <span className={styles.meta}>
                   {new Date(attempt.updatedAt).toLocaleDateString('az-AZ')}
                 </span>

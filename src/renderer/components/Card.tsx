@@ -4,12 +4,10 @@ import { springs } from '../motion/springs'
 import styles from './Card.module.css'
 
 type Props = {
-  to: string
   title: string
   hint: string
   badge?: string
-  disabled?: boolean
-}
+} & ({ to: string; disabled?: false } | { to?: undefined; disabled: true })
 
 export function Card({ to, title, hint, badge, disabled }: Props): React.JSX.Element {
   const body = (

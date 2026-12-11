@@ -4,7 +4,7 @@
   padding: 3px;
   border: 0;
   border-radius: 999px;
-  background: var(--gray-300);
+  background: var(--fill-strong);
   cursor: pointer;
   transition: background-color 0.2s;
 }

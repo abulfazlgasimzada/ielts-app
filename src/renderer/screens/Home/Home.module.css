@@ -57,7 +57,7 @@
 
 .score {
   font-weight: 600;
-  color: var(--red-600);
+  color: var(--accent-text);
 }
 
 .meta {

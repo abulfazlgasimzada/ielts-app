@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { Segmented } from '../../src/renderer/components/Segmented'
 import { Card } from '../../src/renderer/components/Card'
+import { ToastProvider } from '../../src/renderer/components/Toast'
 import { Home } from '../../src/renderer/screens/Home/Home'
 import type { Attempt } from '../../src/shared/attempts'
 
@@ -92,5 +93,18 @@ describe('Home', () => {
     expect(screen.queryByText('Test 3')).toBeNull()
     expect(screen.getByText('Band 7')).toBeInTheDocument()
     expect(screen.queryByText('Davam et')).toBeNull()
+  })
+
+  it('shows a toast when loading fails', async () => {
+    inProgress.mockRejectedValue(new Error('boom'))
+    list.mockRejectedValue(new Error('boom'))
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <Home />
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    expect((await screen.findAllByText('Məlumatları yükləmək olmadı')).length).toBeGreaterThan(0)
   })
 })
