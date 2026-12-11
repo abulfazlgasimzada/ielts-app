@@ -130,10 +130,13 @@ describe('answers and navigation', () => {
   })
 
   it('ignores answers in checked passages and unselected passages', () => {
-    const s = run(practice(['p1']), { type: 'checkPassage', passageId: 'p1' })
-    expect(run(s, { type: 'answer', number: 1, value: 'TRUE' }).responses).toEqual({})
-    const other = run(practice(['p1']), { type: 'answer', number: 20, value: 'TRUE' })
-    expect(other.responses).toEqual({})
+    const started = run(practice(['p1']), { type: 'start' })
+    const stored = run(started, { type: 'answer', number: 2, value: 'TRUE' })
+    expect(stored.responses).toEqual({ 2: 'TRUE' })
+    const checked = run(stored, { type: 'checkPassage', passageId: 'p1' })
+    expect(checked.checkedPassageIds).toEqual(['p1'])
+    expect(run(checked, { type: 'answer', number: 1, value: 'TRUE' })).toBe(checked)
+    expect(run(started, { type: 'answer', number: 20, value: 'TRUE' })).toBe(started)
   })
 
   it('navigates by question and passage', () => {
@@ -244,6 +247,8 @@ describe('edge cases', () => {
       { type: 'submit' }
     ]
     for (const a of actions) expect(() => run(frozen, a)).not.toThrow()
+    expect(run(frozen, actions[0]).responses).toEqual({ 1: 'TRUE' })
+    expect(run(frozen, actions[1]).flagged).toEqual([1])
   })
 })
 
@@ -256,7 +261,8 @@ describe('questionLocation', () => {
 
 describe('sessionStateSchema', () => {
   it('accepts a JSON round trip and rejects junk', () => {
-    const s = run(exam(), { type: 'answer', number: 1, value: 'TRUE' })
+    const s = run(exam(), { type: 'start' }, { type: 'answer', number: 1, value: 'TRUE' })
+    expect(s.responses).toEqual({ 1: 'TRUE' })
     expect(sessionStateSchema.safeParse(JSON.parse(JSON.stringify(s))).success).toBe(true)
     expect(sessionStateSchema.safeParse({ any: 'thing' }).success).toBe(false)
   })
