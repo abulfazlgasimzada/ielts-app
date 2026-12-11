@@ -8,6 +8,7 @@ export function isSafeRelativePath(p: string): boolean {
 }
 
 const safePath = z.string().refine(isSafeRelativePath, { message: 'unsafe path' })
+const gapKey = z.string().regex(/^[1-9]\d*$/)
 const questionNumber = z.number().int().positive()
 
 const choiceSchema = z.strictObject({ key: z.string().min(1), text: z.string() })
@@ -100,8 +101,8 @@ const questionGroupSchema = z.discriminatedUnion('type', [
     layout: z.enum(['text', 'table']),
     lines: z.array(z.string()).optional(),
     table: z.array(z.array(z.string())).optional(),
-    answers: z.record(z.string(), z.array(z.string()).min(1)),
-    explanations: z.record(z.string(), z.string()).optional()
+    answers: z.record(gapKey, z.array(z.string()).min(1)),
+    explanations: z.record(gapKey, z.string()).optional()
   }),
   z.strictObject({
     ...base,
@@ -109,8 +110,8 @@ const questionGroupSchema = z.discriminatedUnion('type', [
     title: z.string().optional(),
     options: z.array(choiceSchema).min(2),
     lines: z.array(z.string()),
-    answers: z.record(z.string(), z.string()),
-    explanations: z.record(z.string(), z.string()).optional()
+    answers: z.record(gapKey, z.string()),
+    explanations: z.record(gapKey, z.string()).optional()
   }),
   z.strictObject({
     ...base,

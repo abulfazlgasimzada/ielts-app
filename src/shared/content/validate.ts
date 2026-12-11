@@ -69,6 +69,16 @@ function checkGapKeys(path: string, found: string[], answerKeys: string[]): stri
   return errors
 }
 
+function duplicates(values: string[]): string[] {
+  return values.filter((v, i) => values.indexOf(v) !== i)
+}
+
+function checkOptionKeys(path: string, options: { key: string }[]): string[] {
+  return duplicates(options.map((o) => o.key)).map(
+    (key) => `${path}.options: duplicate key "${key}"`
+  )
+}
+
 function checkGroup(g: QuestionGroup, path: string): string[] {
   const errors: string[] = []
   const hasKey = (options: { key: string }[], key: string): boolean =>
@@ -77,12 +87,17 @@ function checkGroup(g: QuestionGroup, path: string): string[] {
   switch (g.type) {
     case 'mcq-single':
       g.questions.forEach((q, i) => {
+        errors.push(...checkOptionKeys(`${path}.questions[${i}]`, q.options))
         if (!hasKey(q.options, q.answer)) {
           errors.push(`${path}.questions[${i}].answer: "${q.answer}" is not one of the option keys`)
         }
       })
       break
     case 'mcq-multi':
+      errors.push(...checkOptionKeys(path, g.options))
+      for (const key of new Set(duplicates(g.answer))) {
+        errors.push(`${path}.answer: duplicate answer "${key}"`)
+      }
       if (g.answer.length !== g.numbers.length) {
         errors.push(`${path}.answer: expected ${g.numbers.length} answers, got ${g.answer.length}`)
       }
@@ -93,6 +108,12 @@ function checkGroup(g: QuestionGroup, path: string): string[] {
       })
       break
     case 'matching':
+      errors.push(...checkOptionKeys(path, g.options))
+      if (!g.allowReuse) {
+        for (const key of new Set(duplicates(g.questions.map((q) => q.answer)))) {
+          errors.push(`${path}.questions: option "${key}" is used more than once`)
+        }
+      }
       g.questions.forEach((q, i) => {
         if (!hasKey(g.options, q.answer)) {
           errors.push(`${path}.questions[${i}].answer: "${q.answer}" is not one of the option keys`)
@@ -106,10 +127,17 @@ function checkGroup(g: QuestionGroup, path: string): string[] {
           `${path}: layout "${g.layout}" needs ${g.layout === 'table' ? 'table' : 'lines'}`
         )
       }
+      for (const n of Object.keys(g.explanations ?? {})) {
+        if (!(n in g.answers)) errors.push(`${path}.explanations.${n}: no answer for question ${n}`)
+      }
       errors.push(...checkGapKeys(path, placeholders(texts), Object.keys(g.answers)))
       break
     }
     case 'word-bank':
+      errors.push(...checkOptionKeys(path, g.options))
+      for (const n of Object.keys(g.explanations ?? {})) {
+        if (!(n in g.answers)) errors.push(`${path}.explanations.${n}: no answer for question ${n}`)
+      }
       errors.push(...checkGapKeys(path, placeholders(g.lines), Object.keys(g.answers)))
       for (const [n, key] of Object.entries(g.answers)) {
         if (!hasKey(g.options, key)) {

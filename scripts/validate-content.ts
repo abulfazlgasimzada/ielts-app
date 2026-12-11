@@ -6,8 +6,10 @@ import type { Manifest, ManifestFile } from '../src/shared/content/schema'
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name.startsWith('.') || entry.name === 'Thumbs.db') return []
     const full = join(dir, entry.name)
-    return entry.isDirectory() ? listFiles(full) : [full]
+    if (entry.isDirectory()) return listFiles(full)
+    return entry.isFile() ? [full] : []
   })
 }
 
@@ -24,16 +26,15 @@ function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 
-function writeHashes(root: string): void {
-  const manifestPath = join(root, 'manifest.json')
-  const manifest = readJson(manifestPath) as Manifest
+function writeHashes(root: string, manifest: Manifest): void {
   for (const entry of manifest.tests) {
     const testDir = join(root, 'tests', entry.id)
+    if (!existsSync(testDir)) continue
     entry.files = listFiles(testDir)
       .map((file) => describeFile(root, file))
-      .sort((a, b) => a.path.localeCompare(b.path))
+      .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
   }
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
+  writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
 }
 
 function checkFiles(root: string, files: ManifestFile[]): string[] {
@@ -67,6 +68,11 @@ function checkTestFile(root: string, id: string): string[] {
   return result.test.id === id ? [] : [`id: test says "${result.test.id}", manifest says "${id}"`]
 }
 
+function validateManifestShape(json: unknown): Manifest | null {
+  const tests = (json as { tests?: unknown } | null)?.tests
+  return Array.isArray(tests) ? (json as Manifest) : null
+}
+
 function main(): number {
   const args = process.argv.slice(2)
   const shouldWriteHashes = args.includes('--write-hashes')
@@ -77,9 +83,21 @@ function main(): number {
   }
   const root = resolve(folder)
 
-  if (shouldWriteHashes) writeHashes(root)
+  let manifestJson: unknown
+  try {
+    manifestJson = readJson(join(root, 'manifest.json'))
+  } catch (error) {
+    console.log('✗ manifest.json')
+    console.log(`  ${(error as Error).message}`)
+    return 1
+  }
 
-  const parsed = validateManifest(readJson(join(root, 'manifest.json')))
+  if (shouldWriteHashes) {
+    const draft = validateManifestShape(manifestJson)
+    if (draft) writeHashes(root, draft)
+  }
+
+  const parsed = validateManifest(manifestJson)
   if (!parsed.ok) {
     console.log('✗ manifest.json')
     parsed.errors.forEach((error) => console.log(`  ${error}`))

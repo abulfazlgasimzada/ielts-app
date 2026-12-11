@@ -133,7 +133,9 @@ describe('validateTest', () => {
       ],
       answer: ['A']
     }
-    expect(errorsOf(makeTest([group])).join('\n')).toContain('answer')
+    expect(errorsOf(makeTest([group]))).toContain(
+      'reading.passages[0].groups[0].answer: expected 2 answers, got 1'
+    )
   })
 
   it.each(['../x.png', '/etc/x'])('rejects unsafe image path %s', (src) => {
@@ -148,6 +150,88 @@ describe('validateTest', () => {
     expect(
       errors.some((e) => e.startsWith('reading.passages[0].groups[1].questions[1].answer:'))
     ).toBe(true)
+  })
+})
+
+describe('group cross-checks', () => {
+  const opts = (keys: string[]): Json[] => keys.map((key) => ({ key, text: key }))
+  const base = { id: 'g1', instructions: 'x' }
+  const text = (group: Json): string => errorsOf(makeTest([group])).join('\n')
+
+  it('reads gap-fill placeholders from table cells', () => {
+    const group = {
+      ...base,
+      type: 'gap-fill',
+      wordLimit: { maxWords: 1, allowNumber: false },
+      layout: 'table',
+      table: [['Name', '{{3}}']],
+      answers: { '3': ['x'], '4': ['y'] }
+    }
+    expect(text(group)).toContain('answers.4')
+  })
+
+  it('rejects word-bank answers outside the options', () => {
+    const group = {
+      ...base,
+      type: 'word-bank',
+      options: opts(['A', 'B']),
+      lines: ['{{1}}'],
+      answers: { '1': 'Z' }
+    }
+    expect(text(group)).toContain('answers.1')
+  })
+
+  it('rejects bad gap keys and explanations without answers', () => {
+    const group = {
+      ...base,
+      type: 'word-bank',
+      options: opts(['A', 'B']),
+      lines: ['{{1}}'],
+      answers: { '1': 'A' },
+      explanations: { '2': 'e' }
+    }
+    expect(text(group)).toContain('explanations.2')
+    expect(text({ ...group, answers: { one: 'A' } })).toContain('answers.one')
+  })
+
+  it('rejects a matching answer outside the options', () => {
+    const group = {
+      ...base,
+      type: 'matching',
+      options: opts(['A', 'B']),
+      allowReuse: true,
+      questions: [{ number: 1, prompt: 'p', answer: 'Q' }]
+    }
+    expect(text(group)).toContain('questions[0].answer')
+  })
+
+  it('rejects repeated matching answers unless reuse is allowed', () => {
+    const group = {
+      ...base,
+      type: 'matching',
+      options: opts(['A', 'B']),
+      allowReuse: false,
+      questions: [
+        { number: 1, prompt: 'p', answer: 'A' },
+        { number: 2, prompt: 'p', answer: 'A' }
+      ]
+    }
+    expect(text(group)).toContain('used more than once')
+    expect(validateTest(makeTest([{ ...group, allowReuse: true }])).ok).toBe(true)
+  })
+
+  it('rejects duplicate option keys and duplicate mcq-multi answers', () => {
+    const multi = {
+      ...base,
+      type: 'mcq-multi',
+      numbers: [1, 2],
+      prompt: 'p',
+      options: opts(['A', 'A', 'B']),
+      answer: ['A', 'A']
+    }
+    const found = text(multi)
+    expect(found).toContain('duplicate key "A"')
+    expect(found).toContain('duplicate answer "A"')
   })
 })
 
