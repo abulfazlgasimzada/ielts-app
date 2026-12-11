@@ -54,12 +54,12 @@ Tests are not bundled with the app, apart from one original sample in `sample-co
 
 ![The library with the sample test installed](docs/screenshots/library.png)
 
-To try the sample right away: open Kitabxana, click "Qovluqdan idxal et" and pick the `sample-content` folder from this repository.
+To try the sample right away: open Library, click "Import folder" and pick the `sample-content` folder from this repository.
 
 - Updates: the Library screen checks the manifest and lists new or changed tests. Each file is verified against a hash before it is installed, so a bad download never replaces a good test.
 - Default source: `github.com/wdest/ielts-content`.
-- Changing the source: Settings has a content URL field. It must start with `https://` and point to a `manifest.json`. "Sıfırla" restores the default.
-- Importing a folder: in the Library, "Qovluqdan idxal et" installs tests from a local folder laid out like `sample-content/`.
+- Changing the source: Settings has a content URL field. It must start with `https://` and point to a `manifest.json`. "Reset" restores the default.
+- Importing a folder: in the Library, "Import folder" installs tests from a local folder laid out like `sample-content/`.
 
 ![Settings: content source, exam font size and colours](docs/screenshots/settings.png)
 

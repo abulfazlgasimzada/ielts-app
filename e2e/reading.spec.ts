@@ -48,7 +48,7 @@ async function launch(): Promise<{ app: ElectronApplication; page: Page }> {
 
 async function openTest(page: Page): Promise<void> {
   await page.evaluate(() => (window.location.hash = '#/tests/sample-academic-1'))
-  await expect(page.getByRole('button', { name: 'Başla' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
 }
 
 test('imports the sample content folder into the library', async () => {
@@ -58,7 +58,7 @@ test('imports the sample content folder into the library', async () => {
   }, sampleContent)
 
   await page.evaluate(() => (window.location.hash = '#/library'))
-  await page.getByRole('button', { name: 'Qovluqdan idxal et' }).click()
+  await page.getByRole('button', { name: 'Import folder' }).click()
   await expect(
     page.locator('a[href="#/tests/sample-academic-1"]', { hasText: 'Sample Academic Test 1' })
   ).toBeVisible()
@@ -70,7 +70,7 @@ test('practice mode shows the expected answer after checking', async () => {
   const { page } = await launch()
   await openTest(page)
 
-  await page.getByRole('button', { name: 'Başla' }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Start test' }).click()
 
   await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('zzz')
@@ -87,7 +87,7 @@ test('resumes an interrupted exam with answers, flags and timer', async () => {
   await openTest(first.page)
 
   await first.page.getByRole('radio', { name: 'Real exam' }).click()
-  await first.page.getByRole('button', { name: 'Başla' }).click()
+  await first.page.getByRole('button', { name: 'Start' }).click()
   await first.page.getByRole('button', { name: 'Start test' }).click()
 
   await first.page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('lighthouse')
@@ -98,8 +98,8 @@ test('resumes an interrupted exam with answers, flags and timer', async () => {
   await first.app.close()
 
   const second = await launch()
-  await expect(second.page.getByText('Yarımçıq imtahan var')).toBeVisible()
-  await second.page.getByRole('button', { name: 'Davam et' }).click()
+  await expect(second.page.getByText('You have an unfinished test')).toBeVisible()
+  await second.page.getByRole('button', { name: 'Continue' }).click()
   await expect(second.page.getByText(/Your test was interrupted/)).toBeVisible()
   await second.page.getByRole('button', { name: 'Continue' }).click()
 
@@ -148,9 +148,9 @@ test('yellow on black contrast changes the exam colours', async () => {
   const { page } = await launch()
 
   await page.evaluate(() => (window.location.hash = '#/settings'))
-  await page.getByRole('radio', { name: 'Qara fonda sarı' }).click()
+  await page.getByRole('radio', { name: 'Yellow on black' }).click()
   await openTest(page)
-  await page.getByRole('button', { name: 'Başla' }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Start test' }).click()
 
   const root = page.locator('[data-exam-contrast="yellow-on-black"]')

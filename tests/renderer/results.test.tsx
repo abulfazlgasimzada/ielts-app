@@ -111,16 +111,16 @@ describe('Results', () => {
     renderResults(makeAttempt({ raw: 1, total: 2, band: null }))
     await screen.findByText('Passage 1 — 1 / 2')
     expect(screen.getAllByRole('row')).toHaveLength(3)
-    fireEvent.click(screen.getByRole('switch', { name: 'Yalnız səhvlər' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'Mistakes only' }))
     expect(screen.getAllByRole('row')).toHaveLength(2)
-    expect(screen.queryByRole('img', { name: 'Düzgün' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Correct' })).not.toBeInTheDocument()
   })
 
   it('shows an em dash for unanswered questions and expands explanations', async () => {
     renderResults(makeAttempt({ raw: 0, total: 2, band: null }, { 2: 'TRUE' } as never))
     await screen.findByText('Passage 1 — 0 / 2')
     expect(screen.getByText('—')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'İzah' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Explanation' }))
     expect(screen.getByText('Because of line two.')).toBeInTheDocument()
   })
 

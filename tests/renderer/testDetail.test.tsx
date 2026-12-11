@@ -76,7 +76,7 @@ describe('TestDetail', () => {
     inProgress.mockResolvedValue(null)
     save.mockResolvedValue(undefined)
     renderDetail()
-    fireEvent.click(await screen.findByRole('button', { name: 'Başla' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
     expect(await screen.findByText('session screen')).toBeInTheDocument()
     expect(save).toHaveBeenCalledTimes(1)
   })
@@ -87,9 +87,9 @@ describe('TestDetail', () => {
     remove.mockResolvedValue(undefined)
     save.mockResolvedValue(undefined)
     renderDetail()
-    fireEvent.click(await screen.findByRole('button', { name: 'Başla' }))
-    expect(await screen.findByText('Köhnə cəhd silinsin?')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Sil və başla' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    expect(await screen.findByText('Discard the previous attempt?')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Discard and start' }))
     await waitFor(() => expect(remove).toHaveBeenCalledWith('old'))
     expect(await screen.findByText('session screen')).toBeInTheDocument()
   })
@@ -101,7 +101,7 @@ describe('TestDetail double click', () => {
     inProgress.mockResolvedValue(null)
     save.mockReturnValue(new Promise(() => {}))
     renderDetail()
-    const start = await screen.findByRole('button', { name: 'Başla' })
+    const start = await screen.findByRole('button', { name: 'Start' })
     fireEvent.click(start)
     fireEvent.click(start)
     expect(save).toHaveBeenCalledTimes(1)
@@ -116,7 +116,7 @@ describe('Settings', () => {
         <Settings />
       </ToastProvider>
     )
-    const input = await screen.findByLabelText('Məzmun ünvanı')
+    const input = await screen.findByLabelText('Content address')
     fireEvent.change(input, { target: { value: 'https://example.com/manifest.json' } })
     view.unmount()
     expect(setSettings).toHaveBeenCalledWith({
@@ -130,10 +130,10 @@ describe('Settings', () => {
         <Settings />
       </ToastProvider>
     )
-    const input = await screen.findByLabelText('Məzmun ünvanı')
+    const input = await screen.findByLabelText('Content address')
     fireEvent.change(input, { target: { value: 'http://example.com/manifest.json' } })
     fireEvent.blur(input)
-    expect(await screen.findByText('Ünvan https:// ilə başlamalıdır')).toBeInTheDocument()
+    expect(await screen.findByText('The address must start with https://')).toBeInTheDocument()
     expect(setSettings).not.toHaveBeenCalled()
   })
 })

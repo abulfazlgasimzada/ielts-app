@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Everything in the Phase 1 plan's Global Constraints still applies. That covers security, human-looking code, the commit rule with the `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` trailer, Azerbaijani shell strings in `strings.ts`, and English exam screens with no decorative motion.
+- Everything in the Phase 1 plan's Global Constraints still applies. That covers security, human-looking code, the commit rule with the `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` trailer, English UI strings in `strings.ts`, and English exam screens with no decorative motion.
 - Listening exam timing: the time limit is the sum of the part durations (`durationSec × 1000`) plus `LISTENING_REVIEW_MS = 120_000`. The timer counts down during the audio and the review. Submission is automatic at 0.
 - Exam audio: no pause, no seeking, no replay. Volume is the only control, persisted in settings as `audioVolume` (0–1, default 0.8). Parts advance automatically when a part's audio ends. The student can still look at and answer any part's questions at any time, as in the real test.
 - Practice audio: play/pause, −5 s / +5 s, a seek bar and restart for the selected part. The transcript is shown only after "Check answers".
@@ -170,7 +170,7 @@
 **Files:** Modify `screens/Home`, `screens/TestDetail`, `screens/Library`, `screens/Results`, `strings.ts`. Tests: update the existing renderer tests and add cases.
 
 - Home: the Listening card is enabled and goes to `/library?section=listening`. The Library filters tests that have the section.
-- TestDetail: when the test has both sections, a `Segmented` control picks "Reading" or "Listening". Parts are listed with their audio duration ("5:10"). Real exam is enabled when `isListeningExamEligible` returns true and shows "≈ 30 dəqiqə + 2 dəqiqə yoxlama · 40 sual".
+- TestDetail: when the test has both sections, a `Segmented` control picks "Reading" or "Listening". Parts are listed with their audio duration ("5:10"). Real exam is enabled when `isListeningExamEligible` returns true and shows "≈ 30 min + 2 min to check · 40 questions".
 - Results and ResultsList show the section name, and the Listening band uses the listening table.
 
 - [ ] **Step 1:** Failing tests for the filter, the section switch, the eligibility text and the results label. **Step 2:** Implement. **Step 3:** Commit `show listening tests across the app`.

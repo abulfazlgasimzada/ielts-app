@@ -43,11 +43,11 @@ describe('Card', () => {
   it('is not a link when disabled', () => {
     render(
       <MemoryRouter>
-        <Card to="/library" title="Listening" hint="x" badge="Tezliklə" disabled />
+        <Card to="/library" title="Listening" hint="x" badge="Coming soon" disabled />
       </MemoryRouter>
     )
     expect(screen.queryByRole('link')).toBeNull()
-    expect(screen.getByText('Tezliklə')).toBeInTheDocument()
+    expect(screen.getByText('Coming soon')).toBeInTheDocument()
   })
 })
 
@@ -60,9 +60,9 @@ describe('Home', () => {
         <Home />
       </MemoryRouter>
     )
-    expect(await screen.findByText('Yarımçıq imtahan var')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Davam et' })).toBeInTheDocument()
-    expect(screen.queryByText('Son nəticələr')).toBeNull()
+    expect(await screen.findByText('You have an unfinished test')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
+    expect(screen.queryByText('Recent results')).toBeNull()
   })
 
   it('lists only the three newest finished attempts', async () => {
@@ -86,13 +86,13 @@ describe('Home', () => {
         <Home />
       </MemoryRouter>
     )
-    await waitFor(() => expect(screen.getByText('Son nəticələr')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('Recent results')).toBeInTheDocument())
     expect(screen.getByText('Test 5')).toBeInTheDocument()
     expect(screen.getByText('Test 2')).toBeInTheDocument()
     expect(screen.queryByText('Test 1')).toBeNull()
     expect(screen.queryByText('Test 3')).toBeNull()
     expect(screen.getByText('Band 7')).toBeInTheDocument()
-    expect(screen.queryByText('Davam et')).toBeNull()
+    expect(screen.queryByText('Continue')).toBeNull()
   })
 
   it('shows a toast when loading fails', async () => {
@@ -105,6 +105,6 @@ describe('Home', () => {
         </ToastProvider>
       </MemoryRouter>
     )
-    expect((await screen.findAllByText('Məlumatları yükləmək olmadı')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Could not load the data')).length).toBeGreaterThan(0)
   })
 })
