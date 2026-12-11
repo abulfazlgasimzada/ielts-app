@@ -1,36 +1,39 @@
 import { z } from 'zod'
 import { PRACTICE_MS_PER_PASSAGE, READING_EXAM_TIME_MS } from '../config'
-import type { Passage, Test } from '../content/schema'
-import { groupNumbers, passageNumbers } from '../content/validate'
+import { sectionParts, type Section } from '../content/parts'
+import type { Test } from '../content/schema'
+import { groupNumbers, partNumbers } from '../content/validate'
 import type { Responses } from '../scoring/score'
 import { annotationSchema, type Annotation } from './annotations'
 
 export type SessionStatus = 'ready' | 'running' | 'paused' | 'submitted'
 
 export const sessionStateSchema = z.object({
+  section: z.enum(['reading', 'listening']),
   mode: z.enum(['practice', 'exam']),
-  passageIds: z.array(z.string()),
+  partIds: z.array(z.string()),
   status: z.enum(['ready', 'running', 'paused', 'submitted']),
   timeLimitMs: z.number().nullable(),
   remainingMs: z.number().nullable(),
   responses: z.record(z.string(), z.string()),
   flagged: z.array(z.number()),
-  checkedPassageIds: z.array(z.string()),
-  currentPassageIndex: z.number().int().nonnegative(),
+  checkedPartIds: z.array(z.string()),
+  currentPartIndex: z.number().int().nonnegative(),
   currentQuestion: z.number().nullable(),
   annotations: z.array(annotationSchema)
 })
 
 export interface SessionState {
+  section: Section
   mode: 'practice' | 'exam'
-  passageIds: string[]
+  partIds: string[]
   status: SessionStatus
   timeLimitMs: number | null
   remainingMs: number | null
   responses: Responses
   flagged: number[]
-  checkedPassageIds: string[]
-  currentPassageIndex: number
+  checkedPartIds: string[]
+  currentPartIndex: number
   currentQuestion: number | null
   annotations: Annotation[]
 }
@@ -42,67 +45,70 @@ export type SessionAction =
   | { type: 'resume' }
   | { type: 'answer'; number: number; value: string | null }
   | { type: 'toggleFlag'; number: number }
-  | { type: 'goToPassage'; index: number }
+  | { type: 'goToPart'; index: number }
   | { type: 'goToQuestion'; number: number }
-  | { type: 'checkPassage'; passageId: string }
+  | { type: 'checkPart'; partId: string }
   | { type: 'submit' }
   | { type: 'addAnnotation'; annotation: Annotation }
   | { type: 'removeAnnotation'; id: string }
   | { type: 'setNote'; id: string; note: string }
   | { type: 'restore' }
 
-function readingPassages(test: Test): Passage[] {
-  return test.reading?.passages ?? []
-}
-
 export function createSession(
   test: Test,
-  opts: { mode: 'practice' | 'exam'; passageIds?: string[]; timerEnabled?: boolean }
+  opts: {
+    section: Section
+    mode: 'practice' | 'exam'
+    partIds?: string[]
+    timerEnabled?: boolean
+  }
 ): SessionState {
-  const all = readingPassages(test)
-  const wanted = opts.mode === 'exam' ? undefined : opts.passageIds
+  const all = sectionParts(test, opts.section)
+  const wanted = opts.mode === 'exam' ? undefined : opts.partIds
   if (wanted) {
     const unknown = wanted.find((id) => !all.some((p) => p.id === id))
-    if (unknown !== undefined) throw new Error(`Unknown passage id: ${unknown}`)
+    if (unknown !== undefined) throw new Error(`Unknown part id: ${unknown}`)
   }
   const chosen = wanted ? all.filter((p) => wanted.includes(p.id)) : all
-  if (chosen.length === 0) throw new Error('No passages selected')
+  if (chosen.length === 0) throw new Error('No parts selected')
 
   let timeLimitMs: number | null = null
   if (opts.mode === 'exam') timeLimitMs = READING_EXAM_TIME_MS
   else if (opts.timerEnabled) timeLimitMs = chosen.length * PRACTICE_MS_PER_PASSAGE
 
   return {
+    section: opts.section,
     mode: opts.mode,
-    passageIds: chosen.map((p) => p.id),
+    partIds: chosen.map((p) => p.id),
     status: 'ready',
     timeLimitMs,
     remainingMs: timeLimitMs,
     responses: {},
     flagged: [],
-    checkedPassageIds: [],
-    currentPassageIndex: 0,
-    currentQuestion: passageNumbers(chosen[0])[0] ?? null,
+    checkedPartIds: [],
+    currentPartIndex: 0,
+    currentQuestion: partNumbers(chosen[0])[0] ?? null,
     annotations: []
   }
 }
 
 export function questionLocation(
   test: Test,
+  section: Section,
   n: number
-): { passageIndex: number; groupId: string } | null {
-  const passages = readingPassages(test)
-  for (const [passageIndex, passage] of passages.entries()) {
-    const group = passage.groups.find((g) => groupNumbers(g).includes(n))
-    if (group) return { passageIndex, groupId: group.id }
+): { partIndex: number; groupId: string } | null {
+  const parts = sectionParts(test, section)
+  for (const [partIndex, part] of parts.entries()) {
+    const group = part.groups.find((g) => groupNumbers(g).includes(n))
+    if (group) return { partIndex, groupId: group.id }
   }
   return null
 }
 
 function selectedIndexOf(test: Test, s: SessionState, n: number): number {
-  return s.passageIds.findIndex((id) => {
-    const passage = readingPassages(test).find((p) => p.id === id)
-    return passage !== undefined && passageNumbers(passage).includes(n)
+  return s.partIds.findIndex((id) => {
+    const part = sectionParts(test, s.section).find((p) => p.id === id)
+    return part !== undefined && partNumbers(part).includes(n)
   })
 }
 
@@ -117,27 +123,27 @@ function answer(test: Test, s: SessionState, n: number, value: string | null): S
   if (s.status !== 'running') return s
   const index = selectedIndexOf(test, s, n)
   if (index === -1) return s
-  if (s.mode === 'practice' && s.checkedPassageIds.includes(s.passageIds[index])) return s
+  if (s.mode === 'practice' && s.checkedPartIds.includes(s.partIds[index])) return s
   const { [n]: _removed, ...rest } = s.responses
   void _removed
   if (value === null || value.trim() === '') return { ...s, responses: rest }
   return { ...s, responses: { ...rest, [n]: value } }
 }
 
-function goToPassage(test: Test, s: SessionState, index: number): SessionState {
-  const passage = readingPassages(test).find((p) => p.id === s.passageIds[index])
-  if (!passage) return s
+function goToPart(test: Test, s: SessionState, index: number): SessionState {
+  const part = sectionParts(test, s.section).find((p) => p.id === s.partIds[index])
+  if (!part) return s
   return {
     ...s,
-    currentPassageIndex: index,
-    currentQuestion: passageNumbers(passage)[0] ?? null
+    currentPartIndex: index,
+    currentQuestion: partNumbers(part)[0] ?? null
   }
 }
 
 function goToQuestion(test: Test, s: SessionState, n: number): SessionState {
   const index = selectedIndexOf(test, s, n)
   if (index === -1) return s
-  return { ...s, currentPassageIndex: index, currentQuestion: n }
+  return { ...s, currentPartIndex: index, currentQuestion: n }
 }
 
 export function sessionReducer(test: Test, s: SessionState, a: SessionAction): SessionState {
@@ -162,14 +168,14 @@ export function sessionReducer(test: Test, s: SessionState, a: SessionAction): S
           ? s.flagged.filter((n) => n !== a.number)
           : [...s.flagged, a.number]
       }
-    case 'goToPassage':
-      return goToPassage(test, s, a.index)
+    case 'goToPart':
+      return goToPart(test, s, a.index)
     case 'goToQuestion':
       return goToQuestion(test, s, a.number)
-    case 'checkPassage':
-      if (s.mode !== 'practice' || !s.passageIds.includes(a.passageId)) return s
-      if (s.checkedPassageIds.includes(a.passageId)) return s
-      return { ...s, checkedPassageIds: [...s.checkedPassageIds, a.passageId] }
+    case 'checkPart':
+      if (s.mode !== 'practice' || !s.partIds.includes(a.partId)) return s
+      if (s.checkedPartIds.includes(a.partId)) return s
+      return { ...s, checkedPartIds: [...s.checkedPartIds, a.partId] }
     case 'submit':
       return s.status === 'submitted' ? s : { ...s, status: 'submitted' }
     case 'addAnnotation':

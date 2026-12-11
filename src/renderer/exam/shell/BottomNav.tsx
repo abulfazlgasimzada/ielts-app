@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import type { Test } from '../../../shared/content/schema'
-import { passageNumbers } from '../../../shared/content/validate'
+import { partNumbers } from '../../../shared/content/validate'
 import type { SessionAction, SessionState } from '../../../shared/exam/session'
 import { allQuestionNumbers, partNumber, selectedPassages } from '../numbers'
 import { revealQuestion } from '../reveal'
@@ -19,7 +19,7 @@ function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): Re
   const order = allQuestionNumbers(test, state)
   const current = state.currentQuestion
   const position = current === null ? -1 : order.indexOf(current)
-  const currentPassage = passages[state.currentPassageIndex]
+  const currentPassage = passages[state.currentPartIndex]
   const practice = state.mode === 'practice'
 
   function goTo(n: number): void {
@@ -36,16 +36,16 @@ function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): Re
     <nav className={styles.bottomNav} aria-label="Questions">
       <div className={styles.parts}>
         {passages.map((passage, index) => {
-          const numbers = passageNumbers(passage)
+          const numbers = partNumbers(passage)
           const part = partNumber(test, passage)
-          if (index !== state.currentPassageIndex) {
+          if (index !== state.currentPartIndex) {
             const answered = numbers.filter((n) => state.responses[n] !== undefined).length
             return (
               <button
                 key={passage.id}
                 type="button"
                 className={styles.partButton}
-                onClick={() => dispatch({ type: 'goToPassage', index })}
+                onClick={() => dispatch({ type: 'goToPart', index })}
               >
                 {`Part ${part}   ${answered} of ${numbers.length}`}
               </button>
@@ -112,9 +112,9 @@ function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): Re
             <button
               type="button"
               className={styles.textButton}
-              disabled={!currentPassage || state.checkedPassageIds.includes(currentPassage.id)}
+              disabled={!currentPassage || state.checkedPartIds.includes(currentPassage.id)}
               onClick={() =>
-                currentPassage && dispatch({ type: 'checkPassage', passageId: currentPassage.id })
+                currentPassage && dispatch({ type: 'checkPart', partId: currentPassage.id })
               }
             >
               Check answers

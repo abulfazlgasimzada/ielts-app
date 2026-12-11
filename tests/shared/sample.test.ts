@@ -1,11 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  isReadingExamEligible,
-  passageNumbers,
-  validateTest
-} from '../../src/shared/content/validate'
+import { isReadingExamEligible, partNumbers, validateTest } from '../../src/shared/content/validate'
 
 const testPath = resolve(__dirname, '../../sample-content/tests/sample-academic-1/test.json')
 const result = validateTest(JSON.parse(readFileSync(testPath, 'utf8')))
@@ -18,10 +14,10 @@ describe('sample academic test', () => {
   it('is a full reading exam numbered 1 to 40', () => {
     if (!result.ok) throw new Error(result.errors.join('\n'))
     const { passages } = result.test.reading!
-    const numbers = passages.flatMap(passageNumbers).sort((a, b) => a - b)
+    const numbers = passages.flatMap(partNumbers).sort((a, b) => a - b)
     expect(isReadingExamEligible(result.test)).toBe(true)
     expect(numbers).toEqual(Array.from({ length: 40 }, (_, i) => i + 1))
-    expect(passages.map((p) => passageNumbers(p).length)).toEqual([13, 13, 14])
+    expect(passages.map((p) => partNumbers(p).length)).toEqual([13, 13, 14])
   })
 
   it('uses every question type', () => {

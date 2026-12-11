@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { SessionState } from '../../shared/exam/session'
-import { passageNumbers } from '../../shared/content/validate'
+import { partNumbers } from '../../shared/content/validate'
 import { scoreResponses } from '../../shared/scoring/score'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { api } from '../api'
@@ -63,19 +63,19 @@ function ExamView({
   const [timerHidden, setTimerHidden] = useState(false)
   const [timeUpAcknowledged, setTimeUpAcknowledged] = useState(false)
 
-  const { passageIds, currentPassageIndex } = state
+  const { partIds, currentPartIndex } = state
   const passage = useMemo(
-    () => selectedPassages(test, { passageIds } as SessionState)[currentPassageIndex],
-    [test, passageIds, currentPassageIndex]
+    () => selectedPassages(test, { partIds } as SessionState)[currentPartIndex],
+    [test, partIds, currentPartIndex]
   )
   const passageAnnotations = useMemo(() => {
     const blockIds = new Set(passage.blocks.map((b) => b.id))
     return state.annotations.filter((a) => blockIds.has(a.blockId))
   }, [passage, state.annotations])
-  const numbers = useMemo(() => passageNumbers(passage), [passage])
+  const numbers = useMemo(() => partNumbers(passage), [passage])
   const order = useMemo(
-    () => allQuestionNumbers(test, { passageIds } as SessionState),
-    [test, passageIds]
+    () => allQuestionNumbers(test, { partIds } as SessionState),
+    [test, partIds]
   )
   const timeUp =
     justSubmitted &&
@@ -145,7 +145,7 @@ function ExamView({
     (number: number, value: string | null) => dispatch({ type: 'answer', number, value }),
     [dispatch]
   )
-  const checked = state.mode === 'practice' && state.checkedPassageIds.includes(passage.id)
+  const checked = state.mode === 'practice' && state.checkedPartIds.includes(passage.id)
   const locked = state.status !== 'running' || checked
   const review = useMemo(
     () => (checked ? scoreResponses([passage], state.responses).perQuestion : undefined),

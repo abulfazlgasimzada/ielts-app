@@ -1,5 +1,5 @@
 import { FORMAT_VERSION, manifestSchema, testSchema } from './schema'
-import type { Manifest, Passage, QuestionGroup, Test } from './schema'
+import type { Manifest, QuestionGroup, Test } from './schema'
 
 export { isSafeRelativePath } from './schema'
 
@@ -44,13 +44,13 @@ export function groupNumbers(g: QuestionGroup): number[] {
   }
 }
 
-export function passageNumbers(p: Passage): number[] {
+export function partNumbers(p: { groups: QuestionGroup[] }): number[] {
   return p.groups.flatMap(groupNumbers)
 }
 
 export function isReadingExamEligible(t: Test): boolean {
   if (!t.reading) return false
-  const numbers = t.reading.passages.flatMap(passageNumbers).sort(numeric)
+  const numbers = t.reading.passages.flatMap(partNumbers).sort(numeric)
   return numbers.length === 40 && numbers.every((n, i) => n === i + 1)
 }
 

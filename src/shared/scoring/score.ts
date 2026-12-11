@@ -1,4 +1,4 @@
-import type { Passage, QuestionGroup, WordLimit } from '../content/schema'
+import type { QuestionGroup, WordLimit } from '../content/schema'
 import { groupNumbers } from '../content/validate'
 import { countWords, expandAlternatives, normalizeAnswer } from './normalize'
 
@@ -88,12 +88,12 @@ export function expectedAnswer(group: QuestionGroup, n: number): string {
 }
 
 export function scoreResponses(
-  passages: Passage[],
+  parts: { groups: QuestionGroup[] }[],
   responses: Responses
 ): { raw: number; total: number; perQuestion: Record<number, Result> } {
   const perQuestion: Record<number, Result> = {}
   let raw = 0
-  for (const group of passages.flatMap((passage) => passage.groups)) {
+  for (const group of parts.flatMap((part) => part.groups)) {
     for (const n of groupNumbers(group)) {
       const correct = isCorrect(group, n, responses)
       const given = responses[n]?.trim() ? responses[n] : null

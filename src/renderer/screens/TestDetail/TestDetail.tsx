@@ -11,7 +11,7 @@ import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { Attempt } from '../../../shared/attempts'
 import type { Test } from '../../../shared/content/schema'
-import { isReadingExamEligible, passageNumbers } from '../../../shared/content/validate'
+import { isReadingExamEligible, partNumbers } from '../../../shared/content/validate'
 import { createSession } from '../../../shared/exam/session'
 import styles from './TestDetail.module.css'
 
@@ -78,7 +78,12 @@ export function TestDetail(): React.JSX.Element {
       mode,
       createdAt: now,
       updatedAt: now,
-      session: createSession(loaded, { mode, passageIds: [...picked], timerEnabled }),
+      session: createSession(loaded, {
+        section: 'reading',
+        mode,
+        partIds: [...picked],
+        timerEnabled
+      }),
       result: null
     }
     await api.attempts.save(attempt)
@@ -137,7 +142,7 @@ export function TestDetail(): React.JSX.Element {
                   />
                   <span>{passage.title}</span>
                   <span className={styles.meta}>
-                    {passageNumbers(passage).length} {t.questions}
+                    {partNumbers(passage).length} {t.questions}
                   </span>
                 </label>
               </li>

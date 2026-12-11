@@ -47,14 +47,14 @@ function run(s: SessionState, ...actions: SessionAction[]): SessionState {
   return actions.reduce((state, a) => sessionReducer(test, state, a), s)
 }
 
-const exam = (): SessionState => createSession(test, { mode: 'exam' })
-const practice = (passageIds?: string[], timerEnabled = true): SessionState =>
-  createSession(test, { mode: 'practice', passageIds, timerEnabled })
+const exam = (): SessionState => createSession(test, { section: 'reading', mode: 'exam' })
+const practice = (partIds?: string[], timerEnabled = true): SessionState =>
+  createSession(test, { section: 'reading', mode: 'practice', partIds, timerEnabled })
 
 describe('createSession', () => {
   it('sets up an exam with all passages and one hour', () => {
     const s = exam()
-    expect(s.passageIds).toEqual(['p1', 'p2', 'p3'])
+    expect(s.partIds).toEqual(['p1', 'p2', 'p3'])
     expect(s.timeLimitMs).toBe(3_600_000)
     expect(s.remainingMs).toBe(3_600_000)
     expect(s.status).toBe('ready')
@@ -67,8 +67,8 @@ describe('createSession', () => {
   })
 
   it('defaults practice to all passages, keeps test order, rejects unknown ids', () => {
-    expect(practice().passageIds).toEqual(['p1', 'p2', 'p3'])
-    expect(practice(['p3', 'p2']).passageIds).toEqual(['p2', 'p3'])
+    expect(practice().partIds).toEqual(['p1', 'p2', 'p3'])
+    expect(practice(['p3', 'p2']).partIds).toEqual(['p2', 'p3'])
     expect(practice(['p2']).currentQuestion).toBe(14)
     expect(() => practice(['nope'])).toThrow()
   })
@@ -93,10 +93,10 @@ describe('timer and status', () => {
     expect(s.remainingMs).toBe(-100_000)
   })
 
-  it('ignores pause and checkPassage in exam mode', () => {
+  it('ignores pause and checkPart in exam mode', () => {
     const s = run(exam(), { type: 'start' })
     expect(run(s, { type: 'pause' }).status).toBe('running')
-    expect(run(s, { type: 'checkPassage', passageId: 'p1' }).checkedPassageIds).toEqual([])
+    expect(run(s, { type: 'checkPart', partId: 'p1' }).checkedPartIds).toEqual([])
   })
 
   it('pauses and resumes in practice', () => {
@@ -133,24 +133,24 @@ describe('answers and navigation', () => {
     const started = run(practice(['p1']), { type: 'start' })
     const stored = run(started, { type: 'answer', number: 2, value: 'TRUE' })
     expect(stored.responses).toEqual({ 2: 'TRUE' })
-    const checked = run(stored, { type: 'checkPassage', passageId: 'p1' })
-    expect(checked.checkedPassageIds).toEqual(['p1'])
+    const checked = run(stored, { type: 'checkPart', partId: 'p1' })
+    expect(checked.checkedPartIds).toEqual(['p1'])
     expect(run(checked, { type: 'answer', number: 1, value: 'TRUE' })).toBe(checked)
     expect(run(started, { type: 'answer', number: 20, value: 'TRUE' })).toBe(started)
   })
 
   it('navigates by question and passage', () => {
     const s = run(exam(), { type: 'goToQuestion', number: 15 })
-    expect(s.currentPassageIndex).toBe(1)
+    expect(s.currentPartIndex).toBe(1)
     expect(s.currentQuestion).toBe(15)
     expect(run(s, { type: 'goToQuestion', number: 99 })).toBe(s)
-    const p3 = run(s, { type: 'goToPassage', index: 2 })
+    const p3 = run(s, { type: 'goToPart', index: 2 })
     expect(p3.currentQuestion).toBe(27)
   })
 
   it('indexes passages within the selection', () => {
     const s = run(practice(['p2', 'p3']), { type: 'goToQuestion', number: 30 })
-    expect(s.currentPassageIndex).toBe(1)
+    expect(s.currentPartIndex).toBe(1)
   })
 
   it('toggles flags and manages annotations', () => {
@@ -254,8 +254,8 @@ describe('edge cases', () => {
 
 describe('questionLocation', () => {
   it('finds the passage and group', () => {
-    expect(questionLocation(test, 15)).toEqual({ passageIndex: 1, groupId: 'g2' })
-    expect(questionLocation(test, 41)).toBeNull()
+    expect(questionLocation(test, 'reading', 15)).toEqual({ partIndex: 1, groupId: 'g2' })
+    expect(questionLocation(test, 'reading', 41)).toBeNull()
   })
 })
 
@@ -278,7 +278,11 @@ describe('buildResult', () => {
   it('uses the band table matching the test kind in exam mode', () => {
     expect(buildResult(test, allTrue(exam()))).toEqual({ raw: 40, total: 40, band: 9 })
     const general = makeTest('general')
-    const s = sessionReducer(general, createSession(general, { mode: 'exam' }), { type: 'start' })
+    const s = sessionReducer(
+      general,
+      createSession(general, { section: 'reading', mode: 'exam' }),
+      { type: 'start' }
+    )
     const answered = sessionReducer(general, s, { type: 'answer', number: 1, value: 'TRUE' })
     expect(buildResult(general, answered).band).toBe(1)
   })

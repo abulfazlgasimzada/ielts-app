@@ -30,11 +30,11 @@ async function loadAttempt(attemptId: string): Promise<Loaded> {
   if (!attempt) throw new Error('Attempt not found')
   const test = await api.content.getTest(attempt.testId)
   const known = test.reading?.passages.map((p) => p.id) ?? []
-  const { passageIds, currentPassageIndex } = attempt.session
+  const { partIds, currentPartIndex } = attempt.session
   const consistent =
-    passageIds.length > 0 &&
-    currentPassageIndex < passageIds.length &&
-    passageIds.every((id) => known.includes(id))
+    partIds.length > 0 &&
+    currentPartIndex < partIds.length &&
+    partIds.every((id) => known.includes(id))
   if (!consistent) throw new Error('Test does not match the saved attempt')
   return { test, attempt, state: attempt.session }
 }

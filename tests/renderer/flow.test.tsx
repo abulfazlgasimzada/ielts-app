@@ -44,7 +44,7 @@ const attempt: Attempt = {
   mode: 'practice',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
-  session: createSession(test, { mode: 'practice', timerEnabled: false }),
+  session: createSession(test, { section: 'reading', mode: 'practice', timerEnabled: false }),
   result: null
 }
 

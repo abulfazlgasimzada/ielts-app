@@ -81,7 +81,11 @@ function makeTest(sizes = [13, 13, 14]): Test {
 const test = makeTest()
 
 function running(mode: 'practice' | 'exam', patch: Partial<SessionState> = {}): SessionState {
-  return { ...createSession(test, { mode, timerEnabled: true }), status: 'running', ...patch }
+  return {
+    ...createSession(test, { section: 'reading', mode, timerEnabled: true }),
+    status: 'running',
+    ...patch
+  }
 }
 
 describe('timerText', () => {
@@ -139,7 +143,7 @@ describe('BottomNav', () => {
 
   it('jumps to a question from the open part', () => {
     const dispatch = vi.fn()
-    const state = running('exam', { currentPassageIndex: 1, currentQuestion: 14 })
+    const state = running('exam', { currentPartIndex: 1, currentQuestion: 14 })
     render(
       <BottomNav test={test} state={state} dispatch={dispatch} onSubmit={noop} onFinish={noop} />
     )
@@ -245,14 +249,14 @@ describe('ExamScreen', () => {
   })
 
   it('starts a fresh attempt from the ready screen', async () => {
-    renderScreen(createSession(test, { mode: 'exam' }))
+    renderScreen(createSession(test, { section: 'reading', mode: 'exam' }))
     expect(await screen.findByText('60 minutes · no pause · auto-submit')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Start test' }))
     expect(await screen.findByText('Read the text and answer questions 1–13.')).toBeInTheDocument()
   })
 
   it('submits after confirmation and opens the results', async () => {
-    renderScreen({ ...createSession(test, { mode: 'exam' }), status: 'paused' })
+    renderScreen({ ...createSession(test, { section: 'reading', mode: 'exam' }), status: 'paused' })
     fireEvent.click(await screen.findByRole('button', { name: 'Continue' }))
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
     expect(screen.getByText('Submit your answers?')).toBeInTheDocument()

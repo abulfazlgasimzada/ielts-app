@@ -23,7 +23,7 @@ type Loaded = { attempt: Attempt; test: Test }
 
 function buildRows(test: Test, attempt: Attempt): { rows: Row[]; passageScores: PassageScore[] } {
   const chosen = (test.reading?.passages ?? []).filter((p) =>
-    attempt.session.passageIds.includes(p.id)
+    attempt.session.partIds.includes(p.id)
   )
   const responses = attempt.session.responses
   const rows: Row[] = []

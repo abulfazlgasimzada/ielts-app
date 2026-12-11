@@ -183,7 +183,9 @@ describe('typed answers', () => {
       kind: 'academic',
       reading: { passages: [{ id: 'p1', title: 'P', blocks: [], groups: [gapFill] }] }
     } as Test
-    let state = sessionReducer(test, createSession(test, { mode: 'exam' }), { type: 'start' })
+    let state = sessionReducer(test, createSession(test, { section: 'reading', mode: 'exam' }), {
+      type: 'start'
+    })
     const onAnswer = (n: number, value: string | null): void => {
       state = sessionReducer(test, state, { type: 'answer', number: n, value })
     }
