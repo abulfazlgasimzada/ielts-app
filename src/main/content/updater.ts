@@ -5,7 +5,8 @@ import type { Manifest, ManifestEntry } from '../../shared/content/schema'
 import { isSafeRelativePath, validateManifest } from '../../shared/content/validate'
 import type { InstallReport, UpdateItem } from '../../shared/ipc'
 import { safeJoin } from '../fs/safePath'
-import type { ContentStore, InstalledTest } from './store'
+import type { InstalledTest } from '../../shared/content/installed'
+import type { ContentStore } from './store'
 
 export type FetchLike = (url: string) => Promise<{
   ok: boolean

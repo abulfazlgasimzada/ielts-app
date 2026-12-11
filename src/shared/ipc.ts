@@ -1,5 +1,5 @@
 import type { ManifestEntry, Test } from './content/schema'
-import type { InstalledTest } from '../main/content/store'
+import type { InstalledTest } from './content/installed'
 import type { Attempt, AttemptSummary } from './attempts'
 import type { Settings } from './settings'
 

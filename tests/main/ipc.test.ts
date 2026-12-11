@@ -84,4 +84,20 @@ describe('ipc handlers', () => {
       handlers[CH.settingsSet]({ contentManifestUrl: 'http://x.test/m.json' })
     ).rejects.toThrow()
   })
+
+  it('rejects a malformed attempt id on get and remove', async () => {
+    const { handlers } = setup()
+    await expect(handlers[CH.attemptsGet]('../x')).rejects.toThrow()
+    await expect(handlers[CH.attemptsRemove]('a/b')).rejects.toThrow()
+  })
+
+  it('dedupes install ids and caps the list size', async () => {
+    const { handlers } = setup()
+    vi.mocked(fetchManifest).mockResolvedValue({ formatVersion: 1, tests: [entry('ok')] } as never)
+    vi.mocked(installEntries).mockResolvedValue({ installed: ['ok'], failed: [] })
+    const report = (await handlers[CH.contentInstall](['ok', 'ok'])) as { failed: unknown[] }
+    expect(report.failed).toEqual([])
+    const tooMany = Array.from({ length: 201 }, (_, n) => `t${n}`)
+    await expect(handlers[CH.contentInstall](tooMany)).rejects.toThrow()
+  })
 })

@@ -8,21 +8,11 @@ import {
   validateManifest,
   validateTest
 } from '../../shared/content/validate'
+import type { InstalledTest } from '../../shared/content/installed'
 import type { InstallReport } from '../../shared/ipc'
 import { readJsonSafe, writeJsonAtomic } from '../fs/atomic'
 import { safeJoin } from '../fs/safePath'
 import { sha256File } from './hash'
-
-export type InstalledTest = {
-  id: string
-  title: string
-  kind: 'academic' | 'general'
-  version: number
-  sections: string[]
-  valid: boolean
-  errors: string[]
-  examEligible: boolean
-}
 
 const sectionNames = ['reading', 'listening', 'writing']
 

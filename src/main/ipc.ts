@@ -20,7 +20,8 @@ export type HandlerDeps = {
 export type Handlers = Record<string, (...args: unknown[]) => Promise<unknown>>
 
 const idSchema = z.string().regex(/^[a-z0-9-]+$/)
-const idListSchema = z.array(idSchema).nonempty()
+const attemptIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/)
+const idListSchema = z.array(idSchema).nonempty().max(200)
 
 const settingsPatchSchema = z
   .object({
@@ -50,7 +51,7 @@ export function createHandlers(deps: HandlerDeps): Handlers {
       return diffManifest(manifest, await content.listInstalled())
     },
     [CH.contentInstall]: async (ids) => {
-      const wanted = idListSchema.parse(ids)
+      const wanted = [...new Set(idListSchema.parse(ids))]
       const url = await manifestUrl()
       const manifest = await fetchManifest(url, deps.fetch)
       const entries = manifest.tests.filter((entry) => wanted.includes(entry.id))
@@ -67,9 +68,9 @@ export function createHandlers(deps: HandlerDeps): Handlers {
       return folder === null ? null : content.importFolder(folder)
     },
     [CH.attemptsList]: async () => attempts.list(),
-    [CH.attemptsGet]: async (id) => attempts.get(z.string().parse(id)),
+    [CH.attemptsGet]: async (id) => attempts.get(attemptIdSchema.parse(id)),
     [CH.attemptsSave]: async (attempt) => attempts.save(attemptSchema.parse(attempt)),
-    [CH.attemptsRemove]: async (id) => attempts.remove(z.string().parse(id)),
+    [CH.attemptsRemove]: async (id) => attempts.remove(attemptIdSchema.parse(id)),
     [CH.attemptsInProgress]: async () => attempts.inProgress(),
     [CH.settingsGet]: async () => settings.get(),
     [CH.settingsSet]: async (patch) => settings.set(settingsPatchSchema.parse(patch)),

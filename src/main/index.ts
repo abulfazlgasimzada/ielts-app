@@ -35,15 +35,27 @@ app.whenReady().then(() => {
           : await dialog.showOpenDialog(options)
         return picked.canceled ? null : picked.filePaths[0]
       },
-      sendProgress: (progress) => mainWindow?.webContents.send(CH.contentProgress, progress),
+      sendProgress: (progress) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send(CH.contentProgress, progress)
+        }
+      },
       appVersion: () => app.getVersion()
     })
   )
 
-  mainWindow = createMainWindow()
+  function openWindow(): void {
+    const window = createMainWindow()
+    window.on('closed', () => {
+      if (mainWindow === window) mainWindow = null
+    })
+    mainWindow = window
+  }
+
+  openWindow()
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) mainWindow = createMainWindow()
+    if (BrowserWindow.getAllWindows().length === 0) openWindow()
   })
 })
 
