@@ -40,15 +40,10 @@ function multiCorrect(
   n: number,
   responses: Responses
 ): boolean {
-  const picks = new Set<string>()
-  for (const number of group.numbers) {
-    const pick = (responses[number] ?? '').trim().toUpperCase()
-    if (pick !== '') picks.add(pick)
-  }
-  const answers = group.answer.map((key) => key.toUpperCase())
-  const correctPicks = [...picks].filter((pick) => answers.includes(pick)).length
-  const answered = group.numbers.filter((number) => (responses[number] ?? '').trim() !== '')
-  return answered.indexOf(n) < correctPicks
+  const pickOf = (number: number): string => (responses[number] ?? '').trim().toUpperCase()
+  const pick = pickOf(n)
+  const isAnswer = group.answer.some((key) => key.toUpperCase() === pick)
+  return isAnswer && group.numbers.find((number) => pickOf(number) === pick) === n
 }
 
 export function isCorrect(group: QuestionGroup, n: number, responses: Responses): boolean {

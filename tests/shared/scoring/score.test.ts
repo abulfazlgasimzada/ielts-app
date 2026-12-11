@@ -150,6 +150,27 @@ describe('mcq-multi', () => {
     expect(isCorrect(group, 14, { 14: '', 15: 'B' })).toBe(false)
   })
 
+  it('does not mark a wrong pick correct', () => {
+    const responses = { 14: 'C', 15: 'B' }
+    expect(isCorrect(group, 14, responses)).toBe(false)
+    expect(isCorrect(group, 15, responses)).toBe(true)
+  })
+
+  it('scores each box on its own pick', () => {
+    const three: QuestionGroup = {
+      ...base,
+      type: 'mcq-multi',
+      numbers: [14, 15, 16],
+      prompt: 'p',
+      options: ['A', 'B', 'C', 'D'].map((key) => ({ key, text: key })),
+      answer: ['B', 'C', 'D']
+    }
+    const responses = { 14: 'A', 15: 'B', 16: 'D' }
+    expect(isCorrect(three, 14, responses)).toBe(false)
+    expect(isCorrect(three, 15, responses)).toBe(true)
+    expect(isCorrect(three, 16, responses)).toBe(true)
+  })
+
   it('counts duplicate picks once', () => {
     const responses = { 14: 'B', 15: 'B' }
     expect(isCorrect(group, 14, responses)).toBe(true)
