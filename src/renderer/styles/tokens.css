@@ -52,3 +52,30 @@
     --shadow-2: 0 4px 24px rgb(0 0 0 / 45%);
   }
 }
+
+[data-exam-contrast='black-on-white'] {
+  --exam-bg: #ffffff;
+  --exam-text: #000000;
+}
+
+[data-exam-contrast='white-on-black'] {
+  --exam-bg: #000000;
+  --exam-text: #ffffff;
+}
+
+[data-exam-contrast='yellow-on-black'] {
+  --exam-bg: #000000;
+  --exam-text: #ffeb3b;
+}
+
+[data-exam-font='standard'] {
+  --exam-font-size: 16px;
+}
+
+[data-exam-font='large'] {
+  --exam-font-size: 18px;
+}
+
+[data-exam-font='extra-large'] {
+  --exam-font-size: 20px;
+}

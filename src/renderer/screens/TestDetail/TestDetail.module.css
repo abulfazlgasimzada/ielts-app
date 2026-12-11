@@ -1,0 +1,59 @@
+.title {
+  margin: 0 0 24px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.panel {
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.heading {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.passages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.meta {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.note {
+  margin: 12px 0 0;
+  color: var(--text-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.continue {
+  color: var(--accent-text);
+}

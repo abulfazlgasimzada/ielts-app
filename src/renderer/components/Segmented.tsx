@@ -5,7 +5,7 @@ import styles from './Segmented.module.css'
 
 type Props<T extends string> = {
   value: T
-  options: { value: T; label: string }[]
+  options: { value: T; label: string; disabled?: boolean }[]
   onChange: (value: T) => void
   label?: string
 }
@@ -20,7 +20,10 @@ export function Segmented<T extends string>({
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
 
   function moveBy(index: number, step: number): void {
-    const next = (index + step + options.length) % options.length
+    let next = (index + step + options.length) % options.length
+    while (options[next].disabled && next !== index) {
+      next = (next + step + options.length) % options.length
+    }
     onChange(options[next].value)
     buttons.current[next]?.focus()
   }
@@ -45,6 +48,7 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={selected}
+            disabled={option.disabled}
             tabIndex={selected ? 0 : -1}
             className={`${styles.option} ${selected ? styles.selected : ''}`}
             onClick={() => onChange(option.value)}
