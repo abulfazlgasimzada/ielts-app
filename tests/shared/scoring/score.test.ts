@@ -143,6 +143,13 @@ describe('mcq-multi', () => {
     expect(isCorrect(group, 15, responses)).toBe(false)
   })
 
+  it('counts a lone pick in the second box', () => {
+    expect(isCorrect(group, 15, { 15: 'B' })).toBe(true)
+    expect(isCorrect(group, 14, { 15: 'B' })).toBe(false)
+    expect(isCorrect(group, 15, { 14: '', 15: 'B' })).toBe(true)
+    expect(isCorrect(group, 14, { 14: '', 15: 'B' })).toBe(false)
+  })
+
   it('counts duplicate picks once', () => {
     const responses = { 14: 'B', 15: 'B' }
     expect(isCorrect(group, 14, responses)).toBe(true)

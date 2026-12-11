@@ -47,7 +47,8 @@ function multiCorrect(
   }
   const answers = group.answer.map((key) => key.toUpperCase())
   const correctPicks = [...picks].filter((pick) => answers.includes(pick)).length
-  return group.numbers.indexOf(n) < correctPicks
+  const answered = group.numbers.filter((number) => (responses[number] ?? '').trim() !== '')
+  return answered.indexOf(n) < correctPicks
 }
 
 export function isCorrect(group: QuestionGroup, n: number, responses: Responses): boolean {
