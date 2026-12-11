@@ -17,7 +17,7 @@ const app = await electron.launch({ args: ['.'], env: { ...process.env, IELTS_DA
 const page = await app.firstWindow()
 await page.waitForTimeout(1200)
 
-async function shot(name, hash) {
+async function shot(name: string, hash?: string): Promise<void> {
   if (hash) await page.evaluate((h) => (location.hash = h), hash)
   await page.waitForTimeout(800)
   const file = join(outDir, `${name}.png`)
