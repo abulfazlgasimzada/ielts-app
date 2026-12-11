@@ -197,6 +197,7 @@
 
 **Files:** `e2e/listening.spec.ts`, `README.md`.
 
+- Guides: README how-to sections + `docs/guide.md` as step-by-step guides with annotated screenshots (highlight ring, arrow, step number injected as an overlay before capture in `scripts/take-screenshots.mts`), covering import, practice, exam, highlights/notes, results, settings, listening sound check and player.
 - E2E:
   - Practice: open Listening part 1, play for 1 s (WebAudio and media are allowed in Electron), answer q1 and check, then the transcript is visible.
   - Exam resume: start the exam and pass the sound check. Wait until the saved `audio.positionMs` is greater than 2000 (poll the attempt file). Close and relaunch. Continue resumes, and after 1 s the saved position is ≥ the old position.
