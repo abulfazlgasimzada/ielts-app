@@ -236,3 +236,13 @@ describe('content store edge cases', () => {
     expect(safeJoin('/a', '..foo/x')).toBe(join('/a', '..foo/x'))
   })
 })
+
+describe('inProgressFor', () => {
+  it('only returns unfinished attempts of the given test', async () => {
+    const store = createAttemptStore(tmp)
+    await store.save({ ...attempt('a', '2026-01-01'), testId: 'one' })
+    await store.save({ ...attempt('b', '2026-01-02'), testId: 'two' })
+    expect((await store.inProgressFor('one'))?.id).toBe('a')
+    expect(await store.inProgressFor('three')).toBeNull()
+  })
+})

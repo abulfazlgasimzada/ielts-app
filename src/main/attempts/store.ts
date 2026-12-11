@@ -11,12 +11,26 @@ function parseAttempt(raw: unknown): Attempt | null {
 
 const validId = (id: string): boolean => /^[A-Za-z0-9-]{1,64}$/.test(id)
 
+function toSummary(a: Attempt): AttemptSummary {
+  return {
+    id: a.id,
+    testId: a.testId,
+    testTitle: a.testTitle,
+    section: a.section,
+    mode: a.mode,
+    createdAt: a.createdAt,
+    updatedAt: a.updatedAt,
+    result: a.result
+  }
+}
+
 export type AttemptStore = {
   list(): Promise<AttemptSummary[]>
   get(id: string): Promise<Attempt | null>
   save(attempt: Attempt): Promise<void>
   remove(id: string): Promise<void>
   inProgress(): Promise<Attempt | null>
+  inProgressFor(testId: string): Promise<Attempt | null>
 }
 
 export function createAttemptStore(dir: string): AttemptStore {
@@ -35,11 +49,7 @@ export function createAttemptStore(dir: string): AttemptStore {
 
   return {
     async list(): Promise<AttemptSummary[]> {
-      return (await all()).map((a) => {
-        const { session, ...summary } = a
-        void session
-        return summary
-      })
+      return (await all()).map(toSummary)
     },
     get: async (id: string): Promise<Attempt | null> =>
       validId(id) ? readJsonSafe(fileFor(id), parseAttempt) : null,
@@ -52,6 +62,9 @@ export function createAttemptStore(dir: string): AttemptStore {
     },
     async inProgress(): Promise<Attempt | null> {
       return (await all()).find((a) => a.result === null) ?? null
+    },
+    async inProgressFor(testId: string): Promise<Attempt | null> {
+      return (await all()).find((a) => a.testId === testId && a.result === null) ?? null
     }
   }
 }

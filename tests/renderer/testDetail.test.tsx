@@ -19,7 +19,7 @@ vi.mock('../../src/renderer/api', () => ({
   api: {
     content: { getTest: () => getTest() },
     attempts: {
-      inProgress: () => inProgress(),
+      inProgressFor: () => inProgress(),
       save: (a: unknown) => save(a),
       remove: (id: string) => remove(id)
     },

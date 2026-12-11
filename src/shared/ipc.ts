@@ -30,6 +30,7 @@ export interface IeltsApi {
     save(attempt: Attempt): Promise<void>
     remove(id: string): Promise<void>
     inProgress(): Promise<Attempt | null>
+    inProgressFor(testId: string): Promise<Attempt | null>
   }
   settings: {
     get(): Promise<Settings>
@@ -50,6 +51,7 @@ export const CH = {
   attemptsSave: 'attempts:save',
   attemptsRemove: 'attempts:remove',
   attemptsInProgress: 'attempts:in-progress',
+  attemptsInProgressFor: 'attempts:in-progress-for',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   appVersion: 'app:version',

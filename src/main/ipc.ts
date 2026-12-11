@@ -74,6 +74,7 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     [CH.attemptsSave]: async (attempt) => attempts.save(attemptSchema.parse(attempt)),
     [CH.attemptsRemove]: async (id) => attempts.remove(attemptIdSchema.parse(id)),
     [CH.attemptsInProgress]: async () => attempts.inProgress(),
+    [CH.attemptsInProgressFor]: async (id) => attempts.inProgressFor(idSchema.parse(id)),
     [CH.settingsGet]: async () => settings.get(),
     [CH.settingsSet]: async (patch) => settings.set(settingsPatchSchema.parse(patch)),
     [CH.appVersion]: async () => deps.appVersion(),

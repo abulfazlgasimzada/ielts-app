@@ -27,7 +27,8 @@ const api: IeltsApi = {
     get: invoke(CH.attemptsGet),
     save: invoke(CH.attemptsSave),
     remove: invoke(CH.attemptsRemove),
-    inProgress: invoke(CH.attemptsInProgress)
+    inProgress: invoke(CH.attemptsInProgress),
+    inProgressFor: invoke(CH.attemptsInProgressFor)
   },
   settings: {
     get: invoke(CH.settingsGet),
