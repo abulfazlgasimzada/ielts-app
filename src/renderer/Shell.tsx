@@ -8,6 +8,7 @@ import styles from './Shell.module.css'
 const links = [
   { to: '/', label: strings.nav.home, end: true },
   { to: '/library', label: strings.nav.library, end: false },
+  { to: '/results', label: strings.nav.results, end: false },
   { to: '/settings', label: strings.nav.settings, end: false }
 ]
 

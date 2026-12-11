@@ -2,6 +2,7 @@ export const strings = {
   nav: {
     home: 'Əsas',
     library: 'Kitabxana',
+    results: 'Nəticələr',
     settings: 'Ayarlar'
   },
   home: {
@@ -20,9 +21,24 @@ export const strings = {
     exam: 'Exam',
     band: 'Band'
   },
-  placeholder: {
-    session: 'İmtahan',
-    results: 'Nəticələr'
+  results: {
+    title: 'Nəticələr',
+    empty: 'Hələ bitmiş cəhd yoxdur',
+    band: 'Band',
+    perPassage: 'Mətnlər üzrə nəticə',
+    questions: 'Suallar',
+    onlyWrong: 'Yalnız səhvlər',
+    noWrong: 'Səhv cavab yoxdur',
+    colNumber: '№',
+    colYours: 'Sizin cavab',
+    colCorrect: 'Düzgün cavab',
+    colMark: 'Nəticə',
+    right: 'Düzgün',
+    wrong: 'Səhv',
+    explanation: 'İzah',
+    retry: 'Yenidən cəhd et',
+    backToLibrary: 'Kitabxanaya qayıt',
+    loadFailed: 'Nəticəni yükləmək olmadı'
   },
   library: {
     title: 'Kitabxana',

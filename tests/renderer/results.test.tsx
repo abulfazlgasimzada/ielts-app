@@ -1,0 +1,164 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { ToastProvider } from '../../src/renderer/components/Toast'
+import { Results } from '../../src/renderer/screens/Results/Results'
+import { ResultsList } from '../../src/renderer/screens/Results/ResultsList'
+import type { Attempt } from '../../src/shared/attempts'
+import type { Test } from '../../src/shared/content/schema'
+
+const getAttempt = vi.fn()
+const getTest = vi.fn()
+const list = vi.fn()
+
+vi.mock('../../src/renderer/api', () => ({
+  api: {
+    content: { getTest: () => getTest() },
+    attempts: { get: () => getAttempt(), list: () => list() }
+  }
+}))
+
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
+})
+
+const test = {
+  formatVersion: 1,
+  id: 'sample',
+  title: 'Sample',
+  kind: 'academic',
+  reading: {
+    passages: [
+      {
+        id: 'p1',
+        title: 'First',
+        blocks: [],
+        groups: [
+          {
+            id: 'g1',
+            type: 'tfng',
+            instructions: '',
+            questions: [
+              { number: 1, statement: 'One', answer: 'TRUE', explanation: 'Because of line two.' },
+              { number: 2, statement: 'Two', answer: 'FALSE' }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+} as unknown as Test
+
+function makeAttempt(result: Attempt['result'], responses = { 1: 'TRUE', 2: 'TRUE' }): Attempt {
+  return {
+    id: 'a1',
+    testId: 'sample',
+    testTitle: 'Sample',
+    section: 'reading',
+    mode: 'exam',
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+    session: {
+      mode: 'exam',
+      passageIds: ['p1'],
+      status: 'submitted',
+      timeLimitMs: null,
+      remainingMs: null,
+      responses,
+      flagged: [],
+      checkedPassageIds: [],
+      currentPassageIndex: 0,
+      currentQuestion: 1,
+      annotations: []
+    },
+    result
+  }
+}
+
+function renderResults(attempt: Attempt): void {
+  getAttempt.mockResolvedValue(attempt)
+  getTest.mockResolvedValue(test)
+  render(
+    <MemoryRouter initialEntries={['/results/a1']}>
+      <ToastProvider>
+        <Routes>
+          <Route path="results/:attemptId" element={<Results />} />
+          <Route path="session/:attemptId" element={<p>session screen</p>} />
+        </Routes>
+      </ToastProvider>
+    </MemoryRouter>
+  )
+}
+
+describe('Results', () => {
+  it('counts up to the band', async () => {
+    renderResults(makeAttempt({ raw: 30, total: 40, band: 7 }))
+    await waitFor(() => expect(screen.getByText('7', { selector: '[aria-hidden]' })).toBeVisible())
+    expect(screen.getByLabelText('7')).toBeInTheDocument()
+  })
+
+  it('shows raw score when there is no band', async () => {
+    renderResults(makeAttempt({ raw: 18, total: 27, band: null }))
+    expect(await screen.findByText('18 / 27')).toBeInTheDocument()
+  })
+
+  it('lists every question and hides correct ones on filter', async () => {
+    renderResults(makeAttempt({ raw: 1, total: 2, band: null }))
+    await screen.findByText('Passage 1 — 1 / 2')
+    expect(screen.getAllByRole('row')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('switch', { name: 'Yalnız səhvlər' }))
+    expect(screen.getAllByRole('row')).toHaveLength(2)
+    expect(screen.queryByRole('img', { name: 'Düzgün' })).not.toBeInTheDocument()
+  })
+
+  it('shows an em dash for unanswered questions and expands explanations', async () => {
+    renderResults(makeAttempt({ raw: 0, total: 2, band: null }, { 2: 'TRUE' } as never))
+    await screen.findByText('Passage 1 — 0 / 2')
+    expect(screen.getByText('—')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'İzah' }))
+    expect(screen.getByText('Because of line two.')).toBeInTheDocument()
+  })
+
+  it('sends an unfinished attempt back to the session', async () => {
+    renderResults(makeAttempt(null))
+    expect(await screen.findByText('session screen')).toBeInTheDocument()
+  })
+})
+
+describe('ResultsList', () => {
+  it('lists finished attempts newest first and skips unfinished ones', async () => {
+    const { session, ...rest } = makeAttempt(null)
+    void session
+    list.mockResolvedValue([
+      {
+        ...rest,
+        id: 'old',
+        testTitle: 'Old test',
+        updatedAt: '2026-01-01T00:00:00Z',
+        result: { raw: 20, total: 40, band: 5.5 }
+      },
+      {
+        ...rest,
+        id: 'new',
+        testTitle: 'New test',
+        updatedAt: '2026-02-01T00:00:00Z',
+        result: { raw: 9, total: 13, band: null }
+      },
+      { ...rest, id: 'open', testTitle: 'Open test', result: null }
+    ])
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <ResultsList />
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    const links = await screen.findAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/results/new', '/results/old'])
+    expect(screen.getByText('9 / 13')).toBeInTheDocument()
+    expect(screen.getByText('Band 5.5')).toBeInTheDocument()
+  })
+})
