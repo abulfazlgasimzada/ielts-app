@@ -1,0 +1,28 @@
+.root {
+  --exam-line: color-mix(in srgb, var(--exam-text) 35%, var(--exam-bg));
+  --exam-band: color-mix(in srgb, var(--exam-text) 12%, var(--exam-bg));
+
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font-family: var(--font-exam);
+  font-size: var(--exam-font-size);
+}
+
+.status {
+  display: grid;
+  height: 100vh;
+  place-items: center;
+  font-family: var(--font-exam);
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #d32f2f;
+  color: #ffffff;
+}

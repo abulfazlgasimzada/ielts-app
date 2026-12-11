@@ -1,5 +1,6 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Root, Shell } from './Shell'
+import { ExamScreen } from './exam/ExamScreen'
 import { Home } from './screens/Home/Home'
 import { Library } from './screens/Library/Library'
 import { Settings } from './screens/Settings/Settings'
@@ -22,10 +23,7 @@ function App(): React.JSX.Element {
             />
             <Route path="settings" element={<Settings />} />
           </Route>
-          <Route
-            path="session/:attemptId"
-            element={<Placeholder title={strings.placeholder.session} />}
-          />
+          <Route path="session/:attemptId" element={<ExamScreen />} />
         </Route>
       </Routes>
     </HashRouter>
