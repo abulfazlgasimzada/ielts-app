@@ -160,3 +160,32 @@ describe('installEntries', () => {
     expect(await readdir(dir)).toEqual([])
   })
 })
+
+describe('installEntries download checks', () => {
+  it('rejects a file larger than the manifest size', async () => {
+    const store = await newStore()
+    const entry = entryFor('big', 1, testBody('big', 'B'))
+    entry.files[0].size = 5
+    const fetchImpl = fakeFetch({
+      [`https://example.test/content/tests/big/test.json`]: testBody('big', 'B')
+    })
+    const report = await installEntries(manifestUrl, [entry], store, fetchImpl, () => {})
+    expect(report.failed).toEqual([{ id: 'big', error: 'Download too large: tests/big/test.json' }])
+  })
+
+  it('rejects early when content-length is larger than the manifest size', async () => {
+    const store = await newStore()
+    const entry = entryFor('big', 1, testBody('big', 'B'))
+    const fetchImpl: FetchLike = async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => '999999' },
+      arrayBuffer: async () => {
+        throw new Error('should not be read')
+      },
+      text: async () => ''
+    })
+    const report = await installEntries(manifestUrl, [entry], store, fetchImpl, () => {})
+    expect(report.failed[0].error).toBe('Download too large: tests/big/test.json')
+  })
+})

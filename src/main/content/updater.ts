@@ -11,6 +11,7 @@ import type { ContentStore } from './store'
 export type FetchLike = (url: string) => Promise<{
   ok: boolean
   status: number
+  headers?: { get(name: string): string | null }
   arrayBuffer(): Promise<ArrayBuffer>
   text(): Promise<string>
 }>
@@ -61,10 +62,14 @@ async function downloadEntry(
       throw new Error(unreachable)
     })
     if (!response.ok) throw new Error(`Download failed (${response.status}): ${file.path}`)
+    const announced = Number(response.headers?.get('content-length'))
+    if (announced > file.size) throw new Error(`Download too large: ${file.path}`)
     const target = safeJoin(tempDir, file.path)
     if (target === null) throw new Error(`unsafe path: ${file.path}`)
     await mkdir(dirname(target), { recursive: true })
-    await writeFile(target, Buffer.from(await response.arrayBuffer()))
+    const bytes = Buffer.from(await response.arrayBuffer())
+    if (bytes.length > file.size) throw new Error(`Download too large: ${file.path}`)
+    await writeFile(target, bytes)
     onProgress(++done)
   }
 }
@@ -93,7 +98,7 @@ export async function installEntries(
     } catch (err) {
       report.failed.push({ id: entry.id, error: (err as Error).message })
     } finally {
-      await rm(tempDir, { recursive: true, force: true })
+      await rm(tempDir, { recursive: true, force: true }).catch(() => {})
     }
   }
   return report
