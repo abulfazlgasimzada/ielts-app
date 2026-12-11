@@ -1,0 +1,65 @@
+.greeting {
+  margin: 0 0 24px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border-radius: var(--radius-l);
+  background: var(--red-50);
+}
+
+.bannerTitle {
+  color: var(--text-2);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.rowTitle {
+  font-weight: 600;
+}
+
+.score {
+  font-weight: 600;
+  color: var(--red-600);
+}
+
+.meta {
+  color: var(--text-2);
+}

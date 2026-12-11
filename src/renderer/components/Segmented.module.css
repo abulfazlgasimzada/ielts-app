@@ -1,0 +1,33 @@
+.group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-m);
+  background: var(--gray-200);
+}
+
+.option {
+  position: relative;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.selected {
+  color: var(--gray-900);
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-s);
+  background: var(--gray-0);
+  box-shadow: var(--shadow-1);
+}
+
+.label {
+  position: relative;
+}

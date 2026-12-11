@@ -3,7 +3,7 @@ import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 
 // Same value as --bg in tokens.css, so the window does not flash white while loading.
-const BACKGROUND_COLOR = '#f7f6f3'
+const BACKGROUND_COLOR = '#F5F5F7'
 
 export function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({

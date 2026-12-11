@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../../api'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { PageTransition } from '../../components/PageTransition'
+import { strings } from '../../strings'
+import type { Attempt, AttemptSummary } from '../../../shared/attempts'
+import styles from './Home.module.css'
+
+const t = strings.home
+
+function scoreLabel(result: NonNullable<AttemptSummary['result']>): string {
+  return result.band === null ? `${result.raw}/${result.total}` : `${t.band} ${result.band}`
+}
+
+export function Home(): React.JSX.Element {
+  const navigate = useNavigate()
+  const [pending, setPending] = useState<Attempt | null>(null)
+  const [recent, setRecent] = useState<AttemptSummary[]>([])
+
+  useEffect(() => {
+    api.attempts.inProgress().then(setPending)
+    api.attempts.list().then((all) => {
+      const finished = all
+        .filter((attempt) => attempt.result !== null)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      setRecent(finished.slice(0, 3))
+    })
+  }, [])
+
+  return (
+    <PageTransition>
+      <h1 className={styles.greeting}>{t.greeting}</h1>
+
+      {pending && (
+        <div className={styles.banner}>
+          <div>
+            <strong>{t.resumeTitle}</strong>
+            <div className={styles.bannerTitle}>{pending.testTitle}</div>
+          </div>
+          <Button variant="primary" onClick={() => navigate(`/session/${pending.id}`)}>
+            {t.resume}
+          </Button>
+        </div>
+      )}
+
+      <div className={styles.cards}>
+        <Card to="/library" title={t.reading} hint={t.readingHint} />
+        <Card to="/" title={t.listening} hint={t.listeningHint} badge={t.soon} disabled />
+        <Card to="/" title={t.writing} hint={t.writingHint} badge={t.soon} disabled />
+      </div>
+
+      {recent.length > 0 && (
+        <section>
+          <h2 className={styles.sectionTitle}>{t.recent}</h2>
+          <ul className={styles.recent}>
+            {recent.map((attempt) => (
+              <li key={attempt.id} className={styles.row}>
+                <span className={styles.rowTitle}>{attempt.testTitle}</span>
+                <span className={styles.meta}>{attempt.mode === 'exam' ? t.exam : t.practice}</span>
+                <span className={styles.score}>{scoreLabel(attempt.result!)}</span>
+                <span className={styles.meta}>
+                  {new Date(attempt.updatedAt).toLocaleDateString('az-AZ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </PageTransition>
+  )
+}
