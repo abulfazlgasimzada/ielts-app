@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildResult } from '../../../src/shared/attempts'
 import type { Test } from '../../../src/shared/content/schema'
+import { annotationSchema } from '../../../src/shared/exam/annotations'
 import {
   createSession,
   questionLocation,
@@ -33,6 +34,14 @@ function makeTest(kind: 'academic' | 'general' = 'academic', sizes = [13, 13, 14
 }
 
 const test = makeTest()
+
+function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null) {
+    Object.values(value).forEach(deepFreeze)
+    Object.freeze(value)
+  }
+  return value
+}
 
 function run(s: SessionState, ...actions: SessionAction[]): SessionState {
   return actions.reduce((state, a) => sessionReducer(test, state, a), s)
@@ -143,7 +152,7 @@ describe('answers and navigation', () => {
 
   it('toggles flags and manages annotations', () => {
     const note = { id: 'a1', blockId: 'b1', start: 0, end: 3, kind: 'note' as const }
-    let s = run(exam(), { type: 'toggleFlag', number: 4 })
+    let s = run(exam(), { type: 'start' }, { type: 'toggleFlag', number: 4 })
     expect(s.flagged).toEqual([4])
     s = run(s, { type: 'toggleFlag', number: 4 })
     expect(s.flagged).toEqual([])
@@ -154,6 +163,87 @@ describe('answers and navigation', () => {
     )
     expect(s.annotations[0].note).toBe('x')
     expect(run(s, { type: 'removeAnnotation', id: 'a1' }).annotations).toEqual([])
+  })
+})
+
+describe('edge cases', () => {
+  const note = { id: 'a1', blockId: 'b1', start: 0, end: 3, kind: 'note' as const }
+  const running = (): SessionState => run(exam(), { type: 'start' })
+  const edits: SessionAction[] = [
+    { type: 'answer', number: 1, value: 'TRUE' },
+    { type: 'toggleFlag', number: 1 },
+    { type: 'addAnnotation', annotation: note }
+  ]
+
+  it('ignores edits unless running', () => {
+    const paused = run(practice(), { type: 'start' }, { type: 'pause' })
+    for (const s of [exam(), paused, run(running(), { type: 'submit' })]) {
+      for (const a of edits) expect(run(s, a)).toBe(s)
+    }
+    const withNote = run(running(), { type: 'addAnnotation', annotation: note })
+    const pausedNote = run(
+      practice(),
+      { type: 'start' },
+      { type: 'addAnnotation', annotation: note },
+      { type: 'pause' }
+    )
+    expect(withNote.annotations).toHaveLength(1)
+    expect(run(pausedNote, { type: 'removeAnnotation', id: 'a1' })).toBe(pausedNote)
+    expect(run(pausedNote, { type: 'setNote', id: 'a1', note: 'x' })).toBe(pausedNote)
+  })
+
+  it('ignores flags outside the selection', () => {
+    const s = run(practice(['p1']), { type: 'start' })
+    expect(run(s, { type: 'toggleFlag', number: 30 })).toBe(s)
+  })
+
+  it('ignores duplicate annotation ids', () => {
+    const s = run(running(), { type: 'addAnnotation', annotation: note })
+    expect(run(s, { type: 'addAnnotation', annotation: { ...note, end: 5 } })).toBe(s)
+  })
+
+  it('ignores non-positive tick deltas', () => {
+    const s = running()
+    expect(run(s, { type: 'tick', deltaMs: 0 })).toBe(s)
+    expect(run(s, { type: 'tick', deltaMs: -5 })).toBe(s)
+  })
+
+  it('rejects empty or inverted annotation ranges', () => {
+    expect(annotationSchema.safeParse(note).success).toBe(true)
+    expect(annotationSchema.safeParse({ ...note, end: 0 }).success).toBe(false)
+    expect(annotationSchema.safeParse({ ...note, start: -1 }).success).toBe(false)
+  })
+
+  it('throws on an empty passage selection', () => {
+    expect(() => practice([])).toThrow()
+  })
+
+  it('restore keeps progress', () => {
+    const s = run(
+      running(),
+      { type: 'answer', number: 1, value: 'TRUE' },
+      { type: 'toggleFlag', number: 2 },
+      { type: 'addAnnotation', annotation: note },
+      { type: 'tick', deltaMs: 1000 },
+      { type: 'restore' }
+    )
+    expect(s.responses).toEqual({ 1: 'TRUE' })
+    expect(s.flagged).toEqual([2])
+    expect(s.annotations).toEqual([note])
+    expect(s.remainingMs).toBe(3_599_000)
+  })
+
+  it('does not mutate its input', () => {
+    const frozen = deepFreeze(running())
+    const actions: SessionAction[] = [
+      { type: 'answer', number: 1, value: 'TRUE' },
+      { type: 'toggleFlag', number: 1 },
+      { type: 'addAnnotation', annotation: note },
+      { type: 'tick', deltaMs: 10 },
+      { type: 'goToQuestion', number: 20 },
+      { type: 'submit' }
+    ]
+    for (const a of actions) expect(() => run(frozen, a)).not.toThrow()
   })
 })
 
@@ -176,19 +266,19 @@ describe('buildResult', () => {
   const allTrue = (s: SessionState): SessionState =>
     Array.from({ length: 40 }, (_, i) => i + 1).reduce<SessionState>(
       (state, n) => sessionReducer(test, state, { type: 'answer', number: n, value: 'TRUE' }),
-      s
+      sessionReducer(test, s, { type: 'start' })
     )
 
   it('uses the band table matching the test kind in exam mode', () => {
     expect(buildResult(test, allTrue(exam()))).toEqual({ raw: 40, total: 40, band: 9 })
     const general = makeTest('general')
-    const s = createSession(general, { mode: 'exam' })
+    const s = sessionReducer(general, createSession(general, { mode: 'exam' }), { type: 'start' })
     const answered = sessionReducer(general, s, { type: 'answer', number: 1, value: 'TRUE' })
     expect(buildResult(general, answered).band).toBe(1)
   })
 
   it('gives no band for a partial practice', () => {
-    const s = sessionReducer(test, practice(['p1']), { type: 'answer', number: 1, value: 'TRUE' })
+    const s = run(practice(['p1']), { type: 'start' }, { type: 'answer', number: 1, value: 'TRUE' })
     expect(buildResult(test, s)).toEqual({ raw: 1, total: 13, band: null })
   })
 

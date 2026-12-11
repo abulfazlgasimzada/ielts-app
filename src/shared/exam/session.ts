@@ -66,6 +66,7 @@ export function createSession(
     if (unknown !== undefined) throw new Error(`Unknown passage id: ${unknown}`)
   }
   const chosen = wanted ? all.filter((p) => wanted.includes(p.id)) : all
+  if (chosen.length === 0) throw new Error('No passages selected')
 
   let timeLimitMs: number | null = null
   if (opts.mode === 'exam') timeLimitMs = READING_EXAM_TIME_MS
@@ -81,7 +82,7 @@ export function createSession(
     flagged: [],
     checkedPassageIds: [],
     currentPassageIndex: 0,
-    currentQuestion: chosen.length > 0 ? (passageNumbers(chosen[0])[0] ?? null) : null,
+    currentQuestion: passageNumbers(chosen[0])[0] ?? null,
     annotations: []
   }
 }
@@ -106,14 +107,14 @@ function selectedIndexOf(test: Test, s: SessionState, n: number): number {
 }
 
 function tick(s: SessionState, deltaMs: number): SessionState {
-  if (s.status !== 'running' || s.remainingMs === null) return s
+  if (s.status !== 'running' || s.remainingMs === null || deltaMs <= 0) return s
   const remainingMs = s.remainingMs - deltaMs
   if (s.mode === 'exam' && remainingMs <= 0) return { ...s, remainingMs: 0, status: 'submitted' }
   return { ...s, remainingMs }
 }
 
 function answer(test: Test, s: SessionState, n: number, value: string | null): SessionState {
-  if (s.status === 'submitted') return s
+  if (s.status !== 'running') return s
   const index = selectedIndexOf(test, s, n)
   if (index === -1) return s
   if (s.mode === 'practice' && s.checkedPassageIds.includes(s.passageIds[index])) return s
@@ -154,7 +155,7 @@ export function sessionReducer(test: Test, s: SessionState, a: SessionAction): S
     case 'answer':
       return answer(test, s, a.number, a.value)
     case 'toggleFlag':
-      if (s.status === 'submitted') return s
+      if (s.status !== 'running' || selectedIndexOf(test, s, a.number) === -1) return s
       return {
         ...s,
         flagged: s.flagged.includes(a.number)
@@ -172,10 +173,13 @@ export function sessionReducer(test: Test, s: SessionState, a: SessionAction): S
     case 'submit':
       return s.status === 'submitted' ? s : { ...s, status: 'submitted' }
     case 'addAnnotation':
+      if (s.status !== 'running' || s.annotations.some((x) => x.id === a.annotation.id)) return s
       return { ...s, annotations: [...s.annotations, a.annotation] }
     case 'removeAnnotation':
+      if (s.status !== 'running') return s
       return { ...s, annotations: s.annotations.filter((x) => x.id !== a.id) }
     case 'setNote':
+      if (s.status !== 'running') return s
       return {
         ...s,
         annotations: s.annotations.map((x) => (x.id === a.id ? { ...x, note: a.note } : x))
