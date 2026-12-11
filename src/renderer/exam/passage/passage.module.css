@@ -1,0 +1,122 @@
+.passage {
+  position: relative;
+  line-height: 1.6;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.notesButton,
+.menu button,
+.popover button,
+.notesPanel button {
+  padding: 4px 10px;
+  border: 1px solid var(--exam-text);
+  border-radius: 4px;
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notesButton:focus-visible,
+.menu button:focus-visible,
+.popover button:focus-visible,
+.popover textarea:focus-visible,
+.notesPanel button:focus-visible,
+.noted:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+}
+
+.label {
+  margin-right: 0.6em;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+
+.highlight {
+  background: var(--exam-highlight);
+  color: var(--exam-highlight-text);
+}
+
+.noted {
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.noted[data-marker]::after {
+  content: attr(data-marker);
+  vertical-align: super;
+  font-size: 0.7em;
+  font-weight: 700;
+}
+
+.menu,
+.popover {
+  position: absolute;
+  z-index: 5;
+  padding: 6px;
+  border: 1px solid var(--exam-text);
+  background: var(--exam-bg);
+  color: var(--exam-text);
+}
+
+.menu {
+  display: flex;
+  gap: 6px;
+}
+
+.popover {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 260px;
+}
+
+.popover textarea {
+  resize: vertical;
+  padding: 6px;
+  border: 1px solid var(--exam-text);
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font: inherit;
+}
+
+.popoverActions {
+  display: flex;
+  gap: 8px;
+}
+
+.notesPanel {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--exam-line);
+  background: var(--exam-band);
+}
+
+.notesPanel ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.notesPanel li {
+  margin-bottom: 8px;
+}
+
+.notesPanel p {
+  margin: 4px 0;
+}

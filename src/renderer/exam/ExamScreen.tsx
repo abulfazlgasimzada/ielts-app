@@ -67,6 +67,10 @@ function ExamView({
     () => selectedPassages(test, { passageIds } as SessionState)[currentPassageIndex],
     [test, passageIds, currentPassageIndex]
   )
+  const passageAnnotations = useMemo(() => {
+    const blockIds = new Set(passage.blocks.map((b) => b.id))
+    return state.annotations.filter((a) => blockIds.has(a.blockId))
+  }, [passage, state.annotations])
   const numbers = useMemo(() => passageNumbers(passage), [passage])
   const order = useMemo(
     () => allQuestionNumbers(test, { passageIds } as SessionState),
@@ -173,7 +177,14 @@ function ExamView({
             last={numbers[numbers.length - 1]}
           />
           <SplitPane
-            left={<PassagePane passage={passage} />}
+            left={
+              <PassagePane
+                passage={passage}
+                testId={test.id}
+                annotations={passageAnnotations}
+                dispatch={dispatch}
+              />
+            }
             right={<QuestionList numbers={numbers} />}
           />
           <BottomNav

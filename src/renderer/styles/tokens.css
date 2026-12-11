@@ -56,16 +56,22 @@
 [data-exam-contrast='black-on-white'] {
   --exam-bg: #ffffff;
   --exam-text: #000000;
+  --exam-highlight: #fff176;
+  --exam-highlight-text: #000000;
 }
 
 [data-exam-contrast='white-on-black'] {
   --exam-bg: #000000;
   --exam-text: #ffffff;
+  --exam-highlight: #c9a227;
+  --exam-highlight-text: #000000;
 }
 
 [data-exam-contrast='yellow-on-black'] {
   --exam-bg: #000000;
   --exam-text: #ffeb3b;
+  --exam-highlight: #b8860b;
+  --exam-highlight-text: #000000;
 }
 
 [data-exam-font='standard'] {
