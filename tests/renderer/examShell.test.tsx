@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ExamScreen } from '../../src/renderer/exam/ExamScreen'
 import { createSaveQueue } from '../../src/renderer/exam/saveQueue'
@@ -13,6 +13,7 @@ import type { Test } from '../../src/shared/content/schema'
 import { createSession, type SessionState } from '../../src/shared/exam/session'
 import { DEFAULT_SETTINGS } from '../../src/shared/settings'
 
+const passageRenders = vi.fn()
 const getTest = vi.fn()
 const getAttempt = vi.fn()
 const save = vi.fn()
@@ -24,10 +25,20 @@ vi.mock('../../src/renderer/api', () => ({
     attempts: { get: () => getAttempt(), save: (a: Attempt) => save(a) },
     settings: {
       get: () => Promise.resolve(DEFAULT_SETTINGS),
-      set: (patch: unknown) => setSettings(patch)
+      set: (patch: unknown) => Promise.resolve(setSettings(patch))
     }
   }
 }))
+
+vi.mock('../../src/renderer/exam/passage/PassagePane', async () => {
+  const { memo } = await import('react')
+  return {
+    PassagePane: memo(function PassagePane({ passage }: { passage: { title: string } }) {
+      passageRenders()
+      return <h2>{passage.title}</h2>
+    })
+  }
+})
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
@@ -35,6 +46,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.clearAllMocks()
 })
 
@@ -83,6 +95,7 @@ describe('timerText', () => {
 describe('TopBar', () => {
   const props = {
     candidateName: 'Aysel',
+    canPause: true,
     remainingMs: 3_600_000,
     timerHidden: false,
     onToggleTimer: vi.fn(),
@@ -168,6 +181,21 @@ describe('createSaveQueue', () => {
   })
 })
 
+describe('createSaveQueue pushNow', () => {
+  it('writes immediately while another write is in flight', async () => {
+    const started: string[] = []
+    const queue = createSaveQueue(async (attempt) => {
+      started.push(attempt.id)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    })
+    const attempt = (id: string): Attempt => ({ id }) as Attempt
+    const first = queue.push(attempt('a'))
+    const urgent = queue.pushNow(attempt('b'))
+    expect(started).toEqual(['a', 'b'])
+    await Promise.all([first, urgent])
+  })
+})
+
 describe('ExamScreen', () => {
   function storedAttempt(session: SessionState): Attempt {
     return {
@@ -207,6 +235,15 @@ describe('ExamScreen', () => {
     expect(screen.queryByText('Your test was interrupted. Continue when ready.')).toBeNull()
   })
 
+  it('does not re-render the passage when the timer ticks', async () => {
+    renderScreen(running('practice', { remainingMs: 299_500, timeLimitMs: 300_000 }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('04:59 left')).toBeInTheDocument()
+    const before = passageRenders.mock.calls.length
+    expect(await screen.findByText('04:58 left', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(passageRenders.mock.calls.length).toBe(before)
+  })
+
   it('starts a fresh attempt from the ready screen', async () => {
     renderScreen(createSession(test, { mode: 'exam' }))
     expect(await screen.findByText('60 minutes · no pause · auto-submit')).toBeInTheDocument()
@@ -222,5 +259,65 @@ describe('ExamScreen', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText('results screen')).toBeInTheDocument()
     expect(save.mock.calls.at(-1)?.[0].result).not.toBeNull()
+  })
+
+  describe('with fake timers', () => {
+    const toFake = [
+      'setInterval',
+      'clearInterval',
+      'setTimeout',
+      'clearTimeout',
+      'performance',
+      'Date'
+    ] as const
+
+    async function advance(ms: number): Promise<void> {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms)
+      })
+    }
+
+    async function startRunning(session: SessionState): Promise<() => void> {
+      vi.useFakeTimers({ toFake: [...toFake] })
+      getTest.mockResolvedValue(test)
+      getAttempt.mockResolvedValue(storedAttempt(session))
+      save.mockResolvedValue(undefined)
+      const view = render(
+        <MemoryRouter initialEntries={['/session/att-1']}>
+          <Routes>
+            <Route path="session/:attemptId" element={<ExamScreen />} />
+            <Route path="results/:attemptId" element={<p>results screen</p>} />
+          </Routes>
+        </MemoryRouter>
+      )
+      await advance(50)
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      await advance(0)
+      return view.unmount
+    }
+
+    it('shows the time-up dialog on auto-submit, then opens the results after 5 s', async () => {
+      await startRunning(running('exam', { remainingMs: 1000 }))
+      await advance(1500)
+      expect(screen.getByText('Time is up. Your answers have been submitted.')).toBeVisible()
+      expect(screen.queryByText('results screen')).toBeNull()
+      await advance(5000)
+      expect(screen.getByText('results screen')).toBeInTheDocument()
+    })
+
+    it('saves at most once per 5 s while only ticks happen', async () => {
+      await startRunning(running('practice', { remainingMs: 3_600_000, timeLimitMs: 3_600_000 }))
+      const before = save.mock.calls.length
+      await advance(12_000)
+      const tickSaves = save.mock.calls.length - before
+      expect(tickSaves).toBeGreaterThanOrEqual(1)
+      expect(tickSaves).toBeLessThanOrEqual(2)
+    })
+
+    it('stops ticking after unmount', async () => {
+      const unmount = await startRunning(running('practice', { remainingMs: 3_600_000 }))
+      unmount()
+      expect(vi.getTimerCount()).toBe(0)
+    })
   })
 })

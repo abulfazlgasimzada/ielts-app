@@ -4,6 +4,7 @@ import styles from './shell.module.css'
 type Props = {
   candidateName: string
   mode: 'practice' | 'exam'
+  canPause: boolean
   remainingMs: number | null
   timerHidden: boolean
   onToggleTimer: () => void
@@ -15,6 +16,7 @@ type Props = {
 export function TopBar({
   candidateName,
   mode,
+  canPause,
   remainingMs,
   timerHidden,
   onToggleTimer,
@@ -45,7 +47,7 @@ export function TopBar({
             {timerHidden ? 'Show timer' : 'Hide timer'}
           </button>
         )}
-        {practice && (
+        {practice && canPause && (
           <button type="button" className={styles.textButton} onClick={onPause}>
             Pause
           </button>

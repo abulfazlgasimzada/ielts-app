@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import styles from './shell.module.css'
 
 const MIN_PERCENT = 30
@@ -11,7 +11,7 @@ function clamp(percent: number): number {
   return Math.min(MAX_PERCENT, Math.max(MIN_PERCENT, percent))
 }
 
-export function SplitPane({ left, right }: Props): React.JSX.Element {
+function SplitPaneView({ left, right }: Props): React.JSX.Element {
   const [percent, setPercent] = useState(50)
   const container = useRef<HTMLDivElement>(null)
 
@@ -61,3 +61,5 @@ export function SplitPane({ left, right }: Props): React.JSX.Element {
     </div>
   )
 }
+
+export const SplitPane = memo(SplitPaneView)

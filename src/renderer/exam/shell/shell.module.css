@@ -226,3 +226,9 @@
   background: var(--exam-bg);
   color: var(--exam-text);
 }
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

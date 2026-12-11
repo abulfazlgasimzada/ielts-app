@@ -1,4 +1,5 @@
-export function QuestionList({ numbers }: { numbers: number[] }): React.JSX.Element {
+import { memo } from 'react'
+function QuestionListView({ numbers }: { numbers: number[] }): React.JSX.Element {
   return (
     <ul>
       {numbers.map((n) => (
@@ -9,3 +10,5 @@ export function QuestionList({ numbers }: { numbers: number[] }): React.JSX.Elem
     </ul>
   )
 }
+
+export const QuestionList = memo(QuestionListView)

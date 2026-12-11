@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { Test } from '../../../shared/content/schema'
 import { passageNumbers } from '../../../shared/content/validate'
 import type { SessionAction, SessionState } from '../../../shared/exam/session'
@@ -13,7 +14,7 @@ type Props = {
   onFinish: () => void
 }
 
-export function BottomNav({ test, state, dispatch, onSubmit, onFinish }: Props): React.JSX.Element {
+function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): React.JSX.Element {
   const passages = selectedPassages(test, state)
   const order = allQuestionNumbers(test, state)
   const current = state.currentQuestion
@@ -131,3 +132,5 @@ export function BottomNav({ test, state, dispatch, onSubmit, onFinish }: Props):
     </nav>
   )
 }
+
+export const BottomNav = memo(BottomNavView)

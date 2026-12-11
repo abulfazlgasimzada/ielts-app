@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import type { SessionState } from '../../shared/exam/session'
 import { passageNumbers } from '../../shared/content/validate'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { api } from '../api'
-import { ConfirmDialog } from '../components/ConfirmDialog'
-import { Spinner } from '../components/Spinner'
+import { useToast } from '../components/toastContext'
 import { PassagePane } from './passage/PassagePane'
 import { QuestionList } from './questions/QuestionList'
 import { allQuestionNumbers, partNumber, selectedPassages } from './numbers'
 import { revealQuestion } from './reveal'
 import { BottomNav } from './shell/BottomNav'
+import { ExamConfirmDialog } from './shell/ExamConfirmDialog'
 import { ExamSettingsPanel } from './shell/ExamSettingsPanel'
 import { InstructionStrip } from './shell/InstructionStrip'
 import { PausedOverlay } from './shell/PausedOverlay'
@@ -17,6 +18,8 @@ import { ReadyScreen } from './shell/ReadyScreen'
 import { SplitPane } from './shell/SplitPane'
 import { TimeUpDialog } from './shell/TimeUpDialog'
 import { TopBar } from './shell/TopBar'
+import type { TimerStore } from './timerStore'
+import { useRemainingMs } from './timerStore'
 import { useSession, type SessionHandle } from './useSession'
 import { useTicker } from './useTicker'
 import styles from './ExamScreen.module.css'
@@ -33,6 +36,16 @@ function isTypingTarget(target: EventTarget | null): boolean {
   )
 }
 
+function LiveTopBar({
+  timer,
+  ...props
+}: { timer: TimerStore } & Omit<
+  React.ComponentProps<typeof TopBar>,
+  'remainingMs'
+>): React.JSX.Element {
+  return <TopBar {...props} remainingMs={useRemainingMs(timer)} />
+}
+
 function ExamView({
   session,
   settings,
@@ -42,19 +55,34 @@ function ExamView({
   settings: ExamSettings
   onSettingsChange: (patch: Partial<ExamSettings>) => void
 }): React.JSX.Element {
-  const { test, attempt, state, dispatch, saved, saveFailed, flush } = session
+  const { test, attempt, state, dispatch, saved, saveFailed, justSubmitted, timer, flush } = session
   const navigate = useNavigate()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirming, setConfirming] = useState<'submit' | 'finish' | null>(null)
   const [timerHidden, setTimerHidden] = useState(false)
   const [timeUpAcknowledged, setTimeUpAcknowledged] = useState(false)
 
-  const passages = selectedPassages(test, state)
-  const passage = passages[state.currentPassageIndex]
-  const numbers = passageNumbers(passage)
-  const order = allQuestionNumbers(test, state)
-  const timeUp = state.status === 'submitted' && state.mode === 'exam' && state.remainingMs === 0
+  const { passageIds, currentPassageIndex } = state
+  const passage = useMemo(
+    () => selectedPassages(test, { passageIds } as SessionState)[currentPassageIndex],
+    [test, passageIds, currentPassageIndex]
+  )
+  const numbers = useMemo(() => passageNumbers(passage), [passage])
+  const order = useMemo(
+    () => allQuestionNumbers(test, { passageIds } as SessionState),
+    [test, passageIds]
+  )
+  const timeUp =
+    justSubmitted &&
+    state.status === 'submitted' &&
+    state.mode === 'exam' &&
+    state.remainingMs === 0
   const modalOpen = settingsOpen || confirming !== null || state.status !== 'running'
+
+  if ((state.status === 'paused' || state.status === 'submitted') && (settingsOpen || confirming)) {
+    setSettingsOpen(false)
+    setConfirming(null)
+  }
 
   useTicker(state.status === 'running', (deltaMs) => dispatch({ type: 'tick', deltaMs }))
 
@@ -70,38 +98,43 @@ function ExamView({
     }
   }, [saved, timeUp, timeUpAcknowledged, navigate, attempt.id])
 
-  const goToNeighbour = useCallback(
-    (offset: number) => {
-      const current = state.currentQuestion
-      const target = current === null ? undefined : order[order.indexOf(current) + offset]
-      if (target === undefined) return
-      dispatch({ type: 'goToQuestion', number: target })
-      revealQuestion(target)
-    },
-    [state.currentQuestion, order, dispatch]
-  )
+  const onKeyDownRef = useRef<(event: KeyboardEvent) => void>(() => {})
 
   useEffect(() => {
-    function onKeyDown(event: KeyboardEvent): void {
+    onKeyDownRef.current = (event) => {
       if (modalOpen || event.altKey || event.ctrlKey || event.metaKey) return
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       if (isTypingTarget(event.target)) return
       if (event.target instanceof HTMLElement && event.target.closest('[role="separator"]')) return
-      goToNeighbour(event.key === 'ArrowLeft' ? -1 : 1)
+      const current = state.currentQuestion
+      const offset = event.key === 'ArrowLeft' ? -1 : 1
+      const target = current === null ? undefined : order[order.indexOf(current) + offset]
+      if (target === undefined) return
+      dispatch({ type: 'goToQuestion', number: target })
+      revealQuestion(target)
     }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [modalOpen, goToNeighbour])
+  })
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent): void => onKeyDownRef.current(event)
+    document.addEventListener('keydown', listener)
+    return () => document.removeEventListener('keydown', listener)
+  }, [])
 
   async function exit(): Promise<void> {
-    await flush()
-    navigate(`/tests/${attempt.testId}`)
+    if (await flush()) navigate(`/tests/${attempt.testId}`)
   }
 
   function confirmSubmit(): void {
     setConfirming(null)
     dispatch({ type: 'submit' })
   }
+
+  const toggleTimer = useCallback(() => setTimerHidden((hidden) => !hidden), [])
+  const openSettings = useCallback(() => setSettingsOpen(true), [])
+  const pause = useCallback(() => dispatch({ type: 'pause' }), [dispatch])
+  const askSubmit = useCallback(() => setConfirming('submit'), [])
+  const askFinish = useCallback(() => setConfirming('finish'), [])
 
   const unanswered = order.filter((n) => state.responses[n] === undefined).length
 
@@ -111,14 +144,15 @@ function ExamView({
       data-exam-contrast={settings.examContrast}
       data-exam-font={settings.examFontScale}
     >
-      <TopBar
+      <LiveTopBar
+        timer={timer}
         candidateName={settings.candidateName}
         mode={state.mode}
-        remainingMs={state.remainingMs}
+        canPause={state.status === 'running'}
         timerHidden={timerHidden}
-        onToggleTimer={() => setTimerHidden((hidden) => !hidden)}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onPause={() => dispatch({ type: 'pause' })}
+        onToggleTimer={toggleTimer}
+        onOpenSettings={openSettings}
+        onPause={pause}
         onExit={() => void exit()}
       />
       {saveFailed && (
@@ -146,8 +180,8 @@ function ExamView({
             test={test}
             state={state}
             dispatch={dispatch}
-            onSubmit={() => setConfirming('submit')}
-            onFinish={() => setConfirming('finish')}
+            onSubmit={askSubmit}
+            onFinish={askFinish}
           />
         </>
       )}
@@ -163,7 +197,7 @@ function ExamView({
         />
       )}
       {confirming && (
-        <ConfirmDialog
+        <ExamConfirmDialog
           title={confirming === 'submit' ? 'Submit your answers?' : 'Finish this practice?'}
           text={
             unanswered > 0
@@ -183,9 +217,9 @@ function ExamView({
   )
 }
 
-export function ExamScreen(): React.JSX.Element {
-  const { attemptId = '' } = useParams()
+function LoadedExam({ attemptId }: { attemptId: string }): React.JSX.Element {
   const session = useSession(attemptId)
+  const toast = useToast()
   const [settings, setSettings] = useState<ExamSettings | null>(null)
 
   useEffect(() => {
@@ -197,16 +231,21 @@ export function ExamScreen(): React.JSX.Element {
 
   function changeSettings(patch: Partial<ExamSettings>): void {
     setSettings((current) => (current ? { ...current, ...patch } : current))
-    void api.settings.set(patch)
+    api.settings.set(patch).catch(() => toast('Could not save your settings.'))
   }
 
   if ('error' in session) return <div className={styles.status}>{session.error}</div>
   if ('loading' in session || settings === null) {
     return (
-      <div className={styles.status}>
-        <Spinner />
+      <div className={styles.status} role="status">
+        Loading…
       </div>
     )
   }
   return <ExamView session={session} settings={settings} onSettingsChange={changeSettings} />
+}
+
+export function ExamScreen(): React.JSX.Element {
+  const { attemptId = '' } = useParams()
+  return <LoadedExam key={attemptId} attemptId={attemptId} />
 }

@@ -1,6 +1,7 @@
+import { memo } from 'react'
 import type { Passage } from '../../../shared/content/schema'
 
-export function PassagePane({ passage }: { passage: Passage }): React.JSX.Element {
+function PassagePaneView({ passage }: { passage: Passage }): React.JSX.Element {
   return (
     <article>
       <h2>{passage.title}</h2>
@@ -12,3 +13,5 @@ export function PassagePane({ passage }: { passage: Passage }): React.JSX.Elemen
     </article>
   )
 }
+
+export const PassagePane = memo(PassagePaneView)

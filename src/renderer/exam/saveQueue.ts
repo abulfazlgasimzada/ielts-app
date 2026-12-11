@@ -6,6 +6,8 @@ import type { Attempt } from '../../shared/attempts'
  */
 export function createSaveQueue(write: (attempt: Attempt) => Promise<void>): {
   push(attempt: Attempt): Promise<void>
+  /** Writes right away, even if another write is in flight. For page unload. */
+  pushNow(attempt: Attempt): Promise<void>
 } {
   let pending: Attempt | null = null
   let running: Promise<void> | null = null
@@ -27,6 +29,10 @@ export function createSaveQueue(write: (attempt: Attempt) => Promise<void>): {
       pending = attempt
       running ??= drain()
       return running
+    },
+    pushNow(attempt) {
+      pending = null
+      return write(attempt)
     }
   }
 }

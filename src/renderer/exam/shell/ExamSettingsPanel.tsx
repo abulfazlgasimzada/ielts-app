@@ -1,5 +1,6 @@
-import { useEffect, useId } from 'react'
+import { useId } from 'react'
 import type { Settings } from '../../../shared/settings'
+import { useFocusTrap } from './useFocusTrap'
 import styles from './shell.module.css'
 
 type Props = {
@@ -30,17 +31,17 @@ export function ExamSettingsPanel({
   const titleId = useId()
   const name = useId()
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  const dialog = useFocusTrap<HTMLDivElement>(onClose)
 
   return (
     <div className={styles.backdrop}>
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog}>
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={styles.dialog}
+      >
         <h2 id={titleId} className={styles.dialogTitle}>
           Settings
         </h2>
@@ -72,7 +73,7 @@ export function ExamSettingsPanel({
             </label>
           ))}
         </fieldset>
-        <button type="button" className={styles.dialogButton} autoFocus onClick={onClose}>
+        <button type="button" className={styles.dialogButton} onClick={onClose}>
           Close
         </button>
       </div>
