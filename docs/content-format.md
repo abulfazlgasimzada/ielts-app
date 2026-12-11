@@ -1,0 +1,166 @@
+# Content format
+
+Tests are plain JSON files published in a separate content repository. The app downloads
+`manifest.json`, then every file the manifest lists. This page describes the format
+(`formatVersion: 1`).
+
+## Folder layout
+
+```
+manifest.json
+tests/
+  <test-id>/
+    test.json
+    images/
+      diagram.png
+```
+
+`<test-id>` uses lowercase letters, digits and hyphens only (`^[a-z0-9-]+$`) and must match the
+`id` inside `test.json`.
+
+All file paths in the manifest and all image `src` values are relative to the test folder or the
+content root. They must not be empty, start with `/` or `\`, contain a drive letter, a `..`
+segment or a backslash.
+
+## manifest.json
+
+```json
+{
+  "formatVersion": 1,
+  "tests": [
+    {
+      "id": "sample-academic-1",
+      "title": "Sample Academic 1",
+      "kind": "academic",
+      "sections": ["reading"],
+      "version": 1,
+      "files": [
+        { "path": "tests/sample-academic-1/test.json", "sha256": "<64 hex chars>", "size": 1234 }
+      ]
+    }
+  ]
+}
+```
+
+Raise `version` when you change a test so installed copies update. Do not fill in `files` by
+hand, see "Publishing".
+
+## test.json
+
+```json
+{
+  "formatVersion": 1,
+  "id": "sample-academic-1",
+  "title": "Sample Academic 1",
+  "kind": "academic",
+  "reading": { "passages": [ { "id": "p1", "title": "...", "blocks": [], "groups": [] } ] }
+}
+```
+
+`kind` is `academic` or `general`. Unknown keys are rejected. A `formatVersion` above 1 is
+reported as "This test needs a newer app version".
+
+Question numbers must be unique across the whole test. A test counts as a full exam only when
+its numbers are exactly 1 to 40.
+
+### Passage blocks
+
+```json
+{ "id": "b1", "type": "paragraph", "label": "A", "text": "Paragraph text." }
+{ "id": "b2", "type": "heading", "text": "A heading" }
+{ "id": "b3", "type": "image", "src": "tests/sample/images/map.png", "alt": "Map of the town" }
+```
+
+`label` is optional (the paragraph letter shown in the margin).
+
+### Question groups
+
+Every group has `id`, `type` and `instructions`. Explanations are optional everywhere.
+
+**mcq-single**
+
+```json
+{ "id": "g1", "type": "mcq-single", "instructions": "Choose the correct letter.",
+  "questions": [ { "number": 1, "prompt": "Question?",
+    "options": [ { "key": "A", "text": "One" }, { "key": "B", "text": "Two" } ],
+    "answer": "A" } ] }
+```
+
+**mcq-multi** (one prompt, several answers; `answer` has one key per number)
+
+```json
+{ "id": "g2", "type": "mcq-multi", "instructions": "Choose TWO letters.",
+  "numbers": [2, 3], "prompt": "Which two ...?",
+  "options": [ { "key": "A", "text": "a" }, { "key": "B", "text": "b" }, { "key": "C", "text": "c" } ],
+  "answer": ["A", "C"] }
+```
+
+**tfng** (answers `TRUE`, `FALSE`, `NOT GIVEN`) and **ynng** (answers `YES`, `NO`, `NOT GIVEN`)
+
+```json
+{ "id": "g3", "type": "tfng", "instructions": "Do the statements agree with the passage?",
+  "questions": [ { "number": 4, "statement": "The river is long.", "answer": "NOT GIVEN" } ] }
+```
+
+**matching**
+
+```json
+{ "id": "g4", "type": "matching", "instructions": "Match each statement with a paragraph.",
+  "optionsTitle": "Paragraphs", "allowReuse": false,
+  "options": [ { "key": "A", "text": "Paragraph A" }, { "key": "B", "text": "Paragraph B" } ],
+  "questions": [ { "number": 5, "prompt": "a mention of rain", "answer": "B" } ] }
+```
+
+**gap-fill** (gaps are `{{n}}` placeholders; `layout` is `text` with `lines`, or `table` with
+`table` rows of cells)
+
+```json
+{ "id": "g5", "type": "gap-fill", "instructions": "Complete the notes.",
+  "title": "Notes", "wordLimit": { "maxWords": 2, "allowNumber": true }, "layout": "text",
+  "lines": [ "The {{6}} opens at {{7}}." ],
+  "answers": { "6": ["museum", "the museum"], "7": ["9 am", "9"] } }
+```
+
+Each placeholder needs an entry in `answers` and the other way round. Every entry lists the
+accepted answers. An optional word goes in brackets: `"(the) river"` accepts both "river" and
+"the river". `explanations` is a map from number to text.
+
+**word-bank** (answers are option keys)
+
+```json
+{ "id": "g6", "type": "word-bank", "instructions": "Choose words from the box.",
+  "options": [ { "key": "A", "text": "bridge" }, { "key": "B", "text": "tunnel" } ],
+  "lines": [ "They built a {{8}}." ], "answers": { "8": "A" } }
+```
+
+**short-answer**
+
+```json
+{ "id": "g7", "type": "short-answer", "instructions": "Answer the questions.",
+  "wordLimit": { "maxWords": 3, "allowNumber": false },
+  "questions": [ { "number": 9, "prompt": "Who built it?", "answer": ["the Romans", "Romans"] } ] }
+```
+
+**diagram-label** (`x` and `y` are percentages, 0 to 100, of the image size)
+
+```json
+{ "id": "g8", "type": "diagram-label", "instructions": "Label the diagram.",
+  "wordLimit": { "maxWords": 1, "allowNumber": false },
+  "image": { "src": "tests/sample/images/engine.png", "alt": "Engine" },
+  "labels": [ { "number": 10, "x": 42.5, "y": 18, "answer": ["valve"] } ] }
+```
+
+### Word limits
+
+`wordLimit.maxWords` is the most words an answer may have. `allowNumber` says whether a number
+counts as an allowed answer. Both are shown in the instructions and used when checking.
+
+## Publishing
+
+1. Add or edit files under `tests/<id>/`, and list the test in `manifest.json` (leave `files`
+   as `[]` for a new test).
+2. Compute hashes and sizes: `npm run validate-content -- <content folder> --write-hashes`.
+   This rewrites `files` for every test from the files on disk.
+3. Check everything: `npm run validate-content -- <content folder>`. It exits with code 1 if
+   anything is wrong.
+4. Commit and push the content repository.

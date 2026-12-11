@@ -1,0 +1,157 @@
+import { FORMAT_VERSION, manifestSchema, testSchema } from './schema'
+import type { Manifest, Passage, QuestionGroup, Test } from './schema'
+
+export { isSafeRelativePath } from './schema'
+
+type Validated<T extends object> = ({ ok: true } & T) | { ok: false; errors: string[] }
+
+const numeric = (a: number, b: number): number => a - b
+
+function formatPath(path: PropertyKey[]): string {
+  return path.reduce<string>((out, part) => {
+    if (typeof part === 'number') return `${out}[${part}]`
+    return out === '' ? String(part) : `${out}.${String(part)}`
+  }, '')
+}
+
+function describe(path: PropertyKey[], message: string): string {
+  const where = formatPath(path)
+  return where === '' ? message : `${where}: ${message}`
+}
+
+function newerFormat(json: unknown): boolean {
+  const version = (json as { formatVersion?: unknown } | null)?.formatVersion
+  return typeof version === 'number' && version > FORMAT_VERSION
+}
+
+const newerAppError = 'formatVersion: This test needs a newer app version'
+
+function gapNumbers(g: QuestionGroup & { type: 'gap-fill' | 'word-bank' }): number[] {
+  return Object.keys(g.answers).map(Number).sort(numeric)
+}
+
+export function groupNumbers(g: QuestionGroup): number[] {
+  switch (g.type) {
+    case 'mcq-multi':
+      return [...g.numbers]
+    case 'gap-fill':
+    case 'word-bank':
+      return gapNumbers(g)
+    case 'diagram-label':
+      return g.labels.map((label) => label.number)
+    default:
+      return g.questions.map((question) => question.number)
+  }
+}
+
+export function passageNumbers(p: Passage): number[] {
+  return p.groups.flatMap(groupNumbers)
+}
+
+export function isReadingExamEligible(t: Test): boolean {
+  if (!t.reading) return false
+  const numbers = t.reading.passages.flatMap(passageNumbers).sort(numeric)
+  return numbers.length === 40 && numbers.every((n, i) => n === i + 1)
+}
+
+function placeholders(texts: string[]): string[] {
+  return texts.flatMap((text) => [...text.matchAll(/\{\{(\d+)\}\}/g)].map((m) => m[1]))
+}
+
+function checkGapKeys(path: string, found: string[], answerKeys: string[]): string[] {
+  const errors: string[] = []
+  for (const n of found) {
+    if (!answerKeys.includes(n)) errors.push(`${path}: gap {{${n}}} has no answer`)
+  }
+  for (const key of answerKeys) {
+    if (!found.includes(key)) errors.push(`${path}.answers.${key}: no {{${key}}} gap in the text`)
+  }
+  return errors
+}
+
+function checkGroup(g: QuestionGroup, path: string): string[] {
+  const errors: string[] = []
+  const hasKey = (options: { key: string }[], key: string): boolean =>
+    options.some((option) => option.key === key)
+
+  switch (g.type) {
+    case 'mcq-single':
+      g.questions.forEach((q, i) => {
+        if (!hasKey(q.options, q.answer)) {
+          errors.push(`${path}.questions[${i}].answer: "${q.answer}" is not one of the option keys`)
+        }
+      })
+      break
+    case 'mcq-multi':
+      if (g.answer.length !== g.numbers.length) {
+        errors.push(`${path}.answer: expected ${g.numbers.length} answers, got ${g.answer.length}`)
+      }
+      g.answer.forEach((key, i) => {
+        if (!hasKey(g.options, key)) {
+          errors.push(`${path}.answer[${i}]: "${key}" is not one of the option keys`)
+        }
+      })
+      break
+    case 'matching':
+      g.questions.forEach((q, i) => {
+        if (!hasKey(g.options, q.answer)) {
+          errors.push(`${path}.questions[${i}].answer: "${q.answer}" is not one of the option keys`)
+        }
+      })
+      break
+    case 'gap-fill': {
+      const texts = g.layout === 'table' ? (g.table ?? []).flat() : (g.lines ?? [])
+      if (texts.length === 0) {
+        errors.push(
+          `${path}: layout "${g.layout}" needs ${g.layout === 'table' ? 'table' : 'lines'}`
+        )
+      }
+      errors.push(...checkGapKeys(path, placeholders(texts), Object.keys(g.answers)))
+      break
+    }
+    case 'word-bank':
+      errors.push(...checkGapKeys(path, placeholders(g.lines), Object.keys(g.answers)))
+      for (const [n, key] of Object.entries(g.answers)) {
+        if (!hasKey(g.options, key)) {
+          errors.push(`${path}.answers.${n}: "${key}" is not one of the option keys`)
+        }
+      }
+      break
+  }
+  return errors
+}
+
+function checkTest(test: Test): string[] {
+  const errors: string[] = []
+  const seen = new Set<number>()
+  test.reading?.passages.forEach((passage, pi) => {
+    passage.groups.forEach((group, gi) => {
+      const path = `reading.passages[${pi}].groups[${gi}]`
+      errors.push(...checkGroup(group, path))
+      for (const n of groupNumbers(group)) {
+        if (seen.has(n)) errors.push(`${path}: duplicate question ${n}`)
+        seen.add(n)
+      }
+    })
+  })
+  return errors
+}
+
+export function validateTest(json: unknown): Validated<{ test: Test }> {
+  if (newerFormat(json)) return { ok: false, errors: [newerAppError] }
+  const parsed = testSchema.safeParse(json)
+  if (!parsed.success) {
+    return { ok: false, errors: parsed.error.issues.map((i) => describe(i.path, i.message)) }
+  }
+  const errors = checkTest(parsed.data)
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, test: parsed.data }
+}
+
+export function validateManifest(json: unknown): Validated<{ manifest: Manifest }> {
+  if (newerFormat(json)) return { ok: false, errors: [newerAppError] }
+  const parsed = manifestSchema.safeParse(json)
+  if (!parsed.success) {
+    return { ok: false, errors: parsed.error.issues.map((i) => describe(i.path, i.message)) }
+  }
+  return { ok: true, manifest: parsed.data }
+}
