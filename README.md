@@ -17,6 +17,8 @@ There are two modes:
 
 Everything is stored locally. The app only uses the network to fetch test content.
 
+Progress is saved continuously while you work, so after a crash or power loss you can lose at most a few seconds of exam time.
+
 Phase 1 covers Reading. Listening and Writing come later (see Roadmap).
 
 ## Disclaimer
