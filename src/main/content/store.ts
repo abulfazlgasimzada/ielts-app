@@ -1,0 +1,161 @@
+import { randomBytes } from 'node:crypto'
+import { copyFile, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import type { ManifestEntry, Test } from '../../shared/content/schema'
+import {
+  isReadingExamEligible,
+  isSafeRelativePath,
+  validateManifest,
+  validateTest
+} from '../../shared/content/validate'
+import type { InstallReport } from '../../shared/ipc'
+import { readJsonSafe, writeJsonAtomic } from '../fs/atomic'
+import { safeJoin } from '../fs/safePath'
+import { sha256File } from './hash'
+
+export type InstalledTest = {
+  id: string
+  title: string
+  kind: 'academic' | 'general'
+  version: number
+  sections: string[]
+  valid: boolean
+  errors: string[]
+  examEligible: boolean
+}
+
+const sectionNames = ['reading', 'listening', 'writing']
+
+const asRecord = (x: unknown): Record<string, unknown> =>
+  typeof x === 'object' && x !== null ? (x as Record<string, unknown>) : {}
+
+async function exists(path: string): Promise<boolean> {
+  return stat(path).then(
+    () => true,
+    () => false
+  )
+}
+
+export type ContentStore = {
+  listInstalled(): Promise<InstalledTest[]>
+  getTest(id: string): Promise<Test>
+  resolveAsset(id: string, rel: string): string | null
+  installFromDirectory(srcRoot: string, entry: ManifestEntry): Promise<void>
+  importFolder(folder: string): Promise<InstallReport>
+}
+
+export function createContentStore(dir: string): ContentStore {
+  async function readRawTest(id: string): Promise<unknown> {
+    const file = join(dir, id, 'test.json')
+    if (!(await exists(file))) return undefined
+    try {
+      return JSON.parse(await readFile(file, 'utf8'))
+    } catch {
+      console.warn(`skipping unreadable file ${file}`)
+      return null
+    }
+  }
+
+  async function describeInstalled(id: string): Promise<InstalledTest | null> {
+    const raw = await readRawTest(id)
+    if (raw === undefined) return null
+    const fields = asRecord(raw)
+    const meta = await readJsonSafe(join(dir, id, '.meta.json'), asRecord)
+    const checked = validateTest(raw)
+    return {
+      id,
+      title: typeof fields.title === 'string' ? fields.title : id,
+      kind: fields.kind === 'general' ? 'general' : 'academic',
+      version: typeof meta?.version === 'number' ? meta.version : 0,
+      sections: sectionNames.filter((name) => name in fields),
+      valid: checked.ok,
+      errors: checked.ok ? [] : checked.errors,
+      examEligible: checked.ok && isReadingExamEligible(checked.test)
+    }
+  }
+
+  async function listInstalled(): Promise<InstalledTest[]> {
+    await mkdir(dir, { recursive: true })
+    const entries = await readdir(dir, { withFileTypes: true })
+    const ids = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name)
+    const installed = await Promise.all(ids.map(describeInstalled))
+    return installed.filter((t): t is InstalledTest => t !== null)
+  }
+
+  async function getTest(id: string): Promise<Test> {
+    const raw = await readRawTest(id)
+    if (raw === undefined || raw === null) throw new Error(`Test not found: ${id}`)
+    const checked = validateTest(raw)
+    if (!checked.ok) throw new Error(`Test is invalid: ${id}`)
+    return checked.test
+  }
+
+  function resolveAsset(id: string, rel: string): string | null {
+    if (!/^[a-z0-9-]+$/.test(id)) return null
+    return safeJoin(join(dir, id), rel)
+  }
+
+  async function copyVerified(
+    srcRoot: string,
+    entry: ManifestEntry,
+    staging: string
+  ): Promise<void> {
+    const prefix = `tests/${entry.id}/`
+    for (const file of entry.files) {
+      if (!isSafeRelativePath(file.path) || !file.path.startsWith(prefix)) {
+        throw new Error(`unsafe path: ${file.path}`)
+      }
+      const source = safeJoin(srcRoot, file.path)
+      if (source === null) throw new Error(`unsafe path: ${file.path}`)
+      if (!(await exists(source))) throw new Error(`missing file: ${file.path}`)
+      const target = safeJoin(staging, file.path.slice(prefix.length))
+      if (target === null) throw new Error(`unsafe path: ${file.path}`)
+      await mkdir(dirname(target), { recursive: true })
+      await copyFile(source, target)
+      const sizeOk = (await stat(target)).size === file.size
+      if (!sizeOk || (await sha256File(target)) !== file.sha256) {
+        throw new Error(`hash mismatch: ${file.path}`)
+      }
+    }
+  }
+
+  async function installFromDirectory(srcRoot: string, entry: ManifestEntry): Promise<void> {
+    const suffix = randomBytes(4).toString('hex')
+    const staging = join(dir, `.staging-${entry.id}-${suffix}`)
+    const old = join(dir, `.old-${entry.id}-${suffix}`)
+    const target = join(dir, entry.id)
+    try {
+      await mkdir(staging, { recursive: true })
+      await copyVerified(srcRoot, entry, staging)
+      await writeJsonAtomic(join(staging, '.meta.json'), { version: entry.version })
+    } catch (err) {
+      await rm(staging, { recursive: true, force: true })
+      throw err
+    }
+    const hadPrevious = await exists(target)
+    if (hadPrevious) await rename(target, old)
+    await rename(staging, target)
+    if (hadPrevious) await rm(old, { recursive: true, force: true })
+  }
+
+  async function importFolder(folder: string): Promise<InstallReport> {
+    const report: InstallReport = { installed: [], failed: [] }
+    const raw = await readJsonSafe(join(folder, 'manifest.json'), (x) => x)
+    const manifest = validateManifest(raw)
+    if (!manifest.ok) {
+      report.failed.push({ id: 'manifest', error: manifest.errors.join('; ') })
+      return report
+    }
+    for (const entry of manifest.manifest.tests) {
+      try {
+        await installFromDirectory(folder, entry)
+        report.installed.push(entry.id)
+      } catch (err) {
+        report.failed.push({ id: entry.id, error: (err as Error).message })
+      }
+    }
+    return report
+  }
+
+  return { listInstalled, getTest, resolveAsset, installFromDirectory, importFolder }
+}

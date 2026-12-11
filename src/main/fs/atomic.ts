@@ -1,0 +1,27 @@
+import { randomBytes } from 'node:crypto'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+
+export async function writeJsonAtomic(file: string, data: unknown): Promise<void> {
+  await mkdir(dirname(file), { recursive: true })
+  const temp = `${file}.${randomBytes(4).toString('hex')}.tmp`
+  await writeFile(temp, JSON.stringify(data, null, 2))
+  await rename(temp, file)
+}
+
+export async function readJsonSafe<T>(
+  file: string,
+  parse: (x: unknown) => T | null
+): Promise<T | null> {
+  let json: unknown
+  try {
+    json = JSON.parse(await readFile(file, 'utf8'))
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT')
+      console.warn(`skipping unreadable file ${file}`)
+    return null
+  }
+  const parsed = parse(json)
+  if (parsed === null) console.warn(`skipping invalid file ${file}`)
+  return parsed
+}
