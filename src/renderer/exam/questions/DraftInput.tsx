@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { AnswerHandler } from './types'
-
-const DEBOUNCE_MS = 300
 
 type Props = {
   number: number
@@ -13,6 +11,7 @@ type Props = {
   label?: string
 }
 
+// The draft keeps spaces the user is still typing; the stored answer is always trimmed.
 export function DraftInput({
   number,
   value,
@@ -24,34 +23,16 @@ export function DraftInput({
 }: Props): React.JSX.Element {
   const [draft, setDraft] = useState(value ?? '')
   const [seen, setSeen] = useState(value)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const pending = useRef<string | null>(null)
-  const latest = useRef({ number, onAnswer })
-
-  useEffect(() => {
-    latest.current = { number, onAnswer }
-  })
 
   if (value !== seen) {
     setSeen(value)
     if ((value ?? '') !== draft.trim()) setDraft(value ?? '')
   }
 
-  const flush = useCallback((): void => {
-    clearTimeout(timer.current)
-    if (pending.current === null) return
-    const text = pending.current.trim()
-    pending.current = null
-    latest.current.onAnswer(latest.current.number, text === '' ? null : text)
-  }, [])
-
-  useEffect(() => flush, [flush])
-
   function change(text: string): void {
     setDraft(text)
-    pending.current = text
-    clearTimeout(timer.current)
-    timer.current = setTimeout(flush, DEBOUNCE_MS)
+    const trimmed = text.trim()
+    onAnswer(number, trimmed === '' ? null : trimmed)
   }
 
   return (
@@ -66,7 +47,6 @@ export function DraftInput({
       spellCheck={false}
       autoComplete="off"
       onChange={(e) => change(e.target.value)}
-      onBlur={flush}
     />
   )
 }

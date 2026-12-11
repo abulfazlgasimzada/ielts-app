@@ -26,6 +26,7 @@ export function ShortAnswer({
               value={responses[q.number]}
               disabled={locked || review !== undefined}
               onAnswer={onAnswer}
+              label={`Question ${q.number}: ${q.prompt}`}
               className={styles.wideInput}
             />
             {result && <ReviewNote result={result} explanation={explanationFor(group, q.number)} />}

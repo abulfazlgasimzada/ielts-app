@@ -29,7 +29,7 @@ export function McqMulti({
   }
 
   return (
-    <fieldset id={`q-${numbers[0]}`} className={styles.question}>
+    <fieldset id={`q-${numbers[0]}`} tabIndex={-1} className={styles.question}>
       <legend>
         <InlineText text={group.prompt} />
       </legend>

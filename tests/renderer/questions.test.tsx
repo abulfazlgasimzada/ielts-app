@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { InlineText } from '../../src/renderer/exam/questions/InlineText'
 import { QuestionGroupView } from '../../src/renderer/exam/questions/QuestionGroupView'
-import type { QuestionGroup } from '../../src/shared/content/schema'
+import { createSession, sessionReducer } from '../../src/shared/exam/session'
+import type { QuestionGroup, Test } from '../../src/shared/content/schema'
 
 afterEach(() => {
   cleanup()
-  vi.useRealTimers()
 })
 
 const choices = [
@@ -135,20 +135,41 @@ describe('typed answers', () => {
     answers: { '10': ['honey'] }
   }
 
-  it('sends typed text after the debounce and null when cleared', () => {
-    vi.useFakeTimers()
+  it('sends typed text on every change and null when cleared', () => {
     const { onAnswer } = show(gapFill, { responses: { 10: 'honey' } })
     const input = screen.getByRole('textbox')
     expect(input).toHaveAttribute('placeholder', '10')
     fireEvent.change(input, { target: { value: ' wax ' } })
-    expect(onAnswer).not.toHaveBeenCalled()
-    act(() => {
-      vi.advanceTimersByTime(300)
-    })
     expect(onAnswer).toHaveBeenCalledWith(10, 'wax')
     fireEvent.change(input, { target: { value: '  ' } })
-    fireEvent.blur(input)
     expect(onAnswer).toHaveBeenLastCalledWith(10, null)
+  })
+
+  it('keeps the typed text when time runs out right after typing', () => {
+    const test = {
+      formatVersion: 1,
+      id: 't1',
+      title: 'T',
+      kind: 'academic',
+      reading: { passages: [{ id: 'p1', title: 'P', blocks: [], groups: [gapFill] }] }
+    } as Test
+    let state = sessionReducer(test, createSession(test, { mode: 'exam' }), { type: 'start' })
+    const onAnswer = (n: number, value: string | null): void => {
+      state = sessionReducer(test, state, { type: 'answer', number: n, value })
+    }
+    render(
+      <QuestionGroupView
+        group={gapFill}
+        testId="t1"
+        responses={{}}
+        onAnswer={onAnswer}
+        locked={false}
+      />
+    )
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'wax' } })
+    state = sessionReducer(test, state, { type: 'tick', deltaMs: 4_000_000 })
+    expect(state.status).toBe('submitted')
+    expect(state.responses[10]).toBe('wax')
   })
 
   it('short-answer sends on blur', () => {

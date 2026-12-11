@@ -17,7 +17,9 @@ export function WordBank({
   const disabled = locked || review !== undefined
   const used = new Set(Object.keys(group.answers).map((n) => responses[Number(n)]))
   const textOf = (key: string): string => group.options.find((o) => o.key === key)?.text ?? ''
-  const { drag, begin, move, end, consumeDragClick } = useChipDrag(onAnswer)
+  const { drag, begin, move, end, consumeDragClick } = useChipDrag((slot, key) => {
+    if (slot in group.answers) onAnswer(slot, key)
+  })
 
   function pick(key: string): void {
     if (active === null) return
