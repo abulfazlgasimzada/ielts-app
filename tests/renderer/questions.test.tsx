@@ -2,7 +2,9 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { revealQuestion } from '../../src/renderer/exam/reveal'
 import { InlineText } from '../../src/renderer/exam/questions/InlineText'
+import { plainText } from '../../src/renderer/exam/questions/plainText'
 import { QuestionGroupView } from '../../src/renderer/exam/questions/QuestionGroupView'
 import { createSession, sessionReducer } from '../../src/shared/exam/session'
 import type { QuestionGroup, Test } from '../../src/shared/content/schema'
@@ -41,6 +43,34 @@ describe('InlineText', () => {
     expect(container.querySelector('strong')).toHaveTextContent('ONE WORD')
     expect(container.querySelector('em')).toHaveTextContent('text')
     expect(container).not.toHaveTextContent('*')
+  })
+})
+
+describe('plainText', () => {
+  it('strips bold and italic markers', () => {
+    expect(plainText('Who is **the** *author*?')).toBe('Who is the author?')
+  })
+})
+
+describe('revealQuestion', () => {
+  it('focuses the fieldset when every checkbox is disabled', () => {
+    vi.stubGlobal('requestAnimationFrame', (cb: () => void) => cb())
+    Element.prototype.scrollIntoView = vi.fn()
+    show(
+      {
+        id: 'g',
+        instructions: '',
+        type: 'mcq-multi',
+        numbers: [5, 6],
+        prompt: 'Which two?',
+        options: choices,
+        answer: ['A', 'C']
+      },
+      { locked: true }
+    )
+    revealQuestion(5)
+    expect(document.getElementById('q-5')).toHaveFocus()
+    vi.unstubAllGlobals()
   })
 })
 

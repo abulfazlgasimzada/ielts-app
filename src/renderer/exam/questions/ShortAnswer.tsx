@@ -1,6 +1,7 @@
 import { DraftInput } from './DraftInput'
 import { explanationFor } from './explanations'
 import { InlineText } from './InlineText'
+import { plainText } from './plainText'
 import { ReviewNote } from './ReviewNote'
 import type { GroupProps } from './types'
 import styles from './questions.module.css'
@@ -26,7 +27,7 @@ export function ShortAnswer({
               value={responses[q.number]}
               disabled={locked || review !== undefined}
               onAnswer={onAnswer}
-              label={`Question ${q.number}: ${q.prompt}`}
+              label={`Question ${q.number}: ${plainText(q.prompt)}`}
               className={styles.wideInput}
             />
             {result && <ReviewNote result={result} explanation={explanationFor(group, q.number)} />}

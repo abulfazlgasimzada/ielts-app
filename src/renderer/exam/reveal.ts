@@ -1,4 +1,5 @@
-const focusable = 'input, textarea, select, button'
+const focusable =
+  'input:not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled)'
 
 /** Scrolls a question into view and focuses its input once the right pane has rendered it. */
 export function revealQuestion(n: number): void {
