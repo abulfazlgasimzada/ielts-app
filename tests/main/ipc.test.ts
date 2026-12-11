@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('electron', () => ({ ipcMain: { handle: vi.fn() } }))
+vi.mock('../../src/main/content/updater', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/main/content/updater')>()),
+  fetchManifest: vi.fn(),
+  installEntries: vi.fn()
+}))
+
+import type { ManifestEntry } from '../../src/shared/content/schema'
+import { createHandlers, type Handlers } from '../../src/main/ipc'
+import { fetchManifest, installEntries } from '../../src/main/content/updater'
+import { CH } from '../../src/shared/ipc'
+import { DEFAULT_SETTINGS } from '../../src/shared/settings'
+
+const entry = (id: string): ManifestEntry => ({
+  id,
+  title: id,
+  kind: 'academic',
+  sections: [],
+  version: 1,
+  files: []
+})
+
+function setup(): { deps: ReturnType<typeof makeDeps>; handlers: Handlers } {
+  const deps = makeDeps()
+  return { deps, handlers: createHandlers(deps as never) }
+}
+
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+function makeDeps() {
+  const deps = {
+    settings: {
+      get: vi.fn(async () => DEFAULT_SETTINGS),
+      set: vi.fn(async () => DEFAULT_SETTINGS)
+    },
+    attempts: { save: vi.fn() },
+    content: { getTest: vi.fn(), listInstalled: vi.fn(async () => []) },
+    fetch: vi.fn(),
+    pickFolder: vi.fn(),
+    sendProgress: vi.fn(),
+    appVersion: () => '1.0.0'
+  }
+  return deps
+}
+
+describe('ipc handlers', () => {
+  it('rejects a non-object attempt', async () => {
+    const { handlers, deps } = setup()
+    await expect(handlers[CH.attemptsSave]('nope')).rejects.toThrow()
+    expect(deps.attempts.save).not.toHaveBeenCalled()
+  })
+
+  it('rejects a path-like test id', async () => {
+    const { handlers, deps } = setup()
+    await expect(handlers[CH.contentGetTest]('../x')).rejects.toThrow()
+    expect(deps.content.getTest).not.toHaveBeenCalled()
+  })
+
+  it('installs only the requested entries and reports unknown ids', async () => {
+    const { handlers } = setup()
+    vi.mocked(fetchManifest).mockResolvedValue({
+      formatVersion: 1,
+      tests: [entry('ok'), entry('other')]
+    } as never)
+    vi.mocked(installEntries).mockResolvedValue({ installed: ['ok'], failed: [] })
+    const report = await handlers[CH.contentInstall](['ok', 'gone'])
+    expect(vi.mocked(installEntries).mock.calls[0][1].map((e) => e.id)).toEqual(['ok'])
+    expect(report).toEqual({
+      installed: ['ok'],
+      failed: [{ id: 'gone', error: 'Not found in content source' }]
+    })
+  })
+
+  it('rejects empty or malformed install ids', async () => {
+    const { handlers } = setup()
+    await expect(handlers[CH.contentInstall]([])).rejects.toThrow()
+    await expect(handlers[CH.contentInstall](['Bad/Id'])).rejects.toThrow()
+  })
+
+  it('rejects a non-https manifest url', async () => {
+    const { handlers } = setup()
+    await expect(
+      handlers[CH.settingsSet]({ contentManifestUrl: 'http://x.test/m.json' })
+    ).rejects.toThrow()
+  })
+})

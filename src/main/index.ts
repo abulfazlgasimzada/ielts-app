@@ -1,6 +1,15 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, dialog } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
+import { CH } from '../shared/ipc'
+import { createAttemptStore } from './attempts/store'
+import { createContentStore } from './content/store'
+import { createHandlers, registerIpc } from './ipc'
+import { attemptsDir, contentDir, settingsFile } from './paths'
+import { registerContentProtocol, registerContentScheme } from './protocol'
+import { createSettingsStore } from './settings/store'
 import { createMainWindow } from './window'
+
+registerContentScheme()
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('app.ielts')
@@ -9,10 +18,32 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  createMainWindow()
+  const content = createContentStore(contentDir())
+  registerContentProtocol(content)
+
+  let mainWindow: BrowserWindow | null = null
+  registerIpc(
+    createHandlers({
+      settings: createSettingsStore(settingsFile()),
+      attempts: createAttemptStore(attemptsDir()),
+      content,
+      fetch: (url) => fetch(url),
+      pickFolder: async () => {
+        const options = { properties: ['openDirectory' as const] }
+        const picked = mainWindow
+          ? await dialog.showOpenDialog(mainWindow, options)
+          : await dialog.showOpenDialog(options)
+        return picked.canceled ? null : picked.filePaths[0]
+      },
+      sendProgress: (progress) => mainWindow?.webContents.send(CH.contentProgress, progress),
+      appVersion: () => app.getVersion()
+    })
+  )
+
+  mainWindow = createMainWindow()
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
+    if (BrowserWindow.getAllWindows().length === 0) mainWindow = createMainWindow()
   })
 })
 
