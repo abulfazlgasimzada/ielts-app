@@ -202,5 +202,5 @@
   - Exam resume: start the exam and pass the sound check. Wait until the saved `audio.positionMs` is greater than 2000 (poll the attempt file). Close and relaunch. Continue resumes, and after 1 s the saved position is ≥ the old position.
   - Missing audio: delete `part1.m4a` from the data dir copy, start an exam and check that the error banner shows.
 - Launch Electron with `--autoplay-policy=no-user-gesture-required` in e2e only.
-- README: Listening in the feature list, the roadmap updated, and in "Writing your own tests" how audio files and `durationSec` work.
+- README: Listening in the feature list, the roadmap updated, and in "Writing your own tests" how audio files and `durationSec` work. Every instruction section shows real screenshots: add listening shots (sound check, listening exam, practice player with transcript) to `scripts/take-screenshots.mjs` and run `npm run build && npm run screenshots`.
 - Full check: typecheck, unit tests, lint, build and e2e (3 consecutive green runs). Commit `add listening e2e tests and docs`.

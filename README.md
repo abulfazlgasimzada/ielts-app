@@ -6,14 +6,24 @@ IELTS Reading hazırlığı üçün masaüstü proqramı (macOS və Windows). İ
 
 Bu layihənin IELTS, British Council, IDP və ya Cambridge ilə heç bir əlaqəsi yoxdur.
 
+![Ana səhifə](docs/screenshots/home.png)
+
 ## What it is
 
 A desktop app for practising the IELTS Academic Reading test. It follows the look and behaviour of the computer-delivered exam: passage and questions side by side, highlighting, notes, a countdown timer, and all the usual question types. Results are scored and converted to a band estimate.
+
+![The exam screen](docs/screenshots/exam.png)
 
 There are two modes:
 
 - Practice: pick passages, optional timer, pause anytime, check answers per passage.
 - Real exam: three passages, 60 minutes, no pause, auto-submit.
+
+![Choosing a mode on the test page](docs/screenshots/detail.png)
+
+Before the clock starts you get a short ready screen with the rules for the mode you picked:
+
+![Ready screen](docs/screenshots/ready.png)
 
 Everything is stored locally. The app only uses the network to fetch test content.
 
@@ -42,10 +52,16 @@ The builds are not code-signed, so the OS will warn you the first time.
 
 Tests are not bundled with the app, apart from one original sample in `sample-content/`. The app downloads them from a content repository described by a `manifest.json`.
 
+![The library with the sample test installed](docs/screenshots/library.png)
+
+To try the sample right away: open Kitabxana, click "Qovluqdan idxal et" and pick the `sample-content` folder from this repository.
+
 - Updates: the Library screen checks the manifest and lists new or changed tests. Each file is verified against a hash before it is installed, so a bad download never replaces a good test.
 - Default source: `github.com/wdest/ielts-content`.
 - Changing the source: Settings has a content URL field. It must start with `https://` and point to a `manifest.json`. "Sıfırla" restores the default.
 - Importing a folder: in the Library, "Qovluqdan idxal et" installs tests from a local folder laid out like `sample-content/`.
+
+![Settings: content source, exam font size and colours](docs/screenshots/settings.png)
 
 ## Writing your own tests
 
