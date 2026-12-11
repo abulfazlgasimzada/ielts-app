@@ -81,6 +81,16 @@ describe('attempt store', () => {
   })
 })
 
+describe('attempt ids', () => {
+  it('rejects ids that could leave the directory', async () => {
+    const store = createAttemptStore(tmp)
+    await expect(store.save(attempt('../x', '2026-01-01'))).rejects.toThrow('invalid attempt id')
+    await expect(store.save(attempt('a/b', '2026-01-01'))).rejects.toThrow('invalid attempt id')
+    expect(await store.get('../x')).toBeNull()
+    await store.remove('a/b')
+  })
+})
+
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex')
 
 const testJson = JSON.stringify({ formatVersion: 1, id: 't1', title: 'One', kind: 'academic' })

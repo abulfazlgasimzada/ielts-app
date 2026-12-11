@@ -13,7 +13,12 @@ export function registerContentScheme(): void {
 export function registerContentProtocol(store: ContentStore): void {
   protocol.handle(scheme, (request) => {
     const [id, ...rest] = new URL(request.url).pathname.split('/').filter(Boolean)
-    const file = id ? store.resolveAsset(id, rest.map(decodeURIComponent).join('/')) : null
+    let file: string | null = null
+    try {
+      file = id ? store.resolveAsset(id, rest.map(decodeURIComponent).join('/')) : null
+    } catch {
+      // malformed percent-encoding
+    }
     if (file === null) return new Response('Not found', { status: 404 })
     return net.fetch(pathToFileURL(file).toString())
   })

@@ -9,6 +9,8 @@ function parseAttempt(raw: unknown): Attempt | null {
   return parsed.success ? parsed.data : null
 }
 
+const validId = (id: string): boolean => /^[A-Za-z0-9-]{1,64}$/.test(id)
+
 export type AttemptStore = {
   list(): Promise<AttemptSummary[]>
   get(id: string): Promise<Attempt | null>
@@ -39,9 +41,15 @@ export function createAttemptStore(dir: string): AttemptStore {
         return summary
       })
     },
-    get: (id: string): Promise<Attempt | null> => readJsonSafe(fileFor(id), parseAttempt),
-    save: (attempt: Attempt): Promise<void> => writeJsonAtomic(fileFor(attempt.id), attempt),
-    remove: (id: string): Promise<void> => rm(fileFor(id), { force: true }),
+    get: async (id: string): Promise<Attempt | null> =>
+      validId(id) ? readJsonSafe(fileFor(id), parseAttempt) : null,
+    save: async (attempt: Attempt): Promise<void> => {
+      if (!validId(attempt.id)) throw new Error('invalid attempt id')
+      await writeJsonAtomic(fileFor(attempt.id), attempt)
+    },
+    remove: async (id: string): Promise<void> => {
+      if (validId(id)) await rm(fileFor(id), { force: true })
+    },
     async inProgress(): Promise<Attempt | null> {
       return (await all()).find((a) => a.result === null) ?? null
     }
