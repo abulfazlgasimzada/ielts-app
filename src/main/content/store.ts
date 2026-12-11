@@ -52,15 +52,20 @@ export function createContentStore(dir: string): ContentStore {
     const fields = asRecord(raw)
     const meta = await readJsonSafe(join(dir, id, '.meta.json'), asRecord)
     const checked = validateTest(raw)
+    const idError =
+      checked.ok && checked.test.id !== id
+        ? `Test id "${checked.test.id}" does not match its folder "${id}"`
+        : null
+    const errors = checked.ok ? (idError ? [idError] : []) : checked.errors
     return {
       id,
       title: typeof fields.title === 'string' ? fields.title : id,
       kind: fields.kind === 'general' ? 'general' : 'academic',
       version: typeof meta?.version === 'number' ? meta.version : 0,
       sections: sectionNames.filter((name) => name in fields),
-      valid: checked.ok,
-      errors: checked.ok ? [] : checked.errors,
-      examEligible: checked.ok && isReadingExamEligible(checked.test)
+      valid: errors.length === 0,
+      errors,
+      examEligible: checked.ok && idError === null && isReadingExamEligible(checked.test)
     }
   }
 
@@ -92,13 +97,23 @@ export function createContentStore(dir: string): ContentStore {
     const raw = await readRawTest(id)
     if (raw === undefined) throw new Error(`Test not found: ${id}`)
     const checked = validateTest(raw)
-    if (!checked.ok) throw new Error(`Test is invalid: ${id}`)
+    if (!checked.ok || checked.test.id !== id) throw new Error(`Test is invalid: ${id}`)
     return checked.test
   }
 
   function resolveAsset(id: string, rel: string): string | null {
     if (!/^[a-z0-9-]+$/.test(id)) return null
     return safeJoin(join(dir, id), rel)
+  }
+
+  async function assertNoSymlinks(srcRoot: string, path: string): Promise<void> {
+    let current = srcRoot
+    for (const part of path.split('/')) {
+      current = join(current, part)
+      const info = await lstat(current).catch(() => null)
+      if (info === null) throw new Error(`missing file: ${path}`)
+      if (info.isSymbolicLink()) throw new Error(`unsafe path: ${path}`)
+    }
   }
 
   async function copyVerified(
@@ -116,9 +131,7 @@ export function createContentStore(dir: string): ContentStore {
       }
       const source = safeJoin(srcRoot, file.path)
       if (source === null) throw new Error(`unsafe path: ${file.path}`)
-      const info = await lstat(source).catch(() => null)
-      if (info === null) throw new Error(`missing file: ${file.path}`)
-      if (info.isSymbolicLink()) throw new Error(`unsafe path: ${file.path}`)
+      await assertNoSymlinks(srcRoot, file.path)
       const target = safeJoin(staging, file.path.slice(prefix.length))
       if (target === null) throw new Error(`unsafe path: ${file.path}`)
       await mkdir(dirname(target), { recursive: true })
@@ -139,6 +152,10 @@ export function createContentStore(dir: string): ContentStore {
     try {
       await mkdir(staging, { recursive: true })
       await copyVerified(srcRoot, entry, staging)
+      const staged = JSON.parse(await readFile(join(staging, 'test.json'), 'utf8')) as {
+        id?: unknown
+      }
+      if (staged.id !== entry.id) throw new Error(`test id does not match manifest: ${entry.id}`)
       await writeJsonAtomic(join(staging, '.meta.json'), { version: entry.version })
     } catch (err) {
       await rm(staging, { recursive: true, force: true })

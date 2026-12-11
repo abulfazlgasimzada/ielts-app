@@ -42,8 +42,8 @@ export function TestDetail(): React.JSX.Element {
       })
       .catch(() => setMissing(true))
     api.attempts
-      .inProgress()
-      .then((attempt) => setOldAttempt(attempt?.testId === id ? attempt : null))
+      .inProgressFor(id)
+      .then(setOldAttempt)
       .catch(() => showToast(strings.errors.load))
   }, [id, showToast])
 
@@ -68,11 +68,11 @@ export function TestDetail(): React.JSX.Element {
     })
   }
 
-  async function createAttempt(loaded: Test): Promise<void> {
+  async function createAttempt(loaded: Test, testId: string): Promise<void> {
     const now = new Date().toISOString()
     const attempt: Attempt = {
       id: crypto.randomUUID(),
-      testId: loaded.id,
+      testId,
       testTitle: loaded.title,
       section: 'reading',
       mode,
@@ -86,14 +86,14 @@ export function TestDetail(): React.JSX.Element {
   }
 
   async function begin(replace: boolean): Promise<void> {
-    if (!test || starting) return
+    if (!test || !id || starting) return
     setStarting(true)
     try {
       if (replace && oldAttempt) {
         await api.attempts.remove(oldAttempt.id)
         setOldAttempt(null)
       }
-      await createAttempt(test)
+      await createAttempt(test, id)
     } catch {
       showToast(t.startFailed)
       setStarting(false)

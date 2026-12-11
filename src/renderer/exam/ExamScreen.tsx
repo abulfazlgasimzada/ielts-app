@@ -192,7 +192,7 @@ function ExamView({
             left={
               <PassagePane
                 passage={passage}
-                testId={test.id}
+                testId={attempt.testId}
                 annotations={passageAnnotations}
                 dispatch={dispatch}
               />
@@ -200,7 +200,7 @@ function ExamView({
             right={
               <QuestionList
                 groups={passage.groups}
-                testId={test.id}
+                testId={attempt.testId}
                 responses={state.responses}
                 onAnswer={onAnswer}
                 review={review}
