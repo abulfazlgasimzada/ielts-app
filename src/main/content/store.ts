@@ -80,7 +80,11 @@ export function createContentStore(dir: string): ContentStore {
       Promise.all(
         names
           .filter((name) => name.startsWith('.staging-') || name.startsWith('.old-'))
-          .map((name) => rm(join(dir, name), { recursive: true, force: true }))
+          .map((name) =>
+            rm(join(dir, name), { recursive: true, force: true }).catch(() =>
+              console.warn(`could not remove leftover ${name}`)
+            )
+          )
       ),
     () => []
   )
