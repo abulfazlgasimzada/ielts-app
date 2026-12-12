@@ -73,7 +73,7 @@ export async function checkLatestRelease(
     if (!parsed || parsed.pre !== null) return null
     if (!url.startsWith(ALLOWED_PREFIX)) return null
     if (compareVersions(tag, current) <= 0) return null
-    return { version: tag.replace(/^v/, ''), url }
+    return { version: tag.trim().replace(/^v/, ''), url }
   } catch {
     return null
   } finally {

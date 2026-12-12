@@ -45,6 +45,7 @@ app.whenReady().then(() => {
       fetch: (url) => fetch(url),
       http,
       latestRelease: () => updates.latest(),
+      recheckUpdates: () => void updates.run(),
       keys: createKeyStore(
         geminiKeyFile(),
         !app.isPackaged && process.env.IELTS_E2E_PLAIN_KEYS ? plainBox : safeStorage

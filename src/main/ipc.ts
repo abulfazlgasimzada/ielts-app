@@ -27,6 +27,7 @@ export type HandlerDeps = {
   openExternal: (url: string) => Promise<void>
   http: HttpLike
   latestRelease: () => LatestRelease | null
+  recheckUpdates: () => void
   keys: KeyStore
   geminiBaseUrl?: string
 }
@@ -35,7 +36,15 @@ export type Handlers = Record<string, (...args: unknown[]) => Promise<unknown>>
 
 const idSchema = z.string().regex(/^[a-z0-9-]+$/)
 const attemptIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/)
-const externalUrlSchema = z.string().startsWith('https://github.com/wdest/')
+const externalUrlSchema = z.string().refine((value) => {
+  try {
+    const url = new URL(value)
+    // the URL parser has already resolved any ../ segments in the path
+    return url.origin === 'https://github.com' && url.pathname.startsWith('/wdest/')
+  } catch {
+    return false
+  }
+}, 'must be a github.com/wdest link')
 const apiKeySchema = z.string().trim().min(20).max(200)
 const taskSchema = z.union([z.literal(1), z.literal(2)])
 const idListSchema = z.array(idSchema).nonempty().max(200)
@@ -207,7 +216,13 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     [CH.attemptsInProgress]: async () => attempts.inProgress(),
     [CH.attemptsInProgressFor]: async (id) => attempts.inProgressFor(idSchema.parse(id)),
     [CH.settingsGet]: async () => settings.get(),
-    [CH.settingsSet]: async (patch) => settings.set(settingsPatchSchema.parse(patch)),
+    [CH.settingsSet]: async (patch) => {
+      const parsed = settingsPatchSchema.parse(patch)
+      const was = (await settings.get()).checkAppUpdates
+      const next = await settings.set(parsed)
+      if (next.checkAppUpdates && !was) deps.recheckUpdates()
+      return next
+    },
     [CH.geminiStatus]: async () => {
       const hasKey = await deps.keys.has()
       const model = (await settings.get()).geminiModel
@@ -246,7 +261,8 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     [CH.geminiGrade]: async (attemptId, task) =>
       grade(attemptIdSchema.parse(attemptId), taskSchema.parse(task)),
     [CH.appVersion]: async () => deps.appVersion(),
-    [CH.appLatestRelease]: async () => deps.latestRelease(),
+    [CH.appLatestRelease]: async () =>
+      (await settings.get()).checkAppUpdates ? deps.latestRelease() : null,
     [CH.appOpenExternal]: async (url) => deps.openExternal(externalUrlSchema.parse(url))
   }
   return handlers
