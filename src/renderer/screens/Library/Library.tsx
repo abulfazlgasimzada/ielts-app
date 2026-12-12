@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { Button } from '../../components/Button'
 import { PageTransition } from '../../components/PageTransition'
@@ -13,7 +13,13 @@ import styles from './Library.module.css'
 
 const t = strings.library
 
-function TestTile({ test }: { test: InstalledTest }): React.JSX.Element {
+function TestTile({
+  test,
+  section
+}: {
+  test: InstalledTest
+  section: string | null
+}): React.JSX.Element {
   const [open, setOpen] = useState(false)
   const kind = test.kind === 'academic' ? t.kindAcademic : t.kindGeneral
   const heading = <h3 className={styles.tileTitle}>{test.title}</h3>
@@ -32,7 +38,10 @@ function TestTile({ test }: { test: InstalledTest }): React.JSX.Element {
   if (test.valid) {
     return (
       <li className={styles.tile}>
-        <Link to={`/tests/${test.id}`} className={styles.link}>
+        <Link
+          to={section ? `/tests/${test.id}?section=${section}` : `/tests/${test.id}`}
+          className={styles.link}
+        >
           {heading}
           {badges}
         </Link>
@@ -65,6 +74,8 @@ function TestTile({ test }: { test: InstalledTest }): React.JSX.Element {
 
 export function Library(): React.JSX.Element {
   const showToast = useToast()
+  const [params] = useSearchParams()
+  const section = params.get('section') === 'listening' ? 'listening' : null
   const [tests, setTests] = useState<InstalledTest[] | null>(null)
   const [updates, setUpdates] = useState<UpdateItem[] | null | undefined>(undefined)
 
@@ -99,6 +110,9 @@ export function Library(): React.JSX.Element {
     }
   }
 
+  // Invalid tests stay visible so their errors can be read.
+  const shown = tests?.filter((test) => !section || !test.valid || test.sections.includes(section))
+
   return (
     <PageTransition>
       <div className={styles.header}>
@@ -123,10 +137,10 @@ export function Library(): React.JSX.Element {
           <p>{t.emptyHint}</p>
         </div>
       )}
-      {tests && tests.length > 0 && (
+      {shown && shown.length > 0 && (
         <ul className={styles.grid}>
-          {tests.map((test) => (
-            <TestTile key={test.id} test={test} />
+          {shown.map((test) => (
+            <TestTile key={test.id} test={test} section={section} />
           ))}
         </ul>
       )}

@@ -124,6 +124,33 @@ describe('Results', () => {
     expect(screen.getByText('Because of line two.')).toBeInTheDocument()
   })
 
+  it('labels a listening result by section and part', async () => {
+    const attempt = makeAttempt({ raw: 1, total: 2, band: null })
+    attempt.section = 'listening'
+    attempt.session.section = 'listening'
+    attempt.session.partIds = ['l1']
+    const listeningTest = {
+      ...test,
+      listening: {
+        parts: [{ ...test.reading!.passages[0], id: 'l1', title: 'Booking call' }]
+      }
+    } as unknown as Test
+    getAttempt.mockResolvedValue(attempt)
+    getTest.mockResolvedValue(listeningTest)
+    render(
+      <MemoryRouter initialEntries={['/results/a1']}>
+        <ToastProvider>
+          <Routes>
+            <Route path="results/:attemptId" element={<Results />} />
+          </Routes>
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    expect(await screen.findByText('Part 1 — 1 / 2')).toBeInTheDocument()
+    expect(screen.getByText('Booking call')).toBeInTheDocument()
+    expect(screen.getByText('Listening')).toBeInTheDocument()
+  })
+
   it('sends an unfinished attempt back to the session', async () => {
     renderResults(makeAttempt(null))
     expect(await screen.findByText('session screen')).toBeInTheDocument()
@@ -162,5 +189,23 @@ describe('ResultsList', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/results/new', '/results/old'])
     expect(screen.getByText('9 / 13')).toBeInTheDocument()
     expect(screen.getByText('Band 5.5')).toBeInTheDocument()
+  })
+
+  it('names the section of each attempt', async () => {
+    const { session, ...rest } = makeAttempt(null)
+    void session
+    list.mockResolvedValue([
+      { ...rest, id: 'a', section: 'listening', result: { raw: 30, total: 40, band: 7 } },
+      { ...rest, id: 'b', section: 'reading', result: { raw: 30, total: 40, band: 7 } }
+    ])
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <ResultsList />
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    expect(await screen.findByText(/^Listening/)).toBeInTheDocument()
+    expect(screen.getByText(/^Reading/)).toBeInTheDocument()
   })
 })

@@ -49,9 +49,9 @@ const shortTest = {
   }
 } as unknown as Test
 
-function renderDetail(): void {
+function renderDetail(url = '/tests/short'): void {
   render(
-    <MemoryRouter initialEntries={['/tests/short']}>
+    <MemoryRouter initialEntries={[url]}>
       <ToastProvider>
         <Routes>
           <Route path="tests/:id" element={<TestDetail />} />
@@ -92,6 +92,76 @@ describe('TestDetail', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Discard and start' }))
     await waitFor(() => expect(remove).toHaveBeenCalledWith('old'))
     expect(await screen.findByText('session screen')).toBeInTheDocument()
+  })
+})
+
+function listeningPart(id: string, n: number, durationSec: number): unknown {
+  const questions = Array.from({ length: 10 }, (_, i) => ({
+    number: (n - 1) * 10 + i + 1,
+    statement: 'x',
+    answer: 'TRUE'
+  }))
+  return {
+    id,
+    title: `Part ${n}`,
+    audio: { src: `listening/${id}.m4a`, durationSec },
+    groups: [{ id: `g${n}`, type: 'tfng', instructions: '', questions }]
+  }
+}
+
+const bothTest = {
+  ...shortTest,
+  id: 'both',
+  title: 'Both test',
+  listening: {
+    parts: [
+      listeningPart('l1', 1, 310),
+      listeningPart('l2', 2, 420),
+      listeningPart('l3', 3, 480),
+      listeningPart('l4', 4, 590)
+    ]
+  }
+} as unknown as Test
+
+describe('TestDetail listening', () => {
+  it('switches between Reading and Listening when the test has both', async () => {
+    getTest.mockResolvedValue(bothTest)
+    inProgress.mockResolvedValue(null)
+    renderDetail('/tests/both')
+    expect(await screen.findByText('First passage')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Listening' }))
+    expect(screen.getByText(/^5:10 · 10 questions/)).toBeInTheDocument()
+    expect(screen.queryByText('First passage')).toBeNull()
+  })
+
+  it('has no section switch for a reading-only test', async () => {
+    getTest.mockResolvedValue(shortTest)
+    inProgress.mockResolvedValue(null)
+    renderDetail()
+    await screen.findByText('First passage')
+    expect(screen.queryByRole('radio', { name: 'Listening' })).toBeNull()
+  })
+
+  it('enables the real exam and shows the timing for a full listening test', async () => {
+    getTest.mockResolvedValue(bothTest)
+    inProgress.mockResolvedValue(null)
+    renderDetail('/tests/both?section=listening')
+    const exam = await screen.findByRole('radio', { name: 'Real exam' })
+    expect(exam).toBeEnabled()
+    fireEvent.click(exam)
+    expect(screen.getByText('≈ 30 min + 2 min to check · 40 questions')).toBeInTheDocument()
+  })
+
+  it('starts a listening attempt with the section', async () => {
+    getTest.mockResolvedValue(bothTest)
+    inProgress.mockResolvedValue(null)
+    save.mockResolvedValue(undefined)
+    renderDetail('/tests/both?section=listening')
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    expect(await screen.findByText('session screen')).toBeInTheDocument()
+    const saved = save.mock.calls[0][0] as { section: string; session: { section: string } }
+    expect(saved.section).toBe('listening')
+    expect(saved.session.section).toBe('listening')
   })
 })
 

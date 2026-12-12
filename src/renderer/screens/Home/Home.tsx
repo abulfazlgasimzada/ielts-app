@@ -21,6 +21,8 @@ function scoreLabel(result: FinishedAttempt['result']): string {
   return result.band === null ? `${result.raw}/${result.total}` : `${t.band} ${result.band}`
 }
 
+const sectionNames = strings.sections
+
 export function Home(): React.JSX.Element {
   const navigate = useNavigate()
   const showToast = useToast()
@@ -61,7 +63,7 @@ export function Home(): React.JSX.Element {
 
       <div className={styles.cards}>
         <Card to="/library" title={t.reading} hint={t.readingHint} />
-        <Card title={t.listening} hint={t.listeningHint} badge={t.soon} disabled />
+        <Card to="/library?section=listening" title={t.listening} hint={t.listeningHint} />
         <Card title={t.writing} hint={t.writingHint} badge={t.soon} disabled />
       </div>
 
@@ -72,7 +74,9 @@ export function Home(): React.JSX.Element {
             {recent.map((attempt) => (
               <li key={attempt.id} className={styles.row}>
                 <span className={styles.rowTitle}>{attempt.testTitle}</span>
-                <span className={styles.meta}>{attempt.mode === 'exam' ? t.exam : t.practice}</span>
+                <span className={styles.meta}>
+                  {sectionNames[attempt.section]} · {attempt.mode === 'exam' ? t.exam : t.practice}
+                </span>
                 <span className={styles.score}>{scoreLabel(attempt.result)}</span>
                 <span className={styles.meta}>
                   {new Date(attempt.updatedAt).toLocaleDateString('az-AZ')}

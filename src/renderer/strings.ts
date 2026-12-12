@@ -21,11 +21,15 @@ export const strings = {
     exam: 'Exam',
     band: 'Band'
   },
+  sections: { reading: 'Reading', listening: 'Listening' },
   results: {
     title: 'Results',
     empty: 'No finished attempts yet',
     band: 'Band',
     perPassage: 'Score by passage',
+    perPart: 'Score by part',
+    passage: 'Passage',
+    part: 'Part',
     questions: 'Questions',
     onlyWrong: 'Mistakes only',
     noWrong: 'No mistakes',
@@ -70,6 +74,12 @@ export const strings = {
     practice: 'Practice',
     exam: 'Real exam',
     pickPassages: 'Choose passages',
+    pickParts: 'Choose parts',
+    section: 'Section',
+    listeningTimer: 'Timer (10 minutes per part)',
+    listeningExamInfo: (minutes: number) => `≈ ${minutes} min + 2 min to check · 40 questions`,
+    listeningExamUnavailable:
+      'Real exam mode is unavailable because this test does not have four parts with 40 questions.',
     timer: 'Timer (20 minutes per passage)',
     examInfo: '60 minutes · 40 questions · no breaks',
     examUnavailable:

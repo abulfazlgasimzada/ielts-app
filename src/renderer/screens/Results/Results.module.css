@@ -1,7 +1,12 @@
 .title {
-  margin: 0 0 24px;
+  margin: 0 0 4px;
   font-size: 28px;
   letter-spacing: -0.02em;
+}
+
+.section {
+  margin: 0 0 24px;
+  color: var(--text-2);
 }
 
 .hero {

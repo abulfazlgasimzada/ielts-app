@@ -29,9 +29,9 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-function renderLibrary(): void {
+function renderLibrary(url = '/library'): void {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <ToastProvider>
         <Library />
       </ToastProvider>
@@ -83,5 +83,47 @@ describe('Library', () => {
     fireEvent.click(second)
     fireEvent.click(screen.getByRole('button', { name: 'Download' }))
     await waitFor(() => expect(install).toHaveBeenCalledWith(['a']))
+  })
+
+  it('shows only tests that have the chosen section', async () => {
+    const make = (id: string, sections: string[]): InstalledTest => ({
+      id,
+      title: `Test ${id}`,
+      kind: 'academic',
+      version: 1,
+      sections,
+      valid: true,
+      errors: [],
+      examEligible: false
+    })
+    listInstalled.mockResolvedValue([
+      make('r', ['reading']),
+      make('l', ['listening']),
+      make('both', ['reading', 'listening'])
+    ])
+    renderLibrary('/library?section=listening')
+    expect(await screen.findByRole('link', { name: /Test l/ })).toHaveAttribute(
+      'href',
+      '/tests/l?section=listening'
+    )
+    expect(screen.getByRole('link', { name: /Test both/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Test r\b/ })).toBeNull()
+  })
+
+  it('shows every test without a section filter', async () => {
+    listInstalled.mockResolvedValue([
+      {
+        id: 'l',
+        title: 'Only listening',
+        kind: 'academic',
+        version: 1,
+        sections: ['listening'],
+        valid: true,
+        errors: [],
+        examEligible: false
+      }
+    ])
+    renderLibrary()
+    expect(await screen.findByRole('link', { name: /Only listening/ })).toBeInTheDocument()
   })
 })
