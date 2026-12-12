@@ -194,6 +194,11 @@ student checks their answers.
 `durationSec` (above 0) sets the exam timer: the time limit is the sum of all part durations
 plus 2 minutes at the end to review answers. The timer runs during the audio and the review.
 
+The sample test generates its audio with `npm run sample-audio` (macOS only): it reads
+`listening/script.json`, speaks every line with the system voices, writes `part1.m4a` to
+`part4.m4a` and updates `durationSec` in `test.json`. For your own tests, record or export the
+audio yourself, then run `validate-content --write-hashes` so the files are listed.
+
 ## Publishing
 
 1. Add or edit files under `tests/<id>/`, and list the test in `manifest.json` (leave `files`
