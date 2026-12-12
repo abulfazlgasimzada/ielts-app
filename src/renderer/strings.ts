@@ -146,6 +146,65 @@ export const strings = {
       'Real exam mode is unavailable because this test does not have both Task 1 and Task 2.',
     notGraded: 'Not graded'
   },
+  writingResults: {
+    task: (n: number) => `Task ${n}`,
+    yourAnswer: 'Your answer',
+    noAnswer: 'No answer written',
+    words: (n: number) => `${n} words`,
+    underMin: (min: number) => `Under the ${min}-word minimum`,
+    grade: 'Grade with Gemini',
+    grading: 'Grading… this can take up to a minute',
+    tryAgain: 'Try again',
+    retake: 'Take this test again',
+    openSettings: 'Add a Gemini key in Settings',
+    criteria: {
+      taskResponse: 'Task response',
+      coherence: 'Coherence and cohesion',
+      lexical: 'Lexical resource',
+      grammar: 'Grammatical range and accuracy'
+    },
+    taskBand: 'Task band',
+    strengths: 'Strengths',
+    improvements: 'To improve',
+    gradedBy: (model: string) => `Graded by ${model}`,
+    writingBand: 'Writing band',
+    gradeBoth: 'Grade both tasks to see your Writing band',
+    showSample: 'Show sample answer',
+    hideSample: 'Hide sample answer',
+    sampleAnswer: 'Sample answer',
+    taskPrompt: 'Task',
+    errors: {
+      quota:
+        "Gemini's free limit is used up for now. Wait a minute and try again, or try again tomorrow.",
+      'invalid-key': "Gemini didn't accept this key. Check it in Settings.",
+      offline: 'No internet connection.',
+      timeout: 'Gemini took too long to answer. Try again.',
+      blocked: "Gemini couldn't grade this answer. Try again.",
+      'bad-response': "Gemini couldn't grade this answer. Try again.",
+      model: "This Gemini model isn't available for your key. Choose another model in Settings.",
+      'too-short': 'Write at least 20 words to get feedback.',
+      storage: 'The grade could not be saved. Try again.',
+      'not-submitted': 'Finish the test before grading.',
+      'no-key': 'Add a Gemini key in Settings to get feedback.'
+    }
+  },
+  gemini: {
+    title: 'Writing feedback (Gemini)',
+    keySaved: 'Key saved',
+    noKey: 'No key',
+    keyLabel: 'Gemini API key',
+    saveKey: 'Save key',
+    removeKey: 'Remove key',
+    model: 'Model',
+    automatic: 'Automatic',
+    howToGet: 'How to get a free key',
+    saveFailed: 'The key could not be stored on this computer.',
+    explainTitle: 'Before you add a key',
+    explainText:
+      'When you press Grade, the app sends the task text, the Task 1 image and your answer to Google Gemini. Nothing is sent until you press Grade, and it goes only to Google.',
+    explainConfirm: 'Save key',
+    explainCancel: 'Cancel'
+  },
   toast: { close: 'Close' },
   errors: { load: 'Could not load the data' },
   loading: 'Loading'

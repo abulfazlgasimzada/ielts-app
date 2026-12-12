@@ -7,6 +7,7 @@ import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import { DEFAULT_CONTENT_MANIFEST_URL } from '../../../shared/config'
 import { DEFAULT_SETTINGS, type Settings as SettingsData } from '../../../shared/settings'
+import { GeminiSettings } from './GeminiSettings'
 import styles from './Settings.module.css'
 
 const t = strings.settings
@@ -176,6 +177,8 @@ export function Settings(): React.JSX.Element {
           onBlur={() => save({ candidateName: name.trim() || DEFAULT_SETTINGS.candidateName })}
         />
       </section>
+
+      <GeminiSettings />
 
       <section className={`${styles.panel} ${styles.about}`}>
         <h2>{t.about}</h2>
