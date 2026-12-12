@@ -3,8 +3,8 @@ import { createWriteStream } from 'node:fs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { once } from 'node:events'
-import { finished } from 'node:stream/promises'
+import { Readable, Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import type { Manifest, ManifestEntry } from '../../shared/content/schema'
 import { isSafeRelativePath, validateManifest } from '../../shared/content/validate'
 import type { InstallReport, UpdateItem } from '../../shared/ipc'
@@ -60,27 +60,31 @@ async function saveBody(
 ): Promise<void> {
   if (!body) throw new Error(unreachable)
   const hash = createHash('sha256')
-  const out = createWriteStream(target)
   const reader = body.getReader()
   let received = 0
-  try {
-    for (;;) {
-      const chunk = await reader.read().catch(() => {
-        throw new Error(unreachable)
-      })
-      if (chunk.done) break
-      received += chunk.value.length
-      if (received > file.size) throw new Error(`Download too large: ${file.path}`)
-      hash.update(chunk.value)
-      if (!out.write(chunk.value)) await once(out, 'drain')
+  async function* chunks(): AsyncGenerator<Uint8Array> {
+    try {
+      for (;;) {
+        const chunk = await reader.read().catch(() => {
+          throw new Error(unreachable)
+        })
+        if (chunk.done) return
+        yield chunk.value
+      }
+    } finally {
+      await reader.cancel().catch(() => {})
     }
-    out.end()
-    await finished(out)
-  } catch (err) {
-    await reader.cancel().catch(() => {})
-    out.destroy()
-    throw err
   }
+  const check = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      received += chunk.length
+      if (received > file.size) return done(new Error(`Download too large: ${file.path}`))
+      hash.update(chunk)
+      done(null, chunk)
+    }
+  })
+  // pipeline closes the file again on any failure
+  await pipeline(Readable.from(chunks()), check, createWriteStream(target))
   if (hash.digest('hex') !== file.sha256) throw new Error(`hash mismatch: ${file.path}`)
 }
 

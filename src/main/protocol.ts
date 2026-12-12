@@ -35,7 +35,7 @@ export function registerContentProtocol(store: ContentStore): void {
     }
     if (file === null) return new Response('Not found', { status: 404 })
     const size = await stat(file).then(
-      (info) => info.size,
+      (info) => (info.isFile() ? info.size : null),
       () => null
     )
     if (size === null) return new Response('Not found', { status: 404 })

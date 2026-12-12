@@ -261,4 +261,24 @@ describe('installEntries streaming', () => {
     expect(report.failed).toEqual([{ id: 's', error: 'Could not reach content source' }])
     expect((await store.getTest('s')).title).toBe('Old')
   })
+
+  it('fails the entry when the file cannot be written', async () => {
+    const store = await newStore()
+    const entry = entryFor('w', 1, 'abc')
+    // the second file points at a directory the first one created
+    entry.files = [
+      { ...entry.files[0], path: 'tests/w/sub/a.txt' },
+      { ...entry.files[0], path: 'tests/w/sub' }
+    ]
+    const report = await installEntries(
+      manifestUrl,
+      [entry],
+      store,
+      chunked([Buffer.from('abc')]),
+      () => {}
+    )
+    expect(report.installed).toEqual([])
+    expect(report.failed).toHaveLength(1)
+    expect(report.failed[0].error).toMatch(/EISDIR/)
+  })
 })
