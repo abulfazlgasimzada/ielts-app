@@ -27,3 +27,20 @@ button {
   outline: 2px solid var(--red-600);
   outline-offset: 2px;
 }
+
+/* Windows: anything clickable stays clickable inside the drag strip along the top. */
+html[data-platform='win32']
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    [role='button'],
+    [role='slider'],
+    [role='tab']
+  ) {
+  -webkit-app-region: no-drag;
+}

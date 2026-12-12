@@ -47,10 +47,19 @@ export function Shell(): React.JSX.Element {
   )
 }
 
+// Windows has no native title bar (titleBarStyle 'hidden'), so one transparent strip along the top
+// of every screen makes the window movable. Controls stay clickable via the no-drag rule in
+// global.css. macOS and Linux keep their own chrome and get no strip.
+export function WindowDragStrip(): React.JSX.Element | null {
+  if (document.documentElement.dataset.platform !== 'win32') return null
+  return <div className={styles.windowDrag} data-testid="window-drag-strip" aria-hidden="true" />
+}
+
 export function Root(): React.JSX.Element {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
+        <WindowDragStrip />
         <Outlet />
       </ToastProvider>
     </MotionConfig>

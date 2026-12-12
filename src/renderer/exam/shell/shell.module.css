@@ -265,13 +265,8 @@
   gap: 8px;
 }
 
-/* Windows: the window controls are drawn over the top-right corner, so the exam top bar stays
-   clear of them and doubles as the drag area. */
+/* Windows: the caption buttons are drawn over the top-right corner, so the exam top bar stays
+   clear of them. Dragging is handled by the global strip (WindowDragStrip). */
 :global(html[data-platform='win32']) .topBar {
   padding-right: calc(100vw - env(titlebar-area-width, calc(100vw - 140px)));
-  -webkit-app-region: drag;
-}
-
-:global(html[data-platform='win32']) .topBar :is(button, input, label, select, a) {
-  -webkit-app-region: no-drag;
 }
