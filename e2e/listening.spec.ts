@@ -97,8 +97,8 @@ test('exam resumes the audio from the saved position', async () => {
   await second.page.getByRole('button', { name: 'Continue' }).click()
   await second.page.getByRole('button', { name: 'Continue' }).click()
   await expect(second.page.getByText('Part 1 audio is playing')).toBeVisible()
-  await second.page.waitForTimeout(1000)
-  await expect.poll(savedAudioMs).toBeGreaterThanOrEqual(saved)
+  await second.page.waitForTimeout(1500)
+  await expect.poll(savedAudioMs).toBeGreaterThan(saved)
 })
 
 test('exam shows an error banner when the audio file is missing', async () => {

@@ -1,6 +1,7 @@
 .topBar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  gap: 12px;
   align-items: center;
   height: 56px;
   padding: 0 16px;
@@ -22,6 +23,7 @@
   font-size: 1.15em;
   font-weight: 700;
   text-align: center;
+  white-space: nowrap;
 }
 
 .urgent {
@@ -33,6 +35,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .audioStatus {
@@ -44,6 +48,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+
+.audioVolume input {
+  width: 80px;
+  min-width: 40px;
+  flex-shrink: 1;
 }
 
 .textButton,
@@ -121,8 +132,17 @@
   overflow-x: auto;
 }
 
+.listeningNav .parts {
+  gap: 6px;
+}
+
+.listeningNav .partButton {
+  padding: 6px 8px;
+}
+
 .partButton {
   white-space: pre;
+  flex-shrink: 0;
 }
 
 .partOpen {

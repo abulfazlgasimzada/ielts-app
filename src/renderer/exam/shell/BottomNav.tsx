@@ -33,7 +33,10 @@ function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): Re
   }
 
   return (
-    <nav className={styles.bottomNav} aria-label="Questions">
+    <nav
+      className={`${styles.bottomNav} ${state.section === 'listening' ? styles.listeningNav : ''}`}
+      aria-label="Questions"
+    >
       <div className={styles.parts}>
         {parts.map((item, index) => {
           const numbers = partNumbers(item)

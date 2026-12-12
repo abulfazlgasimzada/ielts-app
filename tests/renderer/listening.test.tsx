@@ -193,6 +193,15 @@ describe('listening exam', () => {
     expect(screen.queryByText(/audio is playing/)).toBeNull()
   })
 
+  it('does not announce the audio before the exam has started', async () => {
+    renderAttempt(session('exam', { status: 'ready' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Start test' }))
+    expect(await screen.findByRole('button', { name: 'Continue' })).toBeVisible()
+    expect(screen.queryByText(/audio is playing/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('Part 1 audio is playing')).toBeVisible()
+  })
+
   it('shows a banner when the audio fails and still takes answers', async () => {
     await openAndContinue(session('exam'))
     act(() => lastAudio().onError())

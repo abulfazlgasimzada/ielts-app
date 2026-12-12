@@ -195,7 +195,9 @@ function ExamView({
           listening
             ? {
                 playingPart:
-                  state.audio?.finished || !audioPart ? null : partNumber(test, section, audioPart),
+                  state.status !== 'running' || state.audio?.finished || !audioPart
+                    ? null
+                    : partNumber(test, section, audioPart),
                 volume,
                 onVolume: changeVolume
               }
