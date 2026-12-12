@@ -5,13 +5,23 @@ const MIN_PERCENT = 30
 const MAX_PERCENT = 70
 const KEY_STEP = 2
 
-type Props = { left: React.ReactNode; right: React.ReactNode }
+type Props = {
+  left: React.ReactNode
+  right: React.ReactNode
+  leftLabel?: string
+  rightLabel?: string
+}
 
 function clamp(percent: number): number {
   return Math.min(MAX_PERCENT, Math.max(MIN_PERCENT, percent))
 }
 
-function SplitPaneView({ left, right }: Props): React.JSX.Element {
+function SplitPaneView({
+  left,
+  right,
+  leftLabel = 'Reading passage',
+  rightLabel = 'Questions'
+}: Props): React.JSX.Element {
   const [percent, setPercent] = useState(50)
   const container = useRef<HTMLDivElement>(null)
 
@@ -39,7 +49,7 @@ function SplitPaneView({ left, right }: Props): React.JSX.Element {
       className={styles.split}
       style={{ gridTemplateColumns: `${percent}fr 8px ${100 - percent}fr` }}
     >
-      <section className={styles.pane} aria-label="Reading passage" tabIndex={0}>
+      <section className={styles.pane} aria-label={leftLabel} tabIndex={0}>
         {left}
       </section>
       <div
@@ -55,7 +65,7 @@ function SplitPaneView({ left, right }: Props): React.JSX.Element {
         onPointerMove={onPointerMove}
         onKeyDown={onKeyDown}
       />
-      <section className={styles.pane} aria-label="Questions" tabIndex={0}>
+      <section className={styles.pane} aria-label={rightLabel} tabIndex={0}>
         {right}
       </section>
     </div>
