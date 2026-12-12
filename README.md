@@ -27,24 +27,17 @@
 
 ## Contents
 
-1. [Azərbaycanca](#azərbaycanca)
-2. [What it is](#what-it-is)
-3. [Install](#install)
-4. [How to use](#how-to-use)
-5. [Writing feedback (Gemini)](#writing-feedback-gemini)
-6. [Test content](#test-content)
-7. [Writing your own tests](#writing-your-own-tests)
-8. [Building from source](#building-from-source)
-9. [Roadmap](#roadmap)
-10. [Disclaimer](#disclaimer)
-11. [Author](#author)
-12. [License](#license)
-
----
-
-## Azərbaycanca
-
-IELTS-ə hazırlaşanlar üçün pulsuz masaüstü proqram (macOS və Windows). İmtahan ekranı real kompüter variantı kimidir: mətn və suallar yan-yana, işarələmə, qeydlər, taymer. İki rejim var: Practice (fasilə, dərhal yoxlama) və Real exam (fasiləsiz, avtomatik təhvil). Testlər ayrıca GitHub deposundan yüklənir və internet olmadan da işləyir. Proqramın interfeysi ingiliscədir.
+1. [What it is](#what-it-is)
+2. [Install](#install)
+3. [How to use](#how-to-use)
+4. [Writing feedback (Gemini)](#writing-feedback-gemini)
+5. [Test content](#test-content)
+6. [Writing your own tests](#writing-your-own-tests)
+7. [Building from source](#building-from-source)
+8. [Roadmap](#roadmap)
+9. [Disclaimer](#disclaimer)
+10. [Author](#author)
+11. [License](#license)
 
 ---
 
@@ -333,8 +326,6 @@ After the workflow finishes, open the draft release on GitHub and press Publish.
 ## Disclaimer
 
 This project is not affiliated with IELTS, the British Council, IDP or Cambridge.
-
-Bu layihənin IELTS, British Council, IDP və ya Cambridge ilə heç bir əlaqəsi yoxdur.
 
 ---
 
