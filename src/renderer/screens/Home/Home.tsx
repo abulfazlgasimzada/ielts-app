@@ -7,6 +7,7 @@ import { PageTransition } from '../../components/PageTransition'
 import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { Attempt, AttemptSummary } from '../../../shared/attempts'
+import { fullExamAttempts, fullExamStage, pendingFullExams } from '../../../shared/fullExam'
 import { writingScoreLabel } from '../Results/writingLabel'
 import styles from './Home.module.css'
 
@@ -26,11 +27,28 @@ function scoreLabel(attempt: FinishedAttempt): string {
 
 const sectionNames = strings.sections
 
+type PendingFull = { id: string; title: string; next: string; attemptId: string | null }
+
+function pendingFull(all: AttemptSummary[]): PendingFull[] {
+  return pendingFullExams(all).map((id) => {
+    const attempts = fullExamAttempts(all, id)
+    const { stage, inProgress } = fullExamStage(attempts)
+    const first = Object.values(attempts)[0]
+    return {
+      id,
+      title: first?.testTitle ?? '',
+      next: stage === 'done' ? '' : sectionNames[stage],
+      attemptId: inProgress?.id ?? null
+    }
+  })
+}
+
 export function Home(): React.JSX.Element {
   const navigate = useNavigate()
   const showToast = useToast()
   const [pending, setPending] = useState<Attempt | null>(null)
   const [recent, setRecent] = useState<FinishedAttempt[]>([])
+  const [fullExams, setFullExams] = useState<PendingFull[]>([])
 
   useEffect(() => {
     api.attempts
@@ -40,8 +58,14 @@ export function Home(): React.JSX.Element {
     api.attempts
       .list()
       .then((all) => {
+        const full = pendingFull(all)
+        setFullExams(full)
+        // sections of a running full exam stay out of the list until the exam is done
+        const hidden = new Set(full.map((exam) => exam.id))
         const finished = all
-          .filter(hasResult)
+          .filter(
+            (a): a is FinishedAttempt => hasResult(a) && !(a.fullExamId && hidden.has(a.fullExamId))
+          )
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
         setRecent(finished.slice(0, 3))
       })
@@ -52,7 +76,23 @@ export function Home(): React.JSX.Element {
     <PageTransition>
       <h1 className={styles.greeting}>{t.greeting}</h1>
 
-      {pending && (
+      {fullExams.map((exam) => (
+        <div key={exam.id} className={styles.banner}>
+          <div>
+            <strong>{t.continueFullExam(exam.title, exam.next)}</strong>
+          </div>
+          <Button
+            variant="primary"
+            onClick={() =>
+              navigate(exam.attemptId ? `/session/${exam.attemptId}` : `/full/${exam.id}`)
+            }
+          >
+            {t.continueFull}
+          </Button>
+        </div>
+      ))}
+
+      {pending && !pending.fullExamId && (
         <div className={styles.banner}>
           <div>
             <strong>{t.resumeTitle}</strong>

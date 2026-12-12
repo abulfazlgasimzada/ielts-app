@@ -1,6 +1,8 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Root, Shell } from './Shell'
 import { ExamScreen } from './exam/ExamScreen'
+import { FullResults } from './screens/FullExam/FullResults'
+import { NextSection } from './screens/FullExam/NextSection'
 import { Home } from './screens/Home/Home'
 import { Library } from './screens/Library/Library'
 import { History } from './screens/History/History'
@@ -20,9 +22,11 @@ function App(): React.JSX.Element {
             <Route path="history" element={<History />} />
             <Route path="results" element={<Navigate to="/history" replace />} />
             <Route path="results/:attemptId" element={<Results />} />
+            <Route path="full/:fullExamId/results" element={<FullResults />} />
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="session/:attemptId" element={<ExamScreen />} />
+          <Route path="full/:fullExamId" element={<NextSection />} />
         </Route>
       </Routes>
     </HashRouter>

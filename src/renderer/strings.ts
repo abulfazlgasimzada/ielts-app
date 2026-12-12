@@ -15,6 +15,9 @@ export const strings = {
     writingHint: 'Writing tasks',
     resumeTitle: 'You have an unfinished test',
     resume: 'Continue',
+    continueFullExam: (title: string, next: string) =>
+      `Continue full exam · ${title} · next: ${next}`,
+    continueFull: 'Continue full exam',
     recent: 'Recent results',
     seeAll: 'See all',
     practice: 'Practice',
@@ -121,7 +124,30 @@ export const strings = {
     confirmNo: 'Cancel',
     continueOld: 'Continue',
     notFound: 'Test not found',
-    startFailed: 'Could not start the attempt'
+    startFailed: 'Could not start the attempt',
+    fullExamTitle: 'Full exam',
+    fullExamInfo: 'Listening, Reading and Writing in one sitting · about 2 h 45 min',
+    fullExamStart: 'Start full exam'
+  },
+  fullExam: {
+    finished: (section: string) => `${section} is finished.`,
+    next: (section: string, details: string) => `Next: ${section} · ${details}`,
+    details: {
+      listening: '4 parts · 40 questions',
+      reading: '60 minutes · 40 questions',
+      writing: '60 minutes · 2 tasks'
+    },
+    start: (section: string) => `Start ${section}`,
+    continueSection: (section: string) => `Continue ${section}`,
+    loadFailed: 'Could not open the full exam.',
+    back: 'Back to Home',
+    resultsTitle: 'Full exam results',
+    overallLabel: 'Estimated overall (without Speaking)',
+    gradeWriting: 'Grade Writing',
+    gradeToSee: 'Grade Writing to see the overall band',
+    notGraded: 'Not graded',
+    detailsLink: 'Detailed results',
+    sectionBand: 'Band'
   },
   settings: {
     title: 'Settings',
