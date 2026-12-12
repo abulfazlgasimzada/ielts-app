@@ -45,6 +45,11 @@ function isTypingTarget(target: EventTarget | null): boolean {
   )
 }
 
+// A file dropped on the window would navigate away from the exam.
+function blockFileDrag(event: React.DragEvent): void {
+  if (Array.from(event.dataTransfer?.types ?? []).includes('Files')) event.preventDefault()
+}
+
 function LiveTopBar({
   timer,
   ...props
@@ -192,6 +197,8 @@ function ExamView({
       className={styles.root}
       data-exam-contrast={settings.examContrast}
       data-exam-font={settings.examFontScale}
+      onDragOver={blockFileDrag}
+      onDrop={blockFileDrag}
     >
       <LiveTopBar
         timer={timer}

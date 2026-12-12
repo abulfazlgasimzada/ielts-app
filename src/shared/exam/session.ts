@@ -181,12 +181,12 @@ function answer(test: Test, s: SessionState, n: number, value: string | null): S
   return { ...s, responses: { ...rest, [n]: value } }
 }
 
-// Essays are keyed by task number; whitespace-only text counts as empty.
+// Essays are keyed by task number; only an empty string removes the essay.
 function answerEssay(test: Test, s: SessionState, n: number, value: string | null): SessionState {
   if (!writingTasks(test, s.partIds).some((t) => t.number === n)) return s
   const { [n]: _removed, ...rest } = s.responses
   void _removed
-  if (value === null || value.trim() === '') return { ...s, responses: rest }
+  if (value === null || value === '') return { ...s, responses: rest }
   return { ...s, responses: { ...rest, [n]: value.slice(0, ESSAY_MAX_CHARS) } }
 }
 

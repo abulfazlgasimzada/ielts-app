@@ -187,6 +187,36 @@ describe('paste rules', () => {
     expect(fireEvent.drop(box, { dataTransfer: { getData: () => 'dragged in' } })).toBe(false)
   })
 
+  it('blocks dropped files in both modes', async () => {
+    const box = await open(session('practice'))
+    const data = { files: [new File(['x'], 'a.txt')], types: ['Files'], getData: () => '' }
+    expect(fireEvent.drop(box, { dataTransfer: data })).toBe(false)
+    cleanup()
+    const exam = await open(session('exam'))
+    expect(fireEvent.drop(exam, { dataTransfer: data })).toBe(false)
+  })
+
+  it('blocks a file dropped elsewhere on the exam screen', async () => {
+    await open(session('exam'))
+    const data = { files: [], types: ['Files'], getData: () => '' }
+    expect(fireEvent.drop(screen.getByText('Words: 0'), { dataTransfer: data })).toBe(false)
+  })
+
+  it('allows pasting multi-line own text when the clipboard uses CRLF', async () => {
+    const box = await open(session('exam'))
+    type(box, 'one\ntwo')
+    box.setSelectionRange(0, 7)
+    fireEvent.copy(box)
+    expect(paste(box, 'one\r\ntwo')).toBe(true)
+  })
+
+  it('keeps whitespace-only text as typed and limits the editor length', async () => {
+    const box = await open(session('practice'))
+    expect(box).toHaveAttribute('maxlength', '10000')
+    type(box, '   ')
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('   ')
+  })
+
   it('allows any paste in practice and cuts it to 10000 characters', async () => {
     const box = await open(session('practice'))
     expect(paste(box, 'from a website')).toBe(true)
