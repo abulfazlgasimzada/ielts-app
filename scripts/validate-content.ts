@@ -40,6 +40,7 @@ function readSections(testFile: string): ManifestEntry['sections'] | null {
     const sections: ManifestEntry['sections'] = []
     if (test.reading) sections.push('reading')
     if (test.listening) sections.push('listening')
+    if (test.writing) sections.push('writing')
     return sections.length > 0 ? sections : null
   } catch {
     return null
@@ -88,6 +89,10 @@ function imageSources(test: Test): string[] {
     ...(test.listening?.parts ?? []).flatMap((part) => [
       ...fromBlocks(part.transcript ?? []),
       ...fromGroups(part.groups)
+    ]),
+    ...(test.writing?.tasks ?? []).flatMap((task) => [
+      ...fromBlocks(task.prompt),
+      ...fromBlocks(task.sampleAnswer ?? [])
     ])
   ]
 }

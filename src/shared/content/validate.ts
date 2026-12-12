@@ -62,6 +62,36 @@ export function isListeningExamEligible(t: Test): boolean {
   return t.listening?.parts.length === 4 && isFullExam(t.listening.parts)
 }
 
+export function isWritingExamEligible(t: Test): boolean {
+  const numbers = (t.writing?.tasks ?? []).map((task) => task.number).sort(numeric)
+  return numbers.length === 2 && numbers[0] === 1 && numbers[1] === 2
+}
+
+const MIN_WORDS = { 1: 150, 2: 250 } as const
+
+function checkWriting(test: Test): string[] {
+  const errors: string[] = []
+  const seen = new Set<number>()
+  ;(test.writing?.tasks ?? []).forEach((task, i) => {
+    const path = `writing.tasks[${i}]`
+    if (seen.has(task.number)) errors.push(`${path}: duplicate task number ${task.number}`)
+    seen.add(task.number)
+    if (task.minWords !== MIN_WORDS[task.number]) {
+      errors.push(`${path}.minWords: Task ${task.number} needs ${MIN_WORDS[task.number]}`)
+    }
+    const images = task.prompt.flatMap((block) => (block.type === 'image' ? [block.src] : []))
+    for (const src of images) {
+      if (!/\.(png|jpe?g)$/i.test(src)) {
+        errors.push(`${path}.prompt: image "${src}" must be a .png or .jpg file`)
+      }
+    }
+    if (task.number === 1 && test.kind === 'academic' && images.length !== 1) {
+      errors.push(`${path}.prompt: Academic Task 1 needs one image`)
+    }
+  })
+  return errors
+}
+
 function placeholders(texts: string[]): string[] {
   return texts.flatMap((text) => [...text.matchAll(/\{\{(\d+)\}\}/g)].map((m) => m[1]))
 }
@@ -174,7 +204,7 @@ function checkTest(test: Test): string[] {
       })
     })
   }
-  return errors
+  return [...errors, ...checkWriting(test)]
 }
 
 export function validateTest(json: unknown): Validated<{ test: Test }> {

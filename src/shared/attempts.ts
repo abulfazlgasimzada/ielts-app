@@ -16,7 +16,7 @@ export const attemptSchema = z.object({
   id: z.string(),
   testId: z.string(),
   testTitle: z.string(),
-  section: z.enum(['reading', 'listening']),
+  section: z.enum(['reading', 'listening', 'writing']),
   mode: z.enum(['practice', 'exam']),
   createdAt: z.string(),
   updatedAt: z.string(),

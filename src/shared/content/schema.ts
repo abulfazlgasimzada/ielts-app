@@ -165,6 +165,15 @@ const listeningPartSchema = z.strictObject({
   groups: z.array(questionGroupSchema)
 })
 
+const writingTaskSchema = z.strictObject({
+  id: z.string(),
+  number: z.union([z.literal(1), z.literal(2)]),
+  title: z.string(),
+  prompt: z.array(blockSchema),
+  minWords: z.number().int().positive(),
+  sampleAnswer: z.array(blockSchema).optional()
+})
+
 const testKind = z.enum(['academic', 'general'])
 
 export const testSchema = z.strictObject({
@@ -173,7 +182,8 @@ export const testSchema = z.strictObject({
   title: z.string(),
   kind: testKind,
   reading: z.strictObject({ passages: z.array(passageSchema).min(1) }).optional(),
-  listening: z.strictObject({ parts: z.array(listeningPartSchema).min(1) }).optional()
+  listening: z.strictObject({ parts: z.array(listeningPartSchema).min(1) }).optional(),
+  writing: z.strictObject({ tasks: z.array(writingTaskSchema).min(1) }).optional()
 })
 
 const manifestFileSchema = z.strictObject({
@@ -202,6 +212,7 @@ export type Block = z.infer<typeof blockSchema>
 export type QuestionGroup = z.infer<typeof questionGroupSchema>
 export type Passage = z.infer<typeof passageSchema>
 export type ListeningPart = z.infer<typeof listeningPartSchema>
+export type WritingTask = z.infer<typeof writingTaskSchema>
 export type Test = z.infer<typeof testSchema>
 export type ManifestFile = z.infer<typeof manifestFileSchema>
 export type ManifestEntry = z.infer<typeof manifestEntrySchema>
