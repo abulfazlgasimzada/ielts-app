@@ -30,6 +30,7 @@ async function launch(): Promise<{ app: ElectronApplication; page: Page }> {
   openApps.push(app)
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
+  await page.waitForSelector('html[data-splash="done"]', { state: 'attached' })
   return { app, page }
 }
 

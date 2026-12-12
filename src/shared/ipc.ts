@@ -54,10 +54,14 @@ export interface IeltsApi {
     >
   }
   app: {
+    /** process.platform of the main process, read once at load. */
+    platform: string
     version(): Promise<string>
     openExternal(url: string): Promise<void>
     latestRelease(): Promise<{ version: string; url: string } | null>
     onUpdateAvailable(cb: (release: { version: string; url: string }) => void): () => void
+    /** The main process asks the renderer to go to a route, e.g. from the macOS app menu. */
+    onNavigate(cb: (path: string) => void): () => void
   }
 }
 
@@ -84,5 +88,6 @@ export const CH = {
   appVersion: 'app:version',
   appOpenExternal: 'app:open-external',
   appLatestRelease: 'app:latest-release',
-  appUpdateAvailable: 'app:update-available'
+  appUpdateAvailable: 'app:update-available',
+  appNavigate: 'app:navigate'
 } as const

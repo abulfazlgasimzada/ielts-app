@@ -32,7 +32,11 @@ const app = await electron.launch({
 })
 const page = await app.firstWindow()
 await page.waitForLoadState('domcontentloaded')
-await page.waitForTimeout(1200)
+await page.getByTestId('splash').waitFor()
+await page.waitForTimeout(1050)
+await page.screenshot({ path: join(outDir, 'splash.png') })
+await page.waitForSelector('html[data-splash="done"]', { state: 'attached' })
+await page.waitForTimeout(300)
 
 type Rect = { x: number; y: number; width: number; height: number }
 type Side = 'up' | 'down' | 'left' | 'right'
@@ -838,6 +842,7 @@ const app2 = await electron.launch({
 })
 const page2 = await app2.firstWindow()
 await page2.waitForLoadState('domcontentloaded')
+await page2.waitForSelector('html[data-splash="done"]', { state: 'attached' })
 // the first check runs a few seconds after start
 await page2.waitForTimeout(7000)
 await page2.reload()
