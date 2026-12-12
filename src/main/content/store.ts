@@ -154,7 +154,23 @@ export function createContentStore(dir: string): ContentStore {
     }
   }
 
-  async function installFromDirectory(srcRoot: string, entry: ManifestEntry): Promise<void> {
+  // Two installs of one test at once (Download all plus a single Download) would race on the
+  // final rename, so installs of the same id wait for each other.
+  const installing = new Map<string, Promise<void>>()
+
+  function installFromDirectory(srcRoot: string, entry: ManifestEntry): Promise<void> {
+    const previous = installing.get(entry.id) ?? Promise.resolve()
+    const next = previous.catch(() => {}).then(() => installOnce(srcRoot, entry))
+    installing.set(entry.id, next)
+    void next
+      .finally(() => {
+        if (installing.get(entry.id) === next) installing.delete(entry.id)
+      })
+      .catch(() => {})
+    return next
+  }
+
+  async function installOnce(srcRoot: string, entry: ManifestEntry): Promise<void> {
     await cleanedUp
     const suffix = randomBytes(4).toString('hex')
     const staging = join(dir, `.staging-${entry.id}-${suffix}`)
