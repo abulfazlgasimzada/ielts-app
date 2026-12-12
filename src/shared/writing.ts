@@ -30,7 +30,7 @@ export function countEssayWords(text: string): number {
   return text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token)).length
 }
 
-function roundHalf(x: number): number {
+export function roundHalf(x: number): number {
   return Math.round(x * 2) / 2
 }
 
