@@ -21,6 +21,10 @@ type AudioState = {
   toggle(): void
 }
 
+function safeVolume(volume: number): number {
+  return Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 1))
+}
+
 export function useAudio(options: Options): AudioState {
   const { src, mode, startAtMs, playing, volume } = options
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -35,7 +39,17 @@ export function useAudio(options: Options): AudioState {
   })
 
   function play(audio: HTMLAudioElement): void {
-    void audio.play()?.catch(() => latest.current.onError())
+    if (!audio.paused) return
+    void audio.play()?.catch((err: unknown) => {
+      // a pause or a new src interrupting play() is not a real failure
+      if (err instanceof Error && err.name === 'AbortError') return
+      latest.current.onError()
+    })
+  }
+
+  function reportProgress(audio: HTMLAudioElement): void {
+    lastProgress.current = Date.now()
+    latest.current.onProgress(audio.currentTime * 1000)
   }
 
   // one element for the lifetime of the hook
@@ -50,27 +64,31 @@ export function useAudio(options: Options): AudioState {
       setReady(true)
     }
     const onTime = (): void => {
-      const ms = audio.currentTime * 1000
-      setPositionMs(ms)
-      const now = Date.now()
-      if (now - lastProgress.current >= PROGRESS_INTERVAL_MS) {
-        lastProgress.current = now
-        latest.current.onProgress(ms)
-      }
+      setPositionMs(audio.currentTime * 1000)
+      if (Date.now() - lastProgress.current >= PROGRESS_INTERVAL_MS) reportProgress(audio)
     }
-    const onEnd = (): void => latest.current.onEnded()
+    const onPause = (): void => reportProgress(audio)
+    const onEnd = (): void => {
+      reportProgress(audio)
+      latest.current.onEnded()
+    }
     const onErr = (): void => latest.current.onError()
 
     audio.addEventListener('loadedmetadata', onMeta)
     audio.addEventListener('timeupdate', onTime)
+    audio.addEventListener('pause', onPause)
     audio.addEventListener('ended', onEnd)
     audio.addEventListener('error', onErr)
     return () => {
-      audio.pause()
       audio.removeEventListener('loadedmetadata', onMeta)
       audio.removeEventListener('timeupdate', onTime)
+      audio.removeEventListener('pause', onPause)
       audio.removeEventListener('ended', onEnd)
       audio.removeEventListener('error', onErr)
+      if (audio.src) reportProgress(audio)
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
       audioRef.current = null
     }
   }, [])
@@ -79,27 +97,34 @@ export function useAudio(options: Options): AudioState {
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
+    lastProgress.current = -Infinity
+    /* eslint-disable react-hooks/set-state-in-effect */
     setReady(false)
     if (src === null) {
+      audio.pause()
       audio.removeAttribute('src')
+      audio.load()
+      setPositionMs(0)
+      setDurationMs(0)
       return
     }
     audio.src = src
     audio.currentTime = startAtMs / 1000
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPositionMs(startAtMs)
+    /* eslint-enable react-hooks/set-state-in-effect */
     if (latest.current.playing) play(audio)
   }, [src, startAtMs])
 
   useEffect(() => {
     const audio = audioRef.current
-    if (!audio || src === null) return
+    // a new src or start position is handled by the effect above
+    if (!audio || latest.current.src === null) return
     if (playing) play(audio)
     else audio.pause()
-  }, [playing, src])
+  }, [playing])
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = Math.min(1, Math.max(0, volume))
+    if (audioRef.current) audioRef.current.volume = safeVolume(volume)
   }, [volume])
 
   const seek = useCallback(

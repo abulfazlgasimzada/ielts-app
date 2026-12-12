@@ -14,12 +14,19 @@ class FakeAudio extends EventTarget {
     super()
     FakeAudio.last = this
   }
+  playError: Error | null = null
   play(): Promise<void> {
     this.paused = false
+    if (this.playError) return Promise.reject(this.playError)
     return Promise.resolve()
   }
   pause(): void {
+    if (this.paused) return
     this.paused = true
+    this.dispatchEvent(new Event('pause'))
+  }
+  load(): void {
+    this.currentTime = 0
   }
   removeAttribute(): void {
     this.src = ''
@@ -105,6 +112,31 @@ describe('useAudio', () => {
     const { rerender, props } = setup()
     rerender({ ...props, startAtMs: 42000 })
     expect(FakeAudio.last.currentTime).toBe(42)
+  })
+
+  it('reports a final position on pause', () => {
+    const { props, rerender } = setup({ playing: true })
+    FakeAudio.last.currentTime = 7.5
+    rerender({ ...props, playing: false })
+    expect(props.onProgress).toHaveBeenLastCalledWith(7500)
+  })
+
+  it('ignores AbortError from play but reports other failures', async () => {
+    const abort = new Error('interrupted')
+    abort.name = 'AbortError'
+    const first = setup({ src: null })
+    FakeAudio.last.playError = abort
+    first.rerender({ ...first.props, src: 'a.m4a', playing: true })
+    await act(async () => {})
+    expect(first.props.onError).not.toHaveBeenCalled()
+
+    const denied = new Error('blocked')
+    denied.name = 'NotAllowedError'
+    const second = setup({ src: null })
+    FakeAudio.last.playError = denied
+    second.rerender({ ...second.props, src: 'a.m4a', playing: true })
+    await act(async () => {})
+    expect(second.props.onError).toHaveBeenCalledTimes(1)
   })
 
   it('applies the volume', () => {
