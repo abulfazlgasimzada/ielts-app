@@ -43,16 +43,56 @@
 
 A desktop app for practising the IELTS test. It follows the look and behaviour of the computer-delivered exam: passage and questions side by side, highlighting, notes, a countdown timer and all the usual question types. Answers are scored and converted to a band estimate.
 
-![The exam screen](docs/screenshots/exam.png)
+<table>
+  <tr>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/timer.svg" alt="" width="36" height="36"><br>
+      <b>Practice or real exam</b><br>
+      <sub>Pause and check answers as you go, or sit the full section with official timing and auto submit.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/book.svg" alt="" width="36" height="36"><br>
+      <b>Reading and Listening</b><br>
+      <sub>All the usual question types, highlights, notes and a sound check before the audio starts.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/pen.svg" alt="" width="36" height="36"><br>
+      <b>Writing with feedback</b><br>
+      <sub>Task 1 and Task 2 editor with a word count. Optional band estimate with your own free Gemini key.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/headphones.svg" alt="" width="36" height="36"><br>
+      <b>Listening player</b><br>
+      <sub>One audio file per part, volume in the top bar and a transcript after you check your answers.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/chart.svg" alt="" width="36" height="36"><br>
+      <b>History</b><br>
+      <sub>A band chart over time, a list of attempts and a Review mistakes list.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/layers.svg" alt="" width="36" height="36"><br>
+      <b>Full exam</b><br>
+      <sub>Listening, Reading and Writing in one sitting with an estimated overall band (no Speaking).</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/save.svg" alt="" width="36" height="36"><br>
+      <b>Saved as you go</b><br>
+      <sub>If the app closes, the test continues where you stopped.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/lock.svg" alt="" width="36" height="36"><br>
+      <b>Private</b><br>
+      <sub>Everything stays on your computer. Writing goes to Google only when you press Grade.</sub>
+    </td>
+  </tr>
+</table>
 
-- **Practice mode:** pick the parts you want, use an optional timer, pause any time and check your answers with explanations.
-- **Real exam mode:** the full section with the official timing, no pause and an automatic submit.
-- **Reading, Listening and Writing:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
-- **Writing with feedback:** a Task 1 and Task 2 editor like the real test (word count, 60-minute exam timer, no spell check). For a band estimate on the four criteria you can add your own free Gemini key, see [Writing feedback](#writing-feedback-gemini).
-- **History:** a chart of your bands for Reading, Listening and Writing over time, a list of finished attempts and a Review mistakes list of your latest wrong answers.
-- **Full exam:** Listening, Reading and Writing in one sitting, with results only at the end and an estimated overall band (without Speaking).
-- **Saved as you go:** if the app closes or crashes, the test continues where you stopped. At most a few seconds of exam time are lost.
-- **Private:** everything stays on your computer. The app goes online to download test content and, only if you add a key, to check it and load the model list with Google; your answer, the task and the Task 1 image are sent only when you press Grade to get Writing feedback (see [Writing feedback](#writing-feedback-gemini)).
+More on the Gemini part under [Writing feedback](#writing-feedback-gemini).
+
+![The exam screen](docs/screenshots/exam.png)
 
 All planned parts are ready: Reading, Listening, Writing, History and the full exam (see [Roadmap](#roadmap)).
 
