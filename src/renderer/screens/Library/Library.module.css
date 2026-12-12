@@ -56,6 +56,11 @@
   font-size: 17px;
 }
 
+.count {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
 .badges {
   display: flex;
   flex-wrap: wrap;

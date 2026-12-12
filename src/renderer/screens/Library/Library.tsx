@@ -9,20 +9,23 @@ import { strings } from '../../strings'
 import type { InstalledTest } from '../../../shared/content/installed'
 import type { UpdateItem } from '../../../shared/ipc'
 import { UpdatePanel } from './UpdatePanel'
+import { groupByBook, testLabel, type Book } from './books'
 import styles from './Library.module.css'
 
 const t = strings.library
 
 function TestTile({
   test,
-  section
+  section,
+  short = false
 }: {
   test: InstalledTest
   section: string | null
+  short?: boolean
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
   const kind = test.kind === 'academic' ? t.kindAcademic : t.kindGeneral
-  const heading = <h3 className={styles.tileTitle}>{test.title}</h3>
+  const heading = <h3 className={styles.tileTitle}>{short ? testLabel(test.title) : test.title}</h3>
   const badges = (
     <div className={styles.badges}>
       <span className={styles.badge}>{kind}</span>
@@ -72,6 +75,25 @@ function TestTile({
   )
 }
 
+function libraryUrl(section: string | null, book?: string): string {
+  const query = new URLSearchParams()
+  if (section) query.set('section', section)
+  if (book) query.set('book', book)
+  const text = query.toString()
+  return text ? `/library?${text}` : '/library'
+}
+
+function BookTile({ book, section }: { book: Book; section: string | null }): React.JSX.Element {
+  return (
+    <li className={styles.tile}>
+      <Link to={libraryUrl(section, book.name)} className={styles.link}>
+        <h3 className={styles.tileTitle}>{book.name}</h3>
+        <span className={styles.count}>{t.testCount(book.tests.length)}</span>
+      </Link>
+    </li>
+  )
+}
+
 export function Library(): React.JSX.Element {
   const showToast = useToast()
   const [params] = useSearchParams()
@@ -115,16 +137,27 @@ export function Library(): React.JSX.Element {
 
   // Invalid tests stay visible so their errors can be read.
   const shown = tests?.filter((test) => !section || !test.valid || test.sections.includes(section))
+  // With more than one book, pick the book first so the screen stays short.
+  const books = shown ? groupByBook(shown) : []
+  const grouped = books.length > 1
+  const openBook = grouped ? books.find((b) => b.name === params.get('book')) : undefined
+  const heading = openBook ? openBook.name : section ? t.sectionTitle[section] : t.title
 
   return (
     <PageTransition>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>{section ? t.sectionTitle[section] : t.title}</h1>
-          {section && (
-            <Link to="/library" className={styles.allTests}>
-              {t.allTests}
+          <h1 className={styles.title}>{heading}</h1>
+          {openBook ? (
+            <Link to={libraryUrl(section)} className={styles.allTests}>
+              {t.allBooks}
             </Link>
+          ) : (
+            section && (
+              <Link to="/library" className={styles.allTests}>
+                {t.allTests}
+              </Link>
+            )
           )}
         </div>
         <div className={styles.toolbar}>
@@ -147,10 +180,17 @@ export function Library(): React.JSX.Element {
           <p>{t.emptyHint}</p>
         </div>
       )}
-      {shown && shown.length > 0 && (
+      {shown && shown.length > 0 && grouped && !openBook && (
         <ul className={styles.grid}>
-          {shown.map((test) => (
-            <TestTile key={test.id} test={test} section={section} />
+          {books.map((book) => (
+            <BookTile key={book.name} book={book} section={section} />
+          ))}
+        </ul>
+      )}
+      {shown && shown.length > 0 && (!grouped || openBook) && (
+        <ul className={styles.grid}>
+          {(openBook ? openBook.tests : shown).map((test) => (
+            <TestTile key={test.id} test={test} section={section} short={Boolean(openBook)} />
           ))}
         </ul>
       )}

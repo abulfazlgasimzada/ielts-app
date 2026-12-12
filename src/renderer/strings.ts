@@ -90,6 +90,8 @@ export const strings = {
       writing: 'Writing tests'
     },
     allTests: '← All tests',
+    allBooks: '← All books',
+    testCount: (n: number) => (n === 1 ? '1 test' : `${n} tests`),
     kindAcademic: 'Academic',
     kindGeneral: 'General',
     invalid: 'Invalid',

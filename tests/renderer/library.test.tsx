@@ -146,4 +146,39 @@ describe('Library', () => {
     renderLibrary()
     expect(await screen.findByRole('link', { name: /Only listening/ })).toBeInTheDocument()
   })
+
+  it('picks a book first when tests come from several books', async () => {
+    const make = (id: string, title: string): InstalledTest => ({
+      id,
+      title,
+      kind: 'academic',
+      version: 1,
+      sections: ['reading', 'listening'],
+      valid: true,
+      errors: [],
+      examEligible: false
+    })
+    listInstalled.mockResolvedValue([
+      make('b20-1', 'Bandwise 20 – Test 1'),
+      make('b21-1', 'Bandwise 21 – Test 1'),
+      make('b21-2', 'Bandwise 21 – Test 2')
+    ])
+    renderLibrary('/library?section=reading')
+    const book = await screen.findByRole('link', { name: /Bandwise 21.*2 tests/ })
+    expect(book).toHaveAttribute('href', '/library?section=reading&book=Bandwise+21')
+    expect(screen.queryByRole('link', { name: /Test 1/ })).toBeNull()
+
+    cleanup()
+    renderLibrary('/library?section=reading&book=Bandwise+21')
+    expect(await screen.findByRole('heading', { name: 'Bandwise 21' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Test 2/ })).toHaveAttribute(
+      'href',
+      '/tests/b21-2?section=reading'
+    )
+    expect(screen.queryByText('Bandwise 20 – Test 1')).toBeNull()
+    expect(screen.getByRole('link', { name: '← All books' })).toHaveAttribute(
+      'href',
+      '/library?section=reading'
+    )
+  })
 })
