@@ -185,7 +185,7 @@ export function Home(): React.JSX.Element {
       )}
 
       <div className={styles.cards}>
-        <Card to="/library" title={t.reading} hint={t.readingHint} />
+        <Card to="/library?section=reading" title={t.reading} hint={t.readingHint} />
         <Card to="/library?section=listening" title={t.listening} hint={t.listeningHint} />
         <Card to="/library?section=writing" title={t.writing} hint={t.writingHint} />
       </div>

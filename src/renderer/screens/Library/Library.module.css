@@ -12,6 +12,18 @@
   letter-spacing: -0.02em;
 }
 
+.allTests {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.allTests:hover {
+  text-decoration: underline;
+}
+
 .toolbar {
   display: flex;
   gap: 8px;

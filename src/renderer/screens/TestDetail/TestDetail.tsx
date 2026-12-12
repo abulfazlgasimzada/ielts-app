@@ -103,7 +103,9 @@ export function TestDetail(): React.JSX.Element {
   const examMinutes = Math.round([...durations.values()].reduce((a, b) => a + b, 0) / 60)
   const fullEligible =
     isListeningExamEligible(test) && isReadingExamEligible(test) && isWritingExamEligible(test)
-  const hasSwitch = sectionOptions.length > 1
+  // Coming from a section list (Home → Reading) keeps the page on that section.
+  const fromList = sectionOptions.some((option) => option.value === params.get('section'))
+  const hasSwitch = !fromList && sectionOptions.length > 1
   const canStart = mode === 'exam' || picked.size > 0
 
   function changeSection(next: Section): void {
@@ -175,7 +177,7 @@ export function TestDetail(): React.JSX.Element {
     <PageTransition>
       <h1 className={styles.title}>{test.title}</h1>
 
-      {fullEligible && (
+      {fullEligible && !fromList && (
         <div className={styles.panel}>
           <h2 className={styles.heading}>{t.fullExamTitle}</h2>
           <p className={styles.fullInfo}>{t.fullExamInfo}</p>

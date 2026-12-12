@@ -84,6 +84,12 @@ export const strings = {
   },
   library: {
     title: 'Library',
+    sectionTitle: {
+      reading: 'Reading tests',
+      listening: 'Listening tests',
+      writing: 'Writing tests'
+    },
+    allTests: '← All tests',
     kindAcademic: 'Academic',
     kindGeneral: 'General',
     invalid: 'Invalid',

@@ -26,9 +26,9 @@ function TestTile({
   const badges = (
     <div className={styles.badges}>
       <span className={styles.badge}>{kind}</span>
-      {test.sections.map((section) => (
-        <span key={section} className={styles.badge}>
-          {section}
+      {(section ? [section] : test.sections).map((name) => (
+        <span key={name} className={styles.badge}>
+          {name}
         </span>
       ))}
       {!test.valid && <span className={`${styles.badge} ${styles.badgeInvalid}`}>{t.invalid}</span>}
@@ -76,7 +76,8 @@ export function Library(): React.JSX.Element {
   const showToast = useToast()
   const [params] = useSearchParams()
   const wanted = params.get('section')
-  const section = wanted === 'listening' || wanted === 'writing' ? wanted : null
+  const section =
+    wanted === 'reading' || wanted === 'listening' || wanted === 'writing' ? wanted : null
   const [tests, setTests] = useState<InstalledTest[] | null>(null)
   const [updates, setUpdates] = useState<UpdateItem[] | null | undefined>(undefined)
 
@@ -118,7 +119,14 @@ export function Library(): React.JSX.Element {
   return (
     <PageTransition>
       <div className={styles.header}>
-        <h1 className={styles.title}>{t.title}</h1>
+        <div>
+          <h1 className={styles.title}>{section ? t.sectionTitle[section] : t.title}</h1>
+          {section && (
+            <Link to="/library" className={styles.allTests}>
+              {t.allTests}
+            </Link>
+          )}
+        </div>
         <div className={styles.toolbar}>
           <Button variant="secondary" disabled={updates === null} onClick={checkForUpdates}>
             {t.checkUpdates}
