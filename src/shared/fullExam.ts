@@ -12,7 +12,13 @@ export function fullExamAttempts(
 ): Partial<Record<Section, AttemptSummary>> {
   const out: Partial<Record<Section, AttemptSummary>> = {}
   for (const a of list) {
-    if (a.fullExamId === fullExamId) out[a.section] = a
+    if (a.fullExamId !== fullExamId) continue
+    const have = out[a.section]
+    // a submitted attempt wins, then the newest one
+    if (!have) out[a.section] = a
+    else if (!!a.result !== !!have.result) {
+      if (a.result) out[a.section] = a
+    } else if (a.createdAt > have.createdAt) out[a.section] = a
   }
   return out
 }

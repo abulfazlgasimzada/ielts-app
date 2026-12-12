@@ -21,6 +21,7 @@ export const strings = {
     continueFullExam: (title: string, next: string) =>
       `Continue full exam · ${title} · next: ${next}`,
     continueFull: 'Continue full exam',
+    fullExamMissing: (title: string) => `Full exam · ${title} · this test is no longer installed`,
     recent: 'Recent results',
     seeAll: 'See all',
     practice: 'Practice',
@@ -150,6 +151,12 @@ export const strings = {
     gradeToSee: 'Grade Writing to see the overall band',
     notGraded: 'Not graded',
     detailsLink: 'Detailed results',
+    discard: 'Discard full exam',
+    discardTitle: 'Discard this full exam?',
+    discardText: 'Every section you have done in this full exam will be deleted.',
+    discardYes: 'Discard',
+    discardNo: 'Cancel',
+    discardFailed: 'Could not discard the full exam.',
     sectionBand: 'Band'
   },
   settings: {

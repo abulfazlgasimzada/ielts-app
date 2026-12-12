@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { useToast } from '../../components/toastContext'
 import { DEFAULT_SETTINGS } from '../../../shared/settings'
 import { strings } from '../../strings'
 import type { Test } from '../../../shared/content/schema'
 import type { Section } from '../../../shared/content/parts'
 import { fullExamAttempts, fullExamStage, type FullExamStage } from '../../../shared/fullExam'
 import type { AttemptSummary } from '../../../shared/attempts'
+import { discardFullExam } from './discard'
 import { newFullExamAttempt } from './newAttempt'
 import shell from '../../exam/shell/shell.module.css'
 import styles from './NextSection.module.css'
@@ -33,6 +36,8 @@ export function NextSection(): React.JSX.Element {
     contrast: DEFAULT_SETTINGS.examContrast,
     font: DEFAULT_SETTINGS.examFontScale
   })
+  const [confirming, setConfirming] = useState(false)
+  const showToast = useToast()
   const starting = useRef(false)
 
   useEffect(() => {
@@ -46,10 +51,11 @@ export function NextSection(): React.JSX.Element {
     let cancelled = false
     api.attempts
       .list()
-      .then((all) => {
+      .then(async (all) => {
         const attempts = fullExamAttempts(all, fullExamId)
         const first = Object.values(attempts)[0]
         if (!first) throw new Error('unknown full exam')
+        await api.content.getTest(first.testId)
         const { stage, inProgress } = fullExamStage(attempts)
         const index = stage === 'done' ? ORDER.length : ORDER.indexOf(stage)
         const previous = index > 0 ? ORDER[index - 1] : null
@@ -63,6 +69,24 @@ export function NextSection(): React.JSX.Element {
     }
   }, [fullExamId])
 
+  function discard(): void {
+    setConfirming(false)
+    discardFullExam(fullExamId)
+      .then(() => navigate('/', { replace: true }))
+      .catch(() => showToast(t.discardFailed))
+  }
+
+  const dialog = confirming && (
+    <ConfirmDialog
+      title={t.discardTitle}
+      text={t.discardText}
+      confirmLabel={t.discardYes}
+      cancelLabel={t.discardNo}
+      onConfirm={discard}
+      onCancel={() => setConfirming(false)}
+    />
+  )
+
   if (failed) {
     return (
       <div
@@ -74,6 +98,10 @@ export function NextSection(): React.JSX.Element {
         <button type="button" className={shell.dialogButton} onClick={() => navigate('/')}>
           {t.back}
         </button>
+        <button type="button" className={shell.dialogButton} onClick={() => setConfirming(true)}>
+          {t.discard}
+        </button>
+        {dialog}
       </div>
     )
   }
@@ -128,6 +156,10 @@ export function NextSection(): React.JSX.Element {
       >
         {loaded.inProgress ? t.continueSection(name) : t.start(name)}
       </button>
+      <button type="button" className={shell.dialogButton} onClick={() => setConfirming(true)}>
+        {t.discard}
+      </button>
+      {dialog}
     </div>
   )
 }

@@ -17,7 +17,7 @@ import type { Attempt } from '../../src/shared/attempts'
 import type { Test } from '../../src/shared/content/schema'
 
 let store: Attempt[] = []
-let currentTest: Test
+let currentTest: Test | null
 
 const save = vi.fn((a: Attempt) => {
   store = [...store.filter((x) => x.id !== a.id), a]
@@ -26,7 +26,11 @@ const save = vi.fn((a: Attempt) => {
 
 vi.mock('../../src/renderer/api', () => ({
   api: {
-    content: { getTest: () => Promise.resolve(currentTest), assetUrl: () => '' },
+    content: {
+      getTest: () =>
+        currentTest ? Promise.resolve(currentTest) : Promise.reject(new Error('not installed')),
+      assetUrl: () => ''
+    },
     attempts: {
       get: (id: string) => Promise.resolve(store.find((a) => a.id === id) ?? null),
       list: () => Promise.resolve(store.map((a) => ({ ...a, session: undefined }))),
@@ -35,7 +39,8 @@ vi.mock('../../src/renderer/api', () => ({
         store = store.filter((a) => a.id !== id)
         return Promise.resolve()
       },
-      inProgress: () => Promise.resolve(store.find((a) => a.result === null) ?? null),
+      inProgress: () =>
+        Promise.resolve(store.find((a) => a.result === null && !a.fullExamId) ?? null),
       inProgressFor: (testId: string) =>
         Promise.resolve(store.find((a) => a.testId === testId && a.result === null) ?? null)
     },
@@ -365,5 +370,74 @@ describe('Home', () => {
     renderAt('/')
     expect(await screen.findByText('You have an unfinished test')).toBeInTheDocument()
     expect(screen.queryByText(/Continue full exam/)).not.toBeInTheDocument()
+  })
+})
+
+describe('discarding a full exam', () => {
+  const listeningDone = (): Attempt =>
+    attempt('listening', { result: { raw: 30, total: 40, band: 7 } })
+
+  it('removes every attempt of the full exam from the next section screen', async () => {
+    store = [
+      listeningDone(),
+      attempt('reading'),
+      attempt('listening', { id: 'other', fullExamId: 'fx2' })
+    ]
+    renderAt('/full/fx1')
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard full exam' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(where()).toBe('/'))
+    expect(store.map((a) => a.id)).toEqual(['other'])
+  })
+
+  it('offers discard when the test is no longer installed', async () => {
+    currentTest = null
+    store = [listeningDone()]
+    renderAt('/full/fx1')
+    expect(await screen.findByText('Could not open the full exam.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Start/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Discard full exam' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(store).toHaveLength(0))
+  })
+
+  it('discards from the Home banner', async () => {
+    store = [listeningDone(), attempt('reading')]
+    renderAt('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard full exam' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(store).toHaveLength(0))
+    await waitFor(() => expect(screen.queryByText(/Continue full exam ·/)).not.toBeInTheDocument())
+  })
+
+  it('shows only Discard on Home when the test is no longer installed', async () => {
+    currentTest = null
+    store = [listeningDone()]
+    renderAt('/')
+    expect(await screen.findByText(/no longer installed/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Continue full exam' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Discard full exam' })).toBeInTheDocument()
+  })
+
+  it('shows the regular resume banner next to the full exam banner for a separate practice attempt', async () => {
+    store = [
+      listeningDone(),
+      attempt('reading'),
+      attempt('reading', {
+        id: 'practice',
+        fullExamId: undefined,
+        mode: 'practice',
+        testTitle: 'Practice test'
+      })
+    ]
+    renderAt('/')
+    expect(
+      await screen.findByText('Continue full exam · Full test · next: Reading')
+    ).toBeInTheDocument()
+    expect(await screen.findByText('You have an unfinished test')).toBeInTheDocument()
+    expect(screen.getByText('Practice test')).toBeInTheDocument()
   })
 })

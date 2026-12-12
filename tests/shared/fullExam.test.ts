@@ -21,6 +21,28 @@ describe('fullExamAttempts', () => {
     expect(got.reading?.id).toBe('r')
     expect(got.writing).toBeUndefined()
   })
+
+  it('prefers a submitted attempt, then the newest one', () => {
+    const old = summary({ id: 'o', section: 'reading', fullExamId: 'fx1', createdAt: '2026-01-01' })
+    const fresh = summary({
+      id: 'n',
+      section: 'reading',
+      fullExamId: 'fx1',
+      createdAt: '2026-01-02'
+    })
+    const submitted = summary({
+      id: 's',
+      section: 'reading',
+      fullExamId: 'fx1',
+      createdAt: '2026-01-01',
+      result: done
+    })
+    const unfinished = (a: object): object => ({ ...a, result: null })
+    const list = [unfinished(old), unfinished(fresh)] as never[]
+    expect(fullExamAttempts(list, 'fx1').reading?.id).toBe('n')
+    expect(fullExamAttempts([...list, submitted], 'fx1').reading?.id).toBe('s')
+    expect(fullExamAttempts([submitted, ...list], 'fx1').reading?.id).toBe('s')
+  })
 })
 
 describe('fullExamStage', () => {

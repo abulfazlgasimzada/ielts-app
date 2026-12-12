@@ -60,11 +60,14 @@ export function createAttemptStore(dir: string): AttemptStore {
     remove: async (id: string): Promise<void> => {
       if (validId(id)) await rm(fileFor(id), { force: true })
     },
+    // Full exam sections are reached through the "Continue full exam" banner, not here.
     async inProgress(): Promise<Attempt | null> {
-      return (await all()).find((a) => a.result === null) ?? null
+      return (await all()).find((a) => a.result === null && !a.fullExamId) ?? null
     },
     async inProgressFor(testId: string): Promise<Attempt | null> {
-      return (await all()).find((a) => a.testId === testId && a.result === null) ?? null
+      return (
+        (await all()).find((a) => a.testId === testId && a.result === null && !a.fullExamId) ?? null
+      )
     }
   }
 }

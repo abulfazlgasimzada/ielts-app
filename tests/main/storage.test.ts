@@ -253,4 +253,14 @@ describe('inProgressFor', () => {
     expect((await store.inProgressFor('one'))?.id).toBe('a')
     expect(await store.inProgressFor('three')).toBeNull()
   })
+
+  it('skips full exam attempts', async () => {
+    const store = createAttemptStore(tmp)
+    await store.save({ ...attempt('a', '2026-01-01'), testId: 'one', fullExamId: 'fx1' })
+    expect(await store.inProgressFor('one')).toBeNull()
+    expect(await store.inProgress()).toBeNull()
+    await store.save({ ...attempt('b', '2026-01-02'), testId: 'one' })
+    expect((await store.inProgress())?.id).toBe('b')
+    expect((await store.inProgressFor('one'))?.id).toBe('b')
+  })
 })

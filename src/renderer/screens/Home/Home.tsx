@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { PageTransition } from '../../components/PageTransition'
 import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { Attempt, AttemptSummary } from '../../../shared/attempts'
 import { fullExamAttempts, fullExamStage, pendingFullExams } from '../../../shared/fullExam'
+import { discardFullExam } from '../FullExam/discard'
 import { writingScoreLabel } from '../Results/writingLabel'
 import styles from './Home.module.css'
 
@@ -28,7 +30,14 @@ function scoreLabel(attempt: FinishedAttempt): string {
 
 const sectionNames = strings.sections
 
-type PendingFull = { id: string; title: string; next: string; attemptId: string | null }
+type PendingFull = {
+  id: string
+  testId: string
+  title: string
+  next: string
+  attemptId: string | null
+  missing: boolean
+}
 
 function pendingFull(all: AttemptSummary[]): PendingFull[] {
   return pendingFullExams(all).map((id) => {
@@ -37,9 +46,11 @@ function pendingFull(all: AttemptSummary[]): PendingFull[] {
     const first = Object.values(attempts)[0]
     return {
       id,
+      testId: first?.testId ?? '',
       title: first?.testTitle ?? '',
       next: stage === 'done' ? '' : sectionNames[stage],
-      attemptId: inProgress?.id ?? null
+      attemptId: inProgress?.id ?? null,
+      missing: false
     }
   })
 }
@@ -50,6 +61,7 @@ export function Home(): React.JSX.Element {
   const [pending, setPending] = useState<Attempt | null>(null)
   const [recent, setRecent] = useState<FinishedAttempt[]>([])
   const [fullExams, setFullExams] = useState<PendingFull[]>([])
+  const [discarding, setDiscarding] = useState<string | null>(null)
   const [release, setRelease] = useState<{ version: string; url: string } | null>(null)
   const [dismissed, setDismissed] = useState<string | null>(() =>
     localStorage.getItem(DISMISSED_KEY)
@@ -69,6 +81,12 @@ export function Home(): React.JSX.Element {
       .then((all) => {
         const full = pendingFull(all)
         setFullExams(full)
+        // a full exam whose test was removed can only be discarded
+        for (const exam of full) {
+          api.content.getTest(exam.testId).catch(() => {
+            setFullExams((now) => now.map((e) => (e.id === exam.id ? { ...e, missing: true } : e)))
+          })
+        }
         // sections of a running full exam stay out of the list until the exam is done
         const hidden = new Set(full.map((exam) => exam.id))
         const finished = all
@@ -111,18 +129,46 @@ export function Home(): React.JSX.Element {
       {fullExams.map((exam) => (
         <div key={exam.id} className={styles.banner}>
           <div>
-            <strong>{t.continueFullExam(exam.title, exam.next)}</strong>
+            <strong>
+              {exam.missing
+                ? t.fullExamMissing(exam.title)
+                : t.continueFullExam(exam.title, exam.next)}
+            </strong>
           </div>
-          <Button
-            variant="primary"
-            onClick={() =>
-              navigate(exam.attemptId ? `/session/${exam.attemptId}` : `/full/${exam.id}`)
-            }
-          >
-            {t.continueFull}
-          </Button>
+          <div className={styles.actions}>
+            {!exam.missing && (
+              <Button
+                variant="primary"
+                onClick={() =>
+                  navigate(exam.attemptId ? `/session/${exam.attemptId}` : `/full/${exam.id}`)
+                }
+              >
+                {t.continueFull}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => setDiscarding(exam.id)}>
+              {strings.fullExam.discard}
+            </Button>
+          </div>
         </div>
       ))}
+
+      {discarding && (
+        <ConfirmDialog
+          title={strings.fullExam.discardTitle}
+          text={strings.fullExam.discardText}
+          confirmLabel={strings.fullExam.discardYes}
+          cancelLabel={strings.fullExam.discardNo}
+          onConfirm={() => {
+            const id = discarding
+            setDiscarding(null)
+            discardFullExam(id)
+              .then(() => setFullExams((all) => all.filter((exam) => exam.id !== id)))
+              .catch(() => showToast(strings.fullExam.discardFailed))
+          }}
+          onCancel={() => setDiscarding(null)}
+        />
+      )}
 
       {pending && !pending.fullExamId && (
         <div className={styles.banner}>
