@@ -7,7 +7,8 @@
       "kind": "academic",
       "sections": [
         "reading",
-        "listening"
+        "listening",
+        "writing"
       ],
       "version": 1,
       "files": [
@@ -20,6 +21,16 @@
           "path": "tests/sample-academic-1/images/hub-map.svg",
           "sha256": "86996379016319817ddbd7f0e1444b6745e310f5e2413919a4e414d1d8c4b7c8",
           "size": 1685
+        },
+        {
+          "path": "tests/sample-academic-1/images/writing-task1.png",
+          "sha256": "d80aa63c95c7900bc216b8c4923e511859181a331684a92f44968423f1a74a80",
+          "size": 72557
+        },
+        {
+          "path": "tests/sample-academic-1/images/writing-task1.svg",
+          "sha256": "5d81ab899a0b947a1ad3b081dacfe271bc66f3bbd6ede3db299f839b14843037",
+          "size": 5449
         },
         {
           "path": "tests/sample-academic-1/listening/part1.m4a",
@@ -48,8 +59,8 @@
         },
         {
           "path": "tests/sample-academic-1/test.json",
-          "sha256": "3b44ae78413536de46e4a5580b86425f55ae8bbb289ef8779ae9e715317602e6",
-          "size": 82078
+          "sha256": "cefee7db89c24968f014fb21e59a5555f98d27548413284f6112343ce67c56eb",
+          "size": 88286
         }
       ]
     }

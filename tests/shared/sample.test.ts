@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isListeningExamEligible,
   isReadingExamEligible,
+  isWritingExamEligible,
   partNumbers,
   validateTest
 } from '../../src/shared/content/validate'
@@ -58,5 +59,15 @@ describe('sample academic test', () => {
     )
     expect(sources.length).toBeGreaterThan(0)
     for (const src of sources) expect(existsSync(resolve(dirname(testPath), src))).toBe(true)
+  })
+
+  it('is a full writing exam with the chart image present', () => {
+    if (!result.ok) throw new Error(result.errors.join('\n'))
+    expect(isWritingExamEligible(result.test)).toBe(true)
+    const images = result.test.writing!.tasks.flatMap((t) =>
+      t.prompt.flatMap((b) => (b.type === 'image' ? [b.src] : []))
+    )
+    expect(images).toEqual(['images/writing-task1.png'])
+    expect(existsSync(resolve(dirname(testPath), images[0]))).toBe(true)
   })
 })

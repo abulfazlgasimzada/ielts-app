@@ -1577,5 +1577,140 @@
         ]
       }
     ]
+  },
+  "writing": {
+    "tasks": [
+      {
+        "id": "w1",
+        "number": 1,
+        "title": "Writing Task 1",
+        "minWords": 150,
+        "prompt": [
+          {
+            "id": "w1p1",
+            "type": "paragraph",
+            "text": "You should spend about 20 minutes on this task."
+          },
+          {
+            "id": "w1p2",
+            "type": "paragraph",
+            "text": "The chart below shows the number of visitors to three museums in the town of Marlowe Bay between 2015 and 2025."
+          },
+          {
+            "id": "w1p3",
+            "type": "paragraph",
+            "text": "Summarise the information by selecting and reporting the main features, and make comparisons where relevant."
+          },
+          {
+            "id": "w1p4",
+            "type": "paragraph",
+            "text": "Write at least 150 words."
+          },
+          {
+            "id": "w1img",
+            "type": "image",
+            "src": "images/writing-task1.png",
+            "alt": "Bar chart of yearly visitors (in thousands) to the Harbour Museum, the Mill Gallery and the Science Hall in Marlowe Bay for 2015, 2017, 2019, 2021, 2023 and 2025."
+          }
+        ],
+        "sampleAnswer": [
+          {
+            "id": "w1sh",
+            "type": "heading",
+            "text": "Sample answer"
+          },
+          {
+            "id": "w1s1",
+            "type": "paragraph",
+            "text": "The bar chart compares the number of visitors to three museums in the town of Marlowe Bay over a ten-year period, from 2015 to 2025."
+          },
+          {
+            "id": "w1s2",
+            "type": "paragraph",
+            "text": "Overall, all three venues attracted more visitors at the end of the period than at the start, but the Science Hall grew far faster than the other two. The Harbour Museum stayed the most popular, but its lead had almost vanished by 2025."
+          },
+          {
+            "id": "w1s3",
+            "type": "paragraph",
+            "text": "In 2015 the Harbour Museum received 42,000 visitors, well ahead of the Mill Gallery with 28,000 and the Science Hall with only 15,000. By 2019 these had risen to 48,000, 36,000 and 27,000 respectively."
+          },
+          {
+            "id": "w1s4",
+            "type": "paragraph",
+            "text": "The year 2021 saw a sharp fall at every venue. The Harbour Museum dropped to 30,000, the Mill Gallery to 22,000 and the Science Hall to 18,000."
+          },
+          {
+            "id": "w1s5",
+            "type": "paragraph",
+            "text": "After that, numbers recovered quickly. The Harbour Museum reached 52,000 in 2025 and the Mill Gallery 41,000. The most striking change was at the Science Hall, which more than doubled between 2021 and 2023 to 38,000 and then rose again to 49,000, only 3,000 fewer than the Harbour Museum."
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "number": 2,
+        "title": "Writing Task 2",
+        "minWords": 250,
+        "prompt": [
+          {
+            "id": "w2p1",
+            "type": "paragraph",
+            "text": "You should spend about 40 minutes on this task."
+          },
+          {
+            "id": "w2p2",
+            "type": "paragraph",
+            "text": "Some people think that governments should spend public money on libraries, museums and parks rather than on sports stadiums."
+          },
+          {
+            "id": "w2p3",
+            "type": "paragraph",
+            "text": "To what extent do you agree or disagree?"
+          },
+          {
+            "id": "w2p4",
+            "type": "paragraph",
+            "text": "Give reasons for your answer and include any relevant examples from your own knowledge or experience."
+          },
+          {
+            "id": "w2p5",
+            "type": "paragraph",
+            "text": "Write at least 250 words."
+          }
+        ],
+        "sampleAnswer": [
+          {
+            "id": "w2sh",
+            "type": "heading",
+            "text": "Sample answer"
+          },
+          {
+            "id": "w2s1",
+            "type": "paragraph",
+            "text": "It is often argued that governments should spend public money on libraries, museums and parks rather than on sports stadiums. In my opinion, this view is largely correct, although I believe sport should not be neglected completely."
+          },
+          {
+            "id": "w2s2",
+            "type": "paragraph",
+            "text": "The main reason for favouring cultural and green spaces is that they serve almost everyone. A library or a park is open to children, workers and retired people alike, and costs little to use. A large stadium, by contrast, is used mainly on match days and is often too expensive for families with low incomes. Public money should benefit as many citizens as possible, and in this respect libraries and parks give better value."
+          },
+          {
+            "id": "w2s3",
+            "type": "paragraph",
+            "text": "In addition, these places bring long-term benefits to society. Libraries help young people to develop reading skills and give students a quiet place to study, which can improve their results and, later, their job prospects. Parks encourage people to walk, play and meet their neighbours, so they support both physical and mental health."
+          },
+          {
+            "id": "w2s4",
+            "type": "paragraph",
+            "text": "However, it would be unwise to ignore sport altogether. Major events can attract tourists, create temporary jobs and give a city a sense of pride. Even so, such benefits are usually smaller than promoters claim, and private companies can pay for much of the cost themselves. Local sports clubs for ordinary people are a better use of public funds than expensive arenas for professional teams."
+          },
+          {
+            "id": "w2s5",
+            "type": "paragraph",
+            "text": "In conclusion, I believe governments should give priority to libraries, museums and parks, because they serve more people and bring lasting benefits. Sport deserves some support, but mainly at community level."
+          }
+        ]
+      }
+    ]
   }
 }
