@@ -19,6 +19,7 @@ import {
   partNumbers
 } from '../../../shared/content/validate'
 import { createSession } from '../../../shared/exam/session'
+import { newFullExamAttempt } from '../FullExam/newAttempt'
 import styles from './TestDetail.module.css'
 
 const t = strings.detail
@@ -56,6 +57,7 @@ export function TestDetail(): React.JSX.Element {
   const [oldAttempt, setOldAttempt] = useState<Attempt | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [starting, setStarting] = useState(false)
+  const [fullPending, setFullPending] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -99,6 +101,8 @@ export function TestDetail(): React.JSX.Element {
     .map((name) => ({ value: name, label: strings.sections[name] }))
   const durations = new Map(test.listening?.parts.map((p) => [p.id, p.audio.durationSec]))
   const examMinutes = Math.round([...durations.values()].reduce((a, b) => a + b, 0) / 60)
+  const fullEligible =
+    isListeningExamEligible(test) && isReadingExamEligible(test) && isWritingExamEligible(test)
   const hasSwitch = sectionOptions.length > 1
   const canStart = mode === 'exam' || picked.size > 0
 
@@ -139,7 +143,13 @@ export function TestDetail(): React.JSX.Element {
     navigate(`/session/${attempt.id}`)
   }
 
-  async function begin(replace: boolean): Promise<void> {
+  async function createFullExam(loaded: Test): Promise<void> {
+    const attempt = newFullExamAttempt(loaded, 'listening', crypto.randomUUID())
+    await api.attempts.save(attempt)
+    navigate(`/session/${attempt.id}`)
+  }
+
+  async function begin(replace: boolean, full = false): Promise<void> {
     if (!test || !id || starting) return
     setStarting(true)
     try {
@@ -147,21 +157,33 @@ export function TestDetail(): React.JSX.Element {
         await api.attempts.remove(oldAttempt.id)
         setOldAttempt(null)
       }
-      await createAttempt(test, id)
+      if (full) await createFullExam(test)
+      else await createAttempt(test, id)
     } catch {
       showToast(t.startFailed)
       setStarting(false)
     }
   }
 
-  function start(): void {
+  function start(full = false): void {
+    setFullPending(full)
     if (oldAttempt) setConfirming(true)
-    else void begin(false)
+    else void begin(false, full)
   }
 
   return (
     <PageTransition>
       <h1 className={styles.title}>{test.title}</h1>
+
+      {fullEligible && (
+        <div className={styles.panel}>
+          <h2 className={styles.heading}>{t.fullExamTitle}</h2>
+          <p className={styles.fullInfo}>{t.fullExamInfo}</p>
+          <Button variant="secondary" disabled={starting} onClick={() => start(true)}>
+            {t.fullExamStart}
+          </Button>
+        </div>
+      )}
 
       {hasSwitch && (
         <div className={styles.panel}>
@@ -239,7 +261,7 @@ export function TestDetail(): React.JSX.Element {
       )}
 
       <div className={styles.actions}>
-        <Button variant="primary" size="l" disabled={!canStart || starting} onClick={start}>
+        <Button variant="primary" size="l" disabled={!canStart || starting} onClick={() => start()}>
           {t.start}
         </Button>
         {oldAttempt && !confirming && (
@@ -257,7 +279,7 @@ export function TestDetail(): React.JSX.Element {
           cancelLabel={t.confirmNo}
           onConfirm={() => {
             setConfirming(false)
-            void begin(true)
+            void begin(true, fullPending)
           }}
           onCancel={() => setConfirming(false)}
         />

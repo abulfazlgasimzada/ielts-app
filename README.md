@@ -1,4 +1,8 @@
-<h1 align="center">IELTS Practice</h1>
+<p align="center"><img src="docs/icon.png" alt="Bandwise icon" width="128" height="128"></p>
+
+<h1 align="center">Bandwise</h1>
+
+<p align="center"><em>Free IELTS practice · by desttex</em></p>
 
 <p align="center">
   A free desktop app for IELTS Reading, Listening and Writing practice,<br>
@@ -16,8 +20,6 @@
   &nbsp;
   <a href="docs/content-format.md"><img src="docs/buttons/write-tests.svg" alt="Write your own tests"></a>
 </p>
-
-<p align="center"><sub>Installers arrive with the first release. Until then, see <a href="#building-from-source">Building from source</a>.</sub></p>
 
 ![Home screen](docs/screenshots/home.png)
 
@@ -56,22 +58,32 @@ A desktop app for practising the IELTS test. It follows the look and behaviour o
 - **Real exam mode:** the full section with the official timing, no pause and an automatic submit.
 - **Reading, Listening and Writing:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
 - **Writing with feedback:** a Task 1 and Task 2 editor like the real test (word count, 60-minute exam timer, no spell check). For a band estimate on the four criteria you can add your own free Gemini key, see [Writing feedback](#writing-feedback-gemini).
+- **History:** a chart of your bands for Reading, Listening and Writing over time, a list of finished attempts and a Review mistakes list of your latest wrong answers.
+- **Full exam:** Listening, Reading and Writing in one sitting, with results only at the end and an estimated overall band (without Speaking).
 - **Saved as you go:** if the app closes or crashes, the test continues where you stopped. At most a few seconds of exam time are lost.
 - **Private:** everything stays on your computer. The app goes online to download test content and, only if you add a key, to check it and load the model list with Google; your answer, the task and the Task 1 image are sent only when you press Grade to get Writing feedback (see [Writing feedback](#writing-feedback-gemini)).
 
-Reading, Listening and Writing are ready (see [Roadmap](#roadmap)).
+All planned parts are ready: Reading, Listening, Writing, History and the full exam (see [Roadmap](#roadmap)).
 
 ---
 
 ## Install
 
-1. Download the installer for your system with the buttons at the top of this page.
-2. Open it and move the app to Applications (macOS) or follow the setup (Windows).
+1. Download the installer for your system from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top of this page lead there too): the `Bandwise-<version>-mac.dmg` for macOS or the `Bandwise-<version>-windows-setup.exe` for Windows.
 
-The builds are not code-signed yet, so the first launch shows a warning:
+The builds are not code-signed yet, so the first launch shows a warning.
 
-- **macOS:** right-click the app and choose **Open**, then confirm. Or open **System Settings → Privacy & Security** and click **Open Anyway**.
-- **Windows:** when SmartScreen appears, click **More info**, then **Run anyway**.
+**macOS**
+
+1. Open the `.dmg` and drag **Bandwise** to **Applications**.
+2. Right-click the app and choose **Open**, then click **Open** in the dialog.
+3. If there is no Open button, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+
+**Windows**
+
+1. Run the `Bandwise-<version>-windows-setup.exe` file.
+2. When SmartScreen appears, click **More info**, then **Run anyway**.
+3. Follow the setup and start the app from the desktop shortcut.
 
 ---
 
@@ -190,6 +202,32 @@ In practice mode you control the audio.
 
 ![Graded Writing task](docs/screenshots/writing-graded.png)
 
+### 11. History
+
+1. Open **History** in the left menu. The cards show your attempts, latest band and best band for each section.
+2. Use **All / Reading / Listening / Writing** to filter the chart and the list.
+3. Put the mouse on a dot in the chart (or press Tab) to see the date and band. Turn on **Show as table** for the same data as numbers.
+4. **Review mistakes** at the bottom lists your latest wrong answers. Click a row to open that attempt.
+
+![History](docs/screenshots/history.png)
+
+### 12. Full exam
+
+1. Open a test that has Listening, Reading and Writing and click **Start full exam**.
+2. Do Listening, then click **Submit**. A **Next section** screen tells you what comes next and does not show your score. Click **Start Reading**, then do the same for Writing.
+3. If you close the app between sections, **Continue full exam** on Home takes you back.
+4. After Writing, grade it with Gemini to see the **Estimated overall (without Speaking)** band next to the three section bands.
+
+![Next section screen](docs/screenshots/full-next-section.png)
+
+![Full exam results](docs/screenshots/full-results.png)
+
+### 13. Updates
+
+When a newer version is published, a notice with a **Download** button appears on Home. You can turn the check off in **Settings** with **Tell me when a new version is out**.
+
+![New version notice](docs/screenshots/update-banner.png)
+
 ---
 
 ## Writing feedback (Gemini)
@@ -268,6 +306,12 @@ npm run build && npm run test:e2e # end-to-end tests against the built app
 npm run build && npm run screenshots # refresh the annotated screenshots in the guides
 ```
 
+### Release a new version
+
+Bump `version` in `package.json`, commit, then `git tag v1.0.0` and `git push --tags`. GitHub Actions builds the macOS and Windows installers and attaches them to the release.
+
+After the workflow finishes, open the draft release on GitHub and press Publish.
+
 ---
 
 ## Roadmap
@@ -275,7 +319,7 @@ npm run build && npm run screenshots # refresh the annotated screenshots in the 
 - [x] Phase 1: Reading
 - [x] Phase 2: Listening
 - [x] Phase 3: Writing, with feedback from your own free Gemini API key
-- [ ] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
+- [x] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
 
 ---
 

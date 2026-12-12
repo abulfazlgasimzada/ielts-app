@@ -4,6 +4,7 @@ import { Button } from '../../components/Button'
 import { PageTransition } from '../../components/PageTransition'
 import { Segmented } from '../../components/Segmented'
 import { useToast } from '../../components/toastContext'
+import icon from '../../assets/icon-full.svg'
 import { strings } from '../../strings'
 import { DEFAULT_CONTENT_MANIFEST_URL } from '../../../shared/config'
 import { DEFAULT_SETTINGS, type Settings as SettingsData } from '../../../shared/settings'
@@ -178,13 +179,31 @@ export function Settings(): React.JSX.Element {
         />
       </section>
 
+      <section className={styles.panel}>
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={settings.checkAppUpdates}
+            onChange={(event) => save({ checkAppUpdates: event.target.checked })}
+          />
+          {t.checkAppUpdates}
+        </label>
+      </section>
+
       <GeminiSettings />
 
       <section className={`${styles.panel} ${styles.about}`}>
         <h2>{t.about}</h2>
-        <p>
-          {t.appVersion}: {version}
-        </p>
+        <div className={styles.aboutHead}>
+          <img src={icon} alt="" width={56} height={56} />
+          <div>
+            <p className={styles.appName}>{strings.appName}</p>
+            <p className={styles.version}>
+              {t.appVersion} {version}
+            </p>
+          </div>
+        </div>
+        <p>{strings.tagline}</p>
         <p>{t.disclaimer}</p>
         <a
           href={GITHUB_URL}

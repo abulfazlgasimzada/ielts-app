@@ -21,6 +21,10 @@ export const attemptSchema = z
     testTitle: z.string(),
     section: z.enum(['reading', 'listening', 'writing']),
     mode: z.enum(['practice', 'exam']),
+    fullExamId: z
+      .string()
+      .regex(/^[A-Za-z0-9-]{1,64}$/)
+      .optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
     session: sessionStateSchema,

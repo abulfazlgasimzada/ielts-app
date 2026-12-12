@@ -1,0 +1,8 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <rect x="64" y="64" width="896" height="896" rx="210" fill="#1a1817"/>
+  <path d="M212 556 A300 300 0 0 1 812 556" fill="none" stroke="#3d3735" stroke-width="96" stroke-linecap="round"/>
+  <path d="M212 556 A300 300 0 0 1 754.7 379.7" fill="none" stroke="#c8102e" stroke-width="96" stroke-linecap="round"/>
+  <line x1="512" y1="556" x2="690" y2="427" stroke="#fff" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="512" cy="556" r="56" fill="#fff"/>
+  <text x="512" y="826" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif" font-weight="800" font-size="210" fill="#fff">9</text>
+</svg>

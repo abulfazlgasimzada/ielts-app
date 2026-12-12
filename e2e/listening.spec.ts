@@ -50,7 +50,7 @@ async function openListening(page: Page, exam: boolean): Promise<void> {
   await page.evaluate(() => (window.location.hash = '#/tests/sample-academic-1'))
   await page.getByRole('radio', { name: 'Listening' }).click()
   if (exam) await page.getByRole('radio', { name: 'Real exam' }).click()
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
 }
 
 async function startExam(page: Page): Promise<void> {

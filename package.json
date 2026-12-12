@@ -1,9 +1,10 @@
 {
   "name": "ielts-app",
-  "version": "0.1.0",
-  "description": "Desktop app for IELTS practice",
+  "version": "1.0.0",
+  "productName": "Bandwise",
+  "description": "Free desktop app for practising Reading, Listening and Writing for the computer-delivered English test",
   "main": "./out/main/index.js",
-  "author": "IELTS App contributors",
+  "author": "desttex",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -16,14 +17,17 @@
     "build": "npm run typecheck && electron-vite build",
     "postinstall": "install-electron && electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
-    "build:win": "npm run build && electron-builder --win",
-    "build:mac": "electron-vite build && electron-builder --mac",
+    "build:win": "npm run build && electron-builder --win --publish never",
+    "build:mac": "npm run build && electron-builder --mac --publish never",
     "build:linux": "electron-vite build && electron-builder --linux",
+    "release:mac": "npm run build && electron-builder --mac --publish always",
+    "release:win": "npm run build && electron-builder --win --publish always",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "screenshots": "tsx scripts/take-screenshots.mts",
     "sample-audio": "tsx scripts/make-sample-audio.ts",
-    "sample-chart": "tsx scripts/make-sample-chart.mts"
+    "sample-chart": "tsx scripts/make-sample-chart.mts",
+    "icons": "tsx scripts/make-icons.mts"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",

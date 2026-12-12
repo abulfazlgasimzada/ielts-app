@@ -57,3 +57,8 @@
 .continue {
   color: var(--accent-text);
 }
+
+.fullInfo {
+  margin: 0 0 12px;
+  color: var(--text-2);
+}

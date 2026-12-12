@@ -18,7 +18,8 @@ function parseSettings(raw: unknown): Settings {
     examContrast,
     candidateName,
     audioVolume,
-    geminiModel
+    geminiModel,
+    checkAppUpdates
   } = input
   return {
     contentManifestUrl:
@@ -40,7 +41,9 @@ function parseSettings(raw: unknown): Settings {
     geminiModel:
       typeof geminiModel === 'string' && MODEL_NAME_PATTERN.test(geminiModel)
         ? geminiModel
-        : DEFAULT_SETTINGS.geminiModel
+        : DEFAULT_SETTINGS.geminiModel,
+    checkAppUpdates:
+      typeof checkAppUpdates === 'boolean' ? checkAppUpdates : DEFAULT_SETTINGS.checkAppUpdates
   }
 }
 

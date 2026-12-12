@@ -11,6 +11,7 @@ import { strings } from '../../strings'
 import type { Attempt } from '../../../shared/attempts'
 import type { Test } from '../../../shared/content/schema'
 import { sectionParts } from '../../../shared/content/parts'
+import { fullExamAttempts, fullExamStage } from '../../../shared/fullExam'
 import { groupNumbers } from '../../../shared/content/validate'
 import { scoreResponses } from '../../../shared/scoring/score'
 import { explanationFor } from '../../exam/questions/explanations'
@@ -21,7 +22,7 @@ import styles from './Results.module.css'
 
 const t = strings.results
 
-type Loaded = { attempt: Attempt; test: Test }
+type Loaded = { attempt: Attempt; test: Test; fullPending: boolean }
 
 function buildRows(test: Test, attempt: Attempt): { rows: Row[]; passageScores: PassageScore[] } {
   const chosen = sectionParts(test, attempt.session.section).filter((p) =>
@@ -59,7 +60,13 @@ export function Results(): React.JSX.Element {
       .then(async (attempt) => {
         if (!attempt) throw new Error('missing attempt')
         const test = await api.content.getTest(attempt.testId)
-        if (!cancelled) setLoaded({ attempt, test })
+        let fullPending = false
+        if (attempt.fullExamId) {
+          const all = await api.attempts.list()
+          const { stage } = fullExamStage(fullExamAttempts(all, attempt.fullExamId))
+          fullPending = stage !== 'done'
+        }
+        if (!cancelled) setLoaded({ attempt, test, fullPending })
       })
       .catch(() => {
         if (cancelled) return
@@ -86,6 +93,8 @@ export function Results(): React.JSX.Element {
   if (!loaded || !summary) return <Spinner />
 
   const { attempt } = loaded
+  // results of a full exam stay hidden until its last section is submitted
+  if (loaded.fullPending) return <Navigate to={`/full/${attempt.fullExamId}`} replace />
   const { result } = attempt
   if (!result) return <Navigate to={`/session/${attempt.id}`} replace />
 

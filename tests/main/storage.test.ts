@@ -245,6 +245,16 @@ describe('content store edge cases', () => {
   })
 })
 
+describe('list', () => {
+  it('keeps the full exam id and drops the session', async () => {
+    const store = createAttemptStore(tmp)
+    await store.save({ ...attempt('a', '2026-01-01'), fullExamId: 'fx1' })
+    const [summary] = await store.list()
+    expect(summary.fullExamId).toBe('fx1')
+    expect('session' in summary).toBe(false)
+  })
+})
+
 describe('inProgressFor', () => {
   it('only returns unfinished attempts of the given test', async () => {
     const store = createAttemptStore(tmp)
@@ -252,5 +262,15 @@ describe('inProgressFor', () => {
     await store.save({ ...attempt('b', '2026-01-02'), testId: 'two' })
     expect((await store.inProgressFor('one'))?.id).toBe('a')
     expect(await store.inProgressFor('three')).toBeNull()
+  })
+
+  it('skips full exam attempts', async () => {
+    const store = createAttemptStore(tmp)
+    await store.save({ ...attempt('a', '2026-01-01'), testId: 'one', fullExamId: 'fx1' })
+    expect(await store.inProgressFor('one')).toBeNull()
+    expect(await store.inProgress()).toBeNull()
+    await store.save({ ...attempt('b', '2026-01-02'), testId: 'one' })
+    expect((await store.inProgress())?.id).toBe('b')
+    expect((await store.inProgressFor('one'))?.id).toBe('b')
   })
 })

@@ -1,10 +1,12 @@
 import { app, BrowserWindow, dialog, safeStorage, shell } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { CH } from '../shared/ipc'
+import { createUpdateChecker } from './appUpdate'
 import { createAttemptStore } from './attempts/store'
 import { createContentStore } from './content/store'
 import { createKeyStore } from './gemini/keyStore'
 import { plainBox } from './gemini/plainBox'
+import type { HttpLike } from './http'
 import { createHandlers, registerIpc } from './ipc'
 import { attemptsDir, contentDir, geminiKeyFile, settingsFile } from './paths'
 import { registerContentProtocol, registerContentScheme } from './protocol'
@@ -14,7 +16,7 @@ import { createMainWindow } from './window'
 registerContentScheme()
 
 app.whenReady().then(() => {
-  electronApp.setAppUserModelId('app.ielts')
+  electronApp.setAppUserModelId('me.desttex.bandwise')
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
@@ -23,14 +25,35 @@ app.whenReady().then(() => {
   const content = createContentStore(contentDir())
   registerContentProtocol(content)
 
+  const settings = createSettingsStore(settingsFile())
+  const http = (url: string, init: Parameters<HttpLike>[1]): ReturnType<HttpLike> =>
+    fetch(url, init)
+  const updates = createUpdateChecker({
+    http,
+    current: app.getVersion(),
+    enabled: async () => (await settings.get()).checkAppUpdates,
+    // Test hook, like IELTS_GEMINI_URL: e2e tests and the screenshot script point the release
+    // check at a small local server. A packaged app always asks GitHub.
+    url: app.isPackaged ? undefined : process.env.IELTS_RELEASES_URL,
+    onFound: (release) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) win.webContents.send(CH.appUpdateAvailable, release)
+      }
+    }
+  })
+  updates.start()
+  app.on('will-quit', () => updates.stop())
+
   let mainWindow: BrowserWindow | null = null
   registerIpc(
     createHandlers({
-      settings: createSettingsStore(settingsFile()),
+      settings,
       attempts: createAttemptStore(attemptsDir()),
       content,
       fetch: (url) => fetch(url),
-      http: (url, init) => fetch(url, init),
+      http,
+      latestRelease: () => updates.latest(),
+      recheckUpdates: () => void updates.run(),
       keys: createKeyStore(
         geminiKeyFile(),
         !app.isPackaged && process.env.IELTS_E2E_PLAIN_KEYS ? plainBox : safeStorage

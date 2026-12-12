@@ -1,0 +1,7 @@
+.root {
+  min-height: 100vh;
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font-family: var(--font-exam);
+  font-size: var(--exam-font-size);
+}

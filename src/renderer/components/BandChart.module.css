@@ -1,0 +1,136 @@
+.wrap {
+  width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.canvas {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: var(--fill-strong);
+  stroke-width: 1;
+}
+
+.yLabel {
+  fill: var(--text-2);
+  font-size: 11px;
+  text-anchor: end;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+
+.xLabel {
+  fill: var(--text-2);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.line {
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.dot {
+  fill: var(--surface);
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  cursor: pointer;
+  outline: none;
+  transition: r 0.12s;
+}
+
+.dot:focus-visible {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.endLabel {
+  fill: currentcolor;
+  font-size: 12px;
+  font-weight: 600;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  padding: 6px 10px;
+  border-radius: var(--radius-s);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 12px));
+  box-shadow: var(--shadow-2);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.table th {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-2);
+}

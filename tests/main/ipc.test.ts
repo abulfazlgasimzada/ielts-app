@@ -106,6 +106,8 @@ function makeDeps() {
     pickFolder: vi.fn(),
     sendProgress: vi.fn(),
     appVersion: () => '1.0.0',
+    latestRelease: () => ({ version: '1.1.0', url: 'https://github.com/wdest/ielts-app/releases' }),
+    recheckUpdates: vi.fn(),
     openExternal: vi.fn(async () => {})
   }
   return deps
@@ -119,6 +121,37 @@ describe('ipc handlers', () => {
     await expect(handlers[CH.appOpenExternal]('https://evil.example/')).rejects.toThrow()
     await expect(handlers[CH.appOpenExternal]('https://github.com/wdest.evil/x')).rejects.toThrow()
     expect(deps.openExternal).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses github links that leave /wdest/', async () => {
+    const { handlers, deps } = setup()
+    await expect(
+      handlers[CH.appOpenExternal]('https://github.com/wdest/../evil/x')
+    ).rejects.toThrow()
+    await expect(
+      handlers[CH.appOpenExternal]('https://github.com@evil.example/wdest/x')
+    ).rejects.toThrow()
+    await expect(handlers[CH.appOpenExternal]('http://github.com/wdest/x')).rejects.toThrow()
+    await expect(handlers[CH.appOpenExternal]('not a url')).rejects.toThrow()
+    expect(deps.openExternal).not.toHaveBeenCalled()
+  })
+
+  it('hides the cached release while checkAppUpdates is off', async () => {
+    const { handlers, deps } = setup()
+    expect(await handlers[CH.appLatestRelease]()).not.toBeNull()
+    deps.settings.get.mockResolvedValue({ ...DEFAULT_SETTINGS, checkAppUpdates: false })
+    expect(await handlers[CH.appLatestRelease]()).toBeNull()
+  })
+
+  it('checks again when checkAppUpdates is switched on', async () => {
+    const { handlers, deps } = setup()
+    deps.settings.get.mockResolvedValue({ ...DEFAULT_SETTINGS, checkAppUpdates: false })
+    deps.settings.set.mockResolvedValue({ ...DEFAULT_SETTINGS, checkAppUpdates: true })
+    await handlers[CH.settingsSet]({ checkAppUpdates: true })
+    expect(deps.recheckUpdates).toHaveBeenCalledTimes(1)
+    deps.settings.get.mockResolvedValue({ ...DEFAULT_SETTINGS, checkAppUpdates: true })
+    await handlers[CH.settingsSet]({ candidateName: 'Sam' })
+    expect(deps.recheckUpdates).toHaveBeenCalledTimes(1)
   })
 
   it('rejects a non-object attempt', async () => {

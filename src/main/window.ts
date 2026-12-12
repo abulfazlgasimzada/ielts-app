@@ -1,6 +1,7 @@
 import { BrowserWindow } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
+import icon from '../../resources/icon.png?asset'
 
 // Same value as --bg in tokens.css, so the window does not flash white while loading.
 const BACKGROUND_COLOR = '#F5F5F7'
@@ -12,6 +13,8 @@ export function createMainWindow(): BrowserWindow {
     minWidth: 1024,
     minHeight: 700,
     show: false,
+    title: 'Bandwise',
+    icon,
     backgroundColor: BACKGROUND_COLOR,
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
     webPreferences: {

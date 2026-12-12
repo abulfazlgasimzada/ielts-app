@@ -130,9 +130,11 @@ function ExamView({
 
   useEffect(() => {
     if (saved && (!timeUp || timeUpAcknowledged)) {
-      navigate(`/results/${attempt.id}`, { replace: true })
+      // a full exam shows its results only at the end, so go on to the next section
+      const target = attempt.fullExamId ? `/full/${attempt.fullExamId}` : `/results/${attempt.id}`
+      navigate(target, { replace: true })
     }
-  }, [saved, timeUp, timeUpAcknowledged, navigate, attempt.id])
+  }, [saved, timeUp, timeUpAcknowledged, navigate, attempt.id, attempt.fullExamId])
 
   const onKeyDownRef = useRef<(event: KeyboardEvent) => void>(() => {})
 
