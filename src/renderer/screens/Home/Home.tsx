@@ -12,6 +12,7 @@ import { writingScoreLabel } from '../Results/writingLabel'
 import styles from './Home.module.css'
 
 const t = strings.home
+const DISMISSED_KEY = 'dismissedUpdate'
 
 type FinishedAttempt = AttemptSummary & { result: NonNullable<AttemptSummary['result']> }
 
@@ -49,8 +50,16 @@ export function Home(): React.JSX.Element {
   const [pending, setPending] = useState<Attempt | null>(null)
   const [recent, setRecent] = useState<FinishedAttempt[]>([])
   const [fullExams, setFullExams] = useState<PendingFull[]>([])
+  const [release, setRelease] = useState<{ version: string; url: string } | null>(null)
+  const [dismissed, setDismissed] = useState<string | null>(() =>
+    localStorage.getItem(DISMISSED_KEY)
+  )
 
   useEffect(() => {
+    api.app
+      .latestRelease()
+      .then(setRelease)
+      .catch(() => {})
     api.attempts
       .inProgress()
       .then(setPending)
@@ -75,6 +84,29 @@ export function Home(): React.JSX.Element {
   return (
     <PageTransition>
       <h1 className={styles.greeting}>{t.greeting}</h1>
+
+      {release && release.version !== dismissed && (
+        <div className={styles.banner}>
+          <strong>{t.updateAvailable(release.version)}</strong>
+          <div className={styles.actions}>
+            <Button
+              variant="primary"
+              onClick={() => api.app.openExternal(release.url).catch(() => {})}
+            >
+              {t.download}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                localStorage.setItem(DISMISSED_KEY, release.version)
+                setDismissed(release.version)
+              }}
+            >
+              {t.dismiss}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {fullExams.map((exam) => (
         <div key={exam.id} className={styles.banner}>

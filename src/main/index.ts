@@ -1,10 +1,12 @@
 import { app, BrowserWindow, dialog, safeStorage, shell } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { CH } from '../shared/ipc'
+import { createUpdateChecker } from './appUpdate'
 import { createAttemptStore } from './attempts/store'
 import { createContentStore } from './content/store'
 import { createKeyStore } from './gemini/keyStore'
 import { plainBox } from './gemini/plainBox'
+import type { HttpLike } from './http'
 import { createHandlers, registerIpc } from './ipc'
 import { attemptsDir, contentDir, geminiKeyFile, settingsFile } from './paths'
 import { registerContentProtocol, registerContentScheme } from './protocol'
@@ -23,14 +25,26 @@ app.whenReady().then(() => {
   const content = createContentStore(contentDir())
   registerContentProtocol(content)
 
+  const settings = createSettingsStore(settingsFile())
+  const http = (url: string, init: Parameters<HttpLike>[1]): ReturnType<HttpLike> =>
+    fetch(url, init)
+  const updates = createUpdateChecker({
+    http,
+    current: app.getVersion(),
+    enabled: async () => (await settings.get()).checkAppUpdates
+  })
+  updates.start()
+  app.on('will-quit', () => updates.stop())
+
   let mainWindow: BrowserWindow | null = null
   registerIpc(
     createHandlers({
-      settings: createSettingsStore(settingsFile()),
+      settings,
       attempts: createAttemptStore(attemptsDir()),
       content,
       fetch: (url) => fetch(url),
-      http: (url, init) => fetch(url, init),
+      http,
+      latestRelease: () => updates.latest(),
       keys: createKeyStore(
         geminiKeyFile(),
         !app.isPackaged && process.env.IELTS_E2E_PLAIN_KEYS ? plainBox : safeStorage

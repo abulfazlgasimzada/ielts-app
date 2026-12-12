@@ -40,7 +40,11 @@ vi.mock('../../src/renderer/api', () => ({
         Promise.resolve(store.find((a) => a.testId === testId && a.result === null) ?? null)
     },
     settings: { get: () => Promise.resolve(DEFAULT_SETTINGS), set: () => Promise.resolve() },
-    app: { version: () => Promise.resolve('1.0.0'), openExternal: vi.fn() }
+    app: {
+      version: () => Promise.resolve('1.0.0'),
+      openExternal: vi.fn(),
+      latestRelease: () => Promise.resolve(null)
+    }
   }
 }))
 

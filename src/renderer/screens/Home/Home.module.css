@@ -80,3 +80,8 @@
 .meta {
   color: var(--text-2);
 }
+
+.actions {
+  display: flex;
+  gap: 8px;
+}

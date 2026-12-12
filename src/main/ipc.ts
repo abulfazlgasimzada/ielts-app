@@ -10,7 +10,9 @@ import { CH, type InstallProgress } from '../shared/ipc'
 import type { AttemptStore } from './attempts/store'
 import type { ContentStore } from './content/store'
 import { diffManifest, fetchManifest, installEntries, type FetchLike } from './content/updater'
-import { GeminiFailure, gradeEssay, listModels, pickModel, type HttpLike } from './gemini/client'
+import { GeminiFailure, gradeEssay, listModels, pickModel } from './gemini/client'
+import type { HttpLike } from './http'
+import type { LatestRelease } from './appUpdate'
 import type { KeyStore } from './gemini/keyStore'
 import type { SettingsStore } from './settings/store'
 
@@ -24,6 +26,7 @@ export type HandlerDeps = {
   appVersion: () => string
   openExternal: (url: string) => Promise<void>
   http: HttpLike
+  latestRelease: () => LatestRelease | null
   keys: KeyStore
   geminiBaseUrl?: string
 }
@@ -47,7 +50,8 @@ const settingsPatchSchema = z
     examContrast: z.enum(['black-on-white', 'white-on-black', 'yellow-on-black']),
     candidateName: z.string(),
     audioVolume: z.number().min(0).max(1),
-    geminiModel: z.string().max(80).regex(MODEL_NAME_PATTERN)
+    geminiModel: z.string().max(80).regex(MODEL_NAME_PATTERN),
+    checkAppUpdates: z.boolean()
   })
   .partial()
   .strict()
@@ -242,6 +246,7 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     [CH.geminiGrade]: async (attemptId, task) =>
       grade(attemptIdSchema.parse(attemptId), taskSchema.parse(task)),
     [CH.appVersion]: async () => deps.appVersion(),
+    [CH.appLatestRelease]: async () => deps.latestRelease(),
     [CH.appOpenExternal]: async (url) => deps.openExternal(externalUrlSchema.parse(url))
   }
   return handlers

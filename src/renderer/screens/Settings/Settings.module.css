@@ -115,3 +115,10 @@
   margin-top: 4px;
   color: var(--accent-text);
 }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}

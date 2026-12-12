@@ -178,6 +178,17 @@ export function Settings(): React.JSX.Element {
         />
       </section>
 
+      <section className={styles.panel}>
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={settings.checkAppUpdates}
+            onChange={(event) => save({ checkAppUpdates: event.target.checked })}
+          />
+          {t.checkAppUpdates}
+        </label>
+      </section>
+
       <GeminiSettings />
 
       <section className={`${styles.panel} ${styles.about}`}>

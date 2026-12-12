@@ -41,7 +41,11 @@ const api: IeltsApi = {
     models: invoke(CH.geminiModels),
     grade: invoke(CH.geminiGrade)
   },
-  app: { version: invoke(CH.appVersion), openExternal: invoke(CH.appOpenExternal) }
+  app: {
+    version: invoke(CH.appVersion),
+    openExternal: invoke(CH.appOpenExternal),
+    latestRelease: invoke(CH.appLatestRelease)
+  }
 }
 
 contextBridge.exposeInMainWorld('ielts', api)

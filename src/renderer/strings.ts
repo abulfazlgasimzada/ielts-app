@@ -7,6 +7,9 @@ export const strings = {
   },
   home: {
     greeting: 'Hi! What shall we practise today?',
+    updateAvailable: (version: string) => `Version ${version} is available.`,
+    download: 'Download',
+    dismiss: 'Dismiss',
     reading: 'Reading',
     readingHint: 'Passages and questions',
     listening: 'Listening',
@@ -164,6 +167,7 @@ export const strings = {
     contrastYellowOnBlack: 'Yellow on black',
     preview: 'Sample text: The quick brown fox jumps over the lazy dog.',
     candidateName: 'Candidate name',
+    checkAppUpdates: 'Tell me when a new version is out',
     about: 'About',
     appVersion: 'App version',
     disclaimer: 'This project is not affiliated with IELTS, the British Council, IDP or Cambridge.',

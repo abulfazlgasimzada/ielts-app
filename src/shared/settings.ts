@@ -7,6 +7,7 @@ export type Settings = {
   candidateName: string
   audioVolume: number
   geminiModel: string
+  checkAppUpdates: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -15,5 +16,6 @@ export const DEFAULT_SETTINGS: Settings = {
   examContrast: 'black-on-white',
   candidateName: 'Candidate',
   audioVolume: 0.8,
-  geminiModel: ''
+  geminiModel: '',
+  checkAppUpdates: true
 }

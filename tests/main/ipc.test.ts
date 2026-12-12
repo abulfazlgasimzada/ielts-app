@@ -106,6 +106,7 @@ function makeDeps() {
     pickFolder: vi.fn(),
     sendProgress: vi.fn(),
     appVersion: () => '1.0.0',
+    latestRelease: () => null,
     openExternal: vi.fn(async () => {})
   }
   return deps

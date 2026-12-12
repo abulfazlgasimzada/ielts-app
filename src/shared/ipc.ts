@@ -53,7 +53,11 @@ export interface IeltsApi {
       | { ok: false; error: GeminiError | 'no-key' | 'too-short' | 'not-submitted' }
     >
   }
-  app: { version(): Promise<string>; openExternal(url: string): Promise<void> }
+  app: {
+    version(): Promise<string>
+    openExternal(url: string): Promise<void>
+    latestRelease(): Promise<{ version: string; url: string } | null>
+  }
 }
 
 export const CH = {
@@ -77,5 +81,6 @@ export const CH = {
   geminiModels: 'gemini:models',
   geminiGrade: 'gemini:grade',
   appVersion: 'app:version',
-  appOpenExternal: 'app:open-external'
+  appOpenExternal: 'app:open-external',
+  appLatestRelease: 'app:latest-release'
 } as const
