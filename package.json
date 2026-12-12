@@ -28,7 +28,8 @@
     "demo": "tsx scripts/record-demo.mts",
     "sample-audio": "tsx scripts/make-sample-audio.ts",
     "sample-chart": "tsx scripts/make-sample-chart.mts",
-    "icons": "tsx scripts/make-icons.mts"
+    "icons": "tsx scripts/make-icons.mts",
+    "site-shots": "tsx scripts/take-site-shots.mts"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",

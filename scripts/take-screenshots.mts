@@ -11,7 +11,10 @@ import { execFileSync } from 'node:child_process'
 import { FAKE_KEY, startFakeGemini } from '../e2e/fakeGemini'
 import { startFakeRelease } from '../e2e/fakeRelease'
 
-const outDir = 'docs/screenshots'
+// SHOTS_DIR, SHOTS_PLAIN=1 (no overlays) and SHOTS_SCHEME=dark are used by take-site-shots.mts
+const outDir = process.env.SHOTS_DIR ?? 'docs/screenshots'
+const plain = process.env.SHOTS_PLAIN === '1'
+mkdirSync(outDir, { recursive: true })
 const sampleContent = resolve('sample-content')
 const data = mkdtempSync(join(tmpdir(), 'ielts-shots-'))
 mkdirSync(data, { recursive: true })
@@ -31,6 +34,7 @@ const app = await electron.launch({
   env: appEnv
 })
 const page = await app.firstWindow()
+if (process.env.SHOTS_SCHEME === 'dark') await page.emulateMedia({ colorScheme: 'dark' })
 await page.waitForLoadState('domcontentloaded')
 await page.getByTestId('splash').waitFor()
 await page.waitForTimeout(1050)
@@ -179,10 +183,10 @@ async function shot(name: string, marks: Mark[] = []): Promise<void> {
   // keep the pointer out of the way so no row looks hovered
   await page.mouse.move(1270, 4)
   await page.waitForTimeout(700)
-  if (marks.length) await annotate(page, marks)
+  if (marks.length && !plain) await annotate(page, marks)
   const file = join(outDir, `${name}.png`)
   await page.screenshot({ path: file })
-  if (marks.length) await clearAnnotations(page)
+  if (marks.length && !plain) await clearAnnotations(page)
   if (process.platform === 'darwin') execFileSync('sips', ['-Z', '1280', file], { stdio: 'ignore' })
   console.log('saved', file)
 }
