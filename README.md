@@ -17,8 +17,6 @@
   <a href="docs/content-format.md"><img src="docs/buttons/write-tests.svg" alt="Write your own tests"></a>
 </p>
 
-<p align="center"><sub>Installers arrive with the first release. Until then, see <a href="#building-from-source">Building from source</a>.</sub></p>
-
 ![Home screen](docs/screenshots/home.png)
 
 ---
@@ -65,13 +63,21 @@ Reading, Listening and Writing are ready (see [Roadmap](#roadmap)).
 
 ## Install
 
-1. Download the installer for your system with the buttons at the top of this page.
-2. Open it and move the app to Applications (macOS) or follow the setup (Windows).
+1. Download the installer for your system from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top of this page lead there too): the `.dmg` for macOS or the `-windows-setup.exe` for Windows.
 
-The builds are not code-signed yet, so the first launch shows a warning:
+The builds are not code-signed yet, so the first launch shows a warning.
 
-- **macOS:** right-click the app and choose **Open**, then confirm. Or open **System Settings → Privacy & Security** and click **Open Anyway**.
-- **Windows:** when SmartScreen appears, click **More info**, then **Run anyway**.
+**macOS**
+
+1. Open the `.dmg` and drag **IELTS App** to **Applications**.
+2. Right-click the app and choose **Open**, then click **Open** in the dialog.
+3. If there is no Open button, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+
+**Windows**
+
+1. Run the `-windows-setup.exe` file.
+2. When SmartScreen appears, click **More info**, then **Run anyway**.
+3. Follow the setup and start the app from the desktop shortcut.
 
 ---
 
@@ -267,6 +273,10 @@ npm test                          # unit tests
 npm run build && npm run test:e2e # end-to-end tests against the built app
 npm run build && npm run screenshots # refresh the annotated screenshots in the guides
 ```
+
+### Release a new version
+
+Bump `version` in `package.json`, commit, then `git tag v1.0.0` and `git push --tags`. GitHub Actions builds the macOS and Windows installers and attaches them to the release.
 
 ---
 
