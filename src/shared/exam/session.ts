@@ -1,12 +1,15 @@
 import { z } from 'zod'
 import {
+  ESSAY_MAX_CHARS,
   LISTENING_REVIEW_MS,
   PRACTICE_MS_PER_PART_LISTENING,
   PRACTICE_MS_PER_PASSAGE,
-  READING_EXAM_TIME_MS
+  PRACTICE_MS_WRITING,
+  READING_EXAM_TIME_MS,
+  WRITING_EXAM_TIME_MS
 } from '../config'
 import { sectionParts, type Section } from '../content/parts'
-import type { Test } from '../content/schema'
+import type { Test, WritingTask } from '../content/schema'
 import { groupNumbers, partNumbers } from '../content/validate'
 import type { Responses } from '../scoring/score'
 import { annotationSchema, type Annotation } from './annotations'
@@ -20,7 +23,7 @@ const audioStateSchema = z.object({
 })
 
 export const sessionStateSchema = z.object({
-  section: z.enum(['reading', 'listening']),
+  section: z.enum(['reading', 'listening', 'writing']),
   mode: z.enum(['practice', 'exam']),
   partIds: z.array(z.string()),
   status: z.enum(['ready', 'running', 'paused', 'submitted']),
@@ -88,17 +91,22 @@ export function createSession(
   if (chosen.length === 0) throw new Error('No parts selected')
 
   const listening = opts.section === 'listening'
+  const writing = opts.section === 'writing'
+  const ids = chosen.map((p) => p.id)
   let timeLimitMs: number | null = null
   if (opts.mode === 'exam') {
-    timeLimitMs = listening
-      ? listeningExamLimitMs(
-          test,
-          chosen.map((p) => p.id)
-        )
-      : READING_EXAM_TIME_MS
+    if (writing) timeLimitMs = WRITING_EXAM_TIME_MS
+    else timeLimitMs = listening ? listeningExamLimitMs(test, ids) : READING_EXAM_TIME_MS
   } else if (opts.timerEnabled) {
-    const perPart = listening ? PRACTICE_MS_PER_PART_LISTENING : PRACTICE_MS_PER_PASSAGE
-    timeLimitMs = chosen.length * perPart
+    if (writing) {
+      timeLimitMs = writingTasks(test, ids).reduce(
+        (sum, t) => sum + PRACTICE_MS_WRITING[t.number],
+        0
+      )
+    } else {
+      const perPart = listening ? PRACTICE_MS_PER_PART_LISTENING : PRACTICE_MS_PER_PASSAGE
+      timeLimitMs = chosen.length * perPart
+    }
   }
 
   return {
@@ -116,6 +124,10 @@ export function createSession(
     annotations: [],
     audio: listening ? { partIndex: 0, positionMs: 0, finished: false } : null
   }
+}
+
+function writingTasks(test: Test, partIds: string[]): WritingTask[] {
+  return (test.writing?.tasks ?? []).filter((t) => partIds.includes(t.id))
 }
 
 function listeningExamLimitMs(test: Test, partIds: string[]): number {
@@ -159,6 +171,7 @@ function tick(s: SessionState, deltaMs: number): SessionState {
 
 function answer(test: Test, s: SessionState, n: number, value: string | null): SessionState {
   if (s.status !== 'running') return s
+  if (s.section === 'writing') return answerEssay(test, s, n, value)
   const index = selectedIndexOf(test, s, n)
   if (index === -1) return s
   if (s.mode === 'practice' && s.checkedPartIds.includes(s.partIds[index])) return s
@@ -166,6 +179,15 @@ function answer(test: Test, s: SessionState, n: number, value: string | null): S
   void _removed
   if (value === null || value.trim() === '') return { ...s, responses: rest }
   return { ...s, responses: { ...rest, [n]: value } }
+}
+
+// Essays are keyed by task number; whitespace-only text counts as empty.
+function answerEssay(test: Test, s: SessionState, n: number, value: string | null): SessionState {
+  if (!writingTasks(test, s.partIds).some((t) => t.number === n)) return s
+  const { [n]: _removed, ...rest } = s.responses
+  void _removed
+  if (value === null || value.trim() === '') return { ...s, responses: rest }
+  return { ...s, responses: { ...rest, [n]: value.slice(0, ESSAY_MAX_CHARS) } }
 }
 
 function goToPart(test: Test, s: SessionState, index: number): SessionState {
@@ -256,6 +278,7 @@ export function sessionReducer(test: Test, s: SessionState, a: SessionAction): S
     case 'goToQuestion':
       return goToQuestion(test, s, a.number)
     case 'checkPart':
+      if (s.section === 'writing') return s
       if (s.mode !== 'practice' || !s.partIds.includes(a.partId)) return s
       if (s.checkedPartIds.includes(a.partId)) return s
       return { ...s, checkedPartIds: [...s.checkedPartIds, a.partId] }
