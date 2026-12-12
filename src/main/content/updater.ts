@@ -1,6 +1,10 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { createWriteStream } from 'node:fs'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { once } from 'node:events'
+import { finished } from 'node:stream/promises'
 import type { Manifest, ManifestEntry } from '../../shared/content/schema'
 import { isSafeRelativePath, validateManifest } from '../../shared/content/validate'
 import type { InstallReport, UpdateItem } from '../../shared/ipc'
@@ -12,7 +16,7 @@ export type FetchLike = (url: string) => Promise<{
   ok: boolean
   status: number
   headers?: { get(name: string): string | null }
-  arrayBuffer(): Promise<ArrayBuffer>
+  body: ReadableStream<Uint8Array> | null
   text(): Promise<string>
 }>
 
@@ -48,6 +52,38 @@ function fileUrl(manifestUrl: string, path: string): string {
   return new URL(path.split('/').map(encodeURIComponent).join('/'), base).href
 }
 
+// Writes the body to disk chunk by chunk and checks the size and hash on the way.
+async function saveBody(
+  body: ReadableStream<Uint8Array> | null,
+  target: string,
+  file: ManifestEntry['files'][number]
+): Promise<void> {
+  if (!body) throw new Error(unreachable)
+  const hash = createHash('sha256')
+  const out = createWriteStream(target)
+  const reader = body.getReader()
+  let received = 0
+  try {
+    for (;;) {
+      const chunk = await reader.read().catch(() => {
+        throw new Error(unreachable)
+      })
+      if (chunk.done) break
+      received += chunk.value.length
+      if (received > file.size) throw new Error(`Download too large: ${file.path}`)
+      hash.update(chunk.value)
+      if (!out.write(chunk.value)) await once(out, 'drain')
+    }
+    out.end()
+    await finished(out)
+  } catch (err) {
+    await reader.cancel().catch(() => {})
+    out.destroy()
+    throw err
+  }
+  if (hash.digest('hex') !== file.sha256) throw new Error(`hash mismatch: ${file.path}`)
+}
+
 async function downloadEntry(
   manifestUrl: string,
   entry: ManifestEntry,
@@ -67,9 +103,7 @@ async function downloadEntry(
     const target = safeJoin(tempDir, file.path)
     if (target === null) throw new Error(`unsafe path: ${file.path}`)
     await mkdir(dirname(target), { recursive: true })
-    const bytes = Buffer.from(await response.arrayBuffer())
-    if (bytes.length > file.size) throw new Error(`Download too large: ${file.path}`)
-    await writeFile(target, bytes)
+    await saveBody(response.body, target, file)
     onProgress(++done)
   }
 }
@@ -88,8 +122,9 @@ export async function installEntries(
       report.failed.push({ id: entry.id, error: `unsafe path: ${unsafe.path}` })
       continue
     }
-    const tempDir = await mkdtemp(join(tmpdir(), 'ielts-dl-'))
+    let tempDir: string | null = null
     try {
+      tempDir = await mkdtemp(join(tmpdir(), 'ielts-dl-'))
       await downloadEntry(manifestUrl, entry, tempDir, fetchImpl, (done) =>
         onProgress({ id: entry.id, done, total: entry.files.length })
       )
@@ -98,7 +133,7 @@ export async function installEntries(
     } catch (err) {
       report.failed.push({ id: entry.id, error: (err as Error).message })
     } finally {
-      await rm(tempDir, { recursive: true, force: true }).catch(() => {})
+      if (tempDir) await rm(tempDir, { recursive: true, force: true }).catch(() => {})
     }
   }
   return report
