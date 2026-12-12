@@ -26,8 +26,25 @@
   margin-bottom: 32px;
 }
 
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.seeAll {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.seeAll:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
 .sectionTitle {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 18px;
 }
 

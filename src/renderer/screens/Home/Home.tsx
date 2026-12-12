@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
@@ -72,7 +72,12 @@ export function Home(): React.JSX.Element {
 
       {recent.length > 0 && (
         <section>
-          <h2 className={styles.sectionTitle}>{t.recent}</h2>
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle}>{t.recent}</h2>
+            <Link to="/history" className={styles.seeAll}>
+              {t.seeAll}
+            </Link>
+          </div>
           <ul className={styles.recent}>
             {recent.map((attempt) => (
               <li key={attempt.id} className={styles.row}>

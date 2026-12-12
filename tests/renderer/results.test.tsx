@@ -5,18 +5,16 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from '../../src/renderer/components/Toast'
 import { Results } from '../../src/renderer/screens/Results/Results'
-import { ResultsList } from '../../src/renderer/screens/Results/ResultsList'
 import type { Attempt } from '../../src/shared/attempts'
 import type { Test } from '../../src/shared/content/schema'
 
 const getAttempt = vi.fn()
 const getTest = vi.fn()
-const list = vi.fn()
 
 vi.mock('../../src/renderer/api', () => ({
   api: {
     content: { getTest: () => getTest() },
-    attempts: { get: () => getAttempt(), list: () => list() }
+    attempts: { get: () => getAttempt() }
   }
 }))
 
@@ -154,99 +152,5 @@ describe('Results', () => {
   it('sends an unfinished attempt back to the session', async () => {
     renderResults(makeAttempt(null))
     expect(await screen.findByText('session screen')).toBeInTheDocument()
-  })
-})
-
-describe('ResultsList', () => {
-  it('lists finished attempts newest first and skips unfinished ones', async () => {
-    const { session, ...rest } = makeAttempt(null)
-    void session
-    list.mockResolvedValue([
-      {
-        ...rest,
-        id: 'old',
-        testTitle: 'Old test',
-        updatedAt: '2026-01-01T00:00:00Z',
-        result: { raw: 20, total: 40, band: 5.5 }
-      },
-      {
-        ...rest,
-        id: 'new',
-        testTitle: 'New test',
-        updatedAt: '2026-02-01T00:00:00Z',
-        result: { raw: 9, total: 13, band: null }
-      },
-      { ...rest, id: 'open', testTitle: 'Open test', result: null }
-    ])
-    render(
-      <MemoryRouter>
-        <ToastProvider>
-          <ResultsList />
-        </ToastProvider>
-      </MemoryRouter>
-    )
-    const links = await screen.findAllByRole('link')
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/results/new', '/results/old'])
-    expect(screen.getByText('9 / 13')).toBeInTheDocument()
-    expect(screen.getByText('Band 5.5')).toBeInTheDocument()
-  })
-
-  it('names the section of each attempt', async () => {
-    const { session, ...rest } = makeAttempt(null)
-    void session
-    list.mockResolvedValue([
-      { ...rest, id: 'a', section: 'listening', result: { raw: 30, total: 40, band: 7 } },
-      { ...rest, id: 'b', section: 'reading', result: { raw: 30, total: 40, band: 7 } }
-    ])
-    render(
-      <MemoryRouter>
-        <ToastProvider>
-          <ResultsList />
-        </ToastProvider>
-      </MemoryRouter>
-    )
-    expect(await screen.findByText(/^Listening/)).toBeInTheDocument()
-    expect(screen.getByText(/^Reading/)).toBeInTheDocument()
-  })
-
-  it('labels writing attempts with the band or Not graded', async () => {
-    const { session, ...rest } = makeAttempt(null)
-    void session
-    const criterion = { band: 7, comment: '' }
-    const grade = {
-      model: 'm',
-      gradedAt: '2026-02-01T00:00:00Z',
-      wordCount: 200,
-      taskResponse: criterion,
-      coherence: criterion,
-      lexical: criterion,
-      grammar: criterion,
-      strengths: [],
-      improvements: []
-    }
-    const writing = {
-      ...rest,
-      section: 'writing',
-      result: { raw: 0, total: 0, band: null }
-    }
-    list.mockResolvedValue([
-      {
-        ...writing,
-        id: 'graded',
-        updatedAt: '2026-02-01T00:00:00Z',
-        grades: { 1: grade, 2: grade }
-      },
-      { ...writing, id: 'half', updatedAt: '2026-01-01T00:00:00Z', grades: { 1: grade } }
-    ])
-    render(
-      <MemoryRouter>
-        <ToastProvider>
-          <ResultsList />
-        </ToastProvider>
-      </MemoryRouter>
-    )
-    expect(await screen.findByText('Band 7')).toBeInTheDocument()
-    expect(screen.getByText('Not graded')).toBeInTheDocument()
-    expect(screen.getAllByText(/^Writing/).length).toBe(2)
   })
 })

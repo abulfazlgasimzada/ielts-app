@@ -2,7 +2,7 @@ export const strings = {
   nav: {
     home: 'Home',
     library: 'Library',
-    results: 'Results',
+    history: 'History',
     settings: 'Settings'
   },
   home: {
@@ -16,9 +16,39 @@ export const strings = {
     resumeTitle: 'You have an unfinished test',
     resume: 'Continue',
     recent: 'Recent results',
+    seeAll: 'See all',
     practice: 'Practice',
     exam: 'Exam',
     band: 'Band'
+  },
+  history: {
+    title: 'History',
+    empty: 'No results yet. Finish a test to see your progress here.',
+    summary: 'Summary',
+    attempts: (n: number) => (n === 1 ? '1 attempt' : `${n} attempts`),
+    latest: (band: string) => `Latest ${band}`,
+    best: (band: string) => `Best ${band}`,
+    noBand: 'No band yet',
+    filter: 'Show section',
+    all: 'All',
+    chartLabel: 'Band chart',
+    chartEmpty: 'Practice attempts have no band, so there is nothing to chart yet.',
+    showTable: 'Show as table',
+    tableLabel: 'Band history',
+    colDate: 'Date',
+    colSection: 'Section',
+    colBand: 'Band',
+    attemptsList: 'Finished attempts',
+    practice: 'Practice',
+    notGraded: 'Not graded',
+    fullExam: (title: string) => `Full exam · ${title}`,
+    overall: (band: string) => `Overall ${band}`,
+    mistakesTitle: 'Review mistakes',
+    mistakesHint: 'Your latest wrong answers from Reading and Listening.',
+    noMistakes: 'No wrong answers in your recent attempts.',
+    question: (n: number) => `Q${n}`,
+    yourAnswer: 'You',
+    correctAnswer: 'Correct'
   },
   sections: { reading: 'Reading', listening: 'Listening', writing: 'Writing' },
   results: {
