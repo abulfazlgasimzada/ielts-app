@@ -55,6 +55,13 @@ describe('import without a manifest', () => {
     expect(store.resolveAsset('my-test', 'images/chart.png')).not.toBeNull()
   })
 
+  it('accepts a test.json saved with a UTF-8 BOM', async () => {
+    const { src, store } = await setup()
+    await put(src, 'test.json', '﻿' + JSON.stringify(makeTest()))
+    await put(src, 'images/chart.png', 'png')
+    expect(await store.importFolder(src)).toEqual({ installed: ['my-test'], failed: [] })
+  })
+
   it('imports every subfolder with a test.json, including tests/*', async () => {
     const { src, store } = await setup()
     await put(src, 'a/test.json', makeTest('a-test'))

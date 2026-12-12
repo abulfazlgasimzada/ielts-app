@@ -21,7 +21,7 @@ import {
 } from '../../shared/content/validate'
 import type { InstalledTest } from '../../shared/content/installed'
 import type { InstallReport } from '../../shared/ipc'
-import { readJsonSafe, writeJsonAtomic } from '../fs/atomic'
+import { readJsonSafe, stripBom, writeJsonAtomic } from '../fs/atomic'
 import { safeJoin } from '../fs/safePath'
 import { sha256File } from './hash'
 
@@ -50,7 +50,7 @@ export function createContentStore(dir: string): ContentStore {
     const file = join(dir, id, 'test.json')
     if (!(await exists(file))) return undefined
     try {
-      return JSON.parse(await readFile(file, 'utf8'))
+      return JSON.parse(stripBom(await readFile(file, 'utf8')))
     } catch {
       console.warn(`skipping unreadable file ${file}`)
       return null
@@ -163,7 +163,7 @@ export function createContentStore(dir: string): ContentStore {
     try {
       await mkdir(staging, { recursive: true })
       await copyVerified(srcRoot, entry, staging)
-      const staged = JSON.parse(await readFile(join(staging, 'test.json'), 'utf8')) as {
+      const staged = JSON.parse(stripBom(await readFile(join(staging, 'test.json'), 'utf8'))) as {
         id?: unknown
       }
       if (staged.id !== entry.id) throw new Error(`test id does not match manifest: ${entry.id}`)
@@ -199,7 +199,7 @@ export function createContentStore(dir: string): ContentStore {
   async function buildEntry(testDir: string): Promise<ManifestEntry> {
     let raw: unknown
     try {
-      raw = JSON.parse(await readFile(join(testDir, 'test.json'), 'utf8'))
+      raw = JSON.parse(stripBom(await readFile(join(testDir, 'test.json'), 'utf8')))
     } catch (err) {
       throw new Error(`test.json: not valid JSON (${(err as Error).message})`, { cause: err })
     }
