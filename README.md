@@ -1,13 +1,11 @@
-<p align="center"><img src="docs/icon.png" alt="Bandwise icon" width="128" height="128"></p>
-
-<h1 align="center">Bandwise</h1>
-
-<p align="center"><em>Free IELTS practice · by desttex</em></p>
-
 <p align="center">
-  A free desktop app for IELTS Reading, Listening and Writing practice,<br>
-  with an exam screen that works like the computer-delivered test.
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
+    <img src="docs/readme/hero.svg" alt="Bandwise: free IELTS practice for Reading, Listening and Writing" width="900">
+  </picture>
 </p>
+
+<p align="center"><em>by desttex</em></p>
 
 <p align="center">
   <a href="https://github.com/wdest/ielts-app/releases/latest"><img src="docs/buttons/download-macos.svg" alt="Download for macOS"></a>
@@ -23,7 +21,7 @@
 
 ![Home screen](docs/screenshots/home.png)
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Contents
 
@@ -39,7 +37,7 @@
 10. [Author](#author)
 11. [License](#license)
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## What it is
 
@@ -58,7 +56,7 @@ A desktop app for practising the IELTS test. It follows the look and behaviour o
 
 All planned parts are ready: Reading, Listening, Writing, History and the full exam (see [Roadmap](#roadmap)).
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Install
 
@@ -85,7 +83,7 @@ The builds are not code-signed yet, so the first launch shows a warning.
 2. When SmartScreen appears, click **More info**, then **Run anyway**.
 3. Follow the setup and start the app from the desktop shortcut.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## How to use
 
@@ -228,7 +226,7 @@ When a newer version is published, a notice with a **Download** button appears o
 
 ![New version notice](docs/screenshots/update-banner.png)
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Writing feedback (Gemini)
 
@@ -244,7 +242,7 @@ New to this? [How to get a free Gemini key](docs/guide.md#how-to-get-a-free-gemi
 
 ![Where to paste the key](docs/screenshots/gemini-key.png)
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Test content
 
@@ -255,7 +253,7 @@ Tests are not bundled with the app, apart from one original sample in `sample-co
 - **Changing the source:** Settings has a content URL field. It must start with `https://` and point to a `manifest.json`. **Reset** restores the default.
 - **Importing a folder:** **Import folder** installs tests from a local folder laid out like `sample-content/`.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Writing your own tests
 
@@ -283,7 +281,7 @@ npm run sample-audio
 
 It is a dev tool for the sample test only, and needs macOS.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Building from source
 
@@ -312,7 +310,7 @@ Bump `version` in `package.json`, commit, then `git tag v1.0.0` and `git push --
 
 After the workflow finishes, open the draft release on GitHub and press Publish.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Roadmap
 
@@ -321,13 +319,13 @@ After the workflow finishes, open the draft release on GitHub and press Publish.
 - [x] Phase 3: Writing, with feedback from your own free Gemini API key
 - [x] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Disclaimer
 
 This project is not affiliated with IELTS, the British Council, IDP or Cambridge.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Author
 
@@ -339,7 +337,7 @@ Made by **desttex**.
   <a href="https://instagram.com/desttex.me"><img src="docs/buttons/instagram.svg" alt="Instagram: @desttex.me"></a>
 </p>
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## License
 
