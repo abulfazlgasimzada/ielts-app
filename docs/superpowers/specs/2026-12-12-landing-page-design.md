@@ -16,7 +16,7 @@ A promo page for Bandwise at **bandwise.desttex.me**. A student lands, sees what
 - Ready-made template: gives exactly the template look we want to avoid.
 
 ## Decisions
-- Repo `wdest/bandwise-site`, GitHub Pages from `main`, `CNAME` = `bandwise.desttex.me`. Owner adds DNS: `CNAME bandwise → wdest.github.io`.
+- Repo `abulfazlgasimzada/bandwise-site`, GitHub Pages from `main`, `CNAME` = `bandwise.desttex.me`. Owner adds DNS: `CNAME bandwise → abulfazlgasimzada.github.io`.
 - Font: system stack (SF Pro on Mac, Segoe UI on Windows). Colours: white/black, single accent = app red (`#c8102e`, dark `#ff6b7d`); follows `prefers-color-scheme`.
 - Images: fresh clean screenshots of the real app (no arrows), light and dark, taken with Playwright from `sample-content`.
 - Sections: hero (icon, name, "Free IELTS practice", OS download button, exam screenshot) → Reading / Listening / Writing → real exam feel → Writing feedback with your own Gemini key → results & history → free and open source → footer (GitHub, install help, by desttex: desttex.me, Instagram; "not affiliated with IELTS, Cambridge, British Council or IDP").

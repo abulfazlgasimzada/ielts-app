@@ -7,7 +7,7 @@ Small issues found in review and left for later phases. None of them blocks Phas
 - Task 4: minor (deferred): rollback rename failure hides original error
 - Task 5: minor (deferred → Phase 2 updater rework for streamed audio): mkdtemp outside try; text()/arrayBuffer() body errors misreported; streaming large audio files to disk
 - Task 7: minor (deferred → polish task): double toast on double failure; Segmented unreachable by Tab when value matches nothing; tests use clearAllMocks
-- Task 8: minor (deferred): openExternal allows github.com/wdest/../x (still github.com); failed name blur save not retried
+- Task 8: minor (deferred): openExternal allows github.com/abulfazlgasimzada/../x (still github.com); failed name blur save not retried
 - Task 10: minor (accepted): performance.now may pause during macOS sleep → exam timer pauses while asleep; acceptable (spec: timer stops only when closed — lenient side)
 - Task 10: minor (deferred): pushNow could be overwritten by an older in-flight write; no regression test for "answer after ticks saves current remainingMs"
 - Task 11: minor (deferred → polish): split ids grow; overlapping 2nd note has no marker; <mark> needs role=button + Space; menu right-edge clamp

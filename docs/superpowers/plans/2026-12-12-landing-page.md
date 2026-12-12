@@ -4,7 +4,7 @@
 
 **Goal:** A one-page promo site for Bandwise at bandwise.desttex.me with real app screenshots and a one-click download for the visitor's OS.
 
-**Architecture:** Plain static site (HTML + CSS + one small JS module) in a new repo `wdest/bandwise-site`, served by GitHub Pages from `main` root. Screenshots come from a new Playwright script in `ielts-app` that captures the real built app, light and dark, without overlays.
+**Architecture:** Plain static site (HTML + CSS + one small JS module) in a new repo `abulfazlgasimzada/bandwise-site`, served by GitHub Pages from `main` root. Screenshots come from a new Playwright script in `ielts-app` that captures the real built app, light and dark, without overlays.
 
 **Tech Stack:** HTML, CSS, vanilla JS (ES module), `node:test` for the download logic, Playwright (`_electron`) for screenshots, `gh` CLI for repo + Pages.
 
@@ -17,8 +17,8 @@
 - Colours: light bg `#ffffff`, text `#1d1d1f`, secondary `#6e6e73`; dark bg `#000000`, text `#f5f5f7`, secondary `#a1a1a6`; accent `#c8102e` (light) / `#ff6b7d` (dark). Switch with `prefers-color-scheme`.
 - No generated images, emoji icons, gradient blobs, stock art, icon fonts or third-party scripts. Only real app screenshots and the app icon (`ielts-app/docs/icon.png`, `build/logo/*.svg`).
 - Copy is English (app is English-only). Footer must include: "Bandwise is not affiliated with IELTS, Cambridge, British Council or IDP."
-- Footer links: GitHub `https://github.com/wdest/ielts-app`, install help (README troubleshooting anchor), `https://desttex.me`, `https://instagram.com/desttex.me`.
-- Release assets are named `Bandwise-<version>-mac.dmg` and `Bandwise-<version>-windows-setup.exe` (see `electron-builder.yml`); fallback URL `https://github.com/wdest/ielts-app/releases/latest`.
+- Footer links: GitHub `https://github.com/abulfazlgasimzada/ielts-app`, install help (README troubleshooting anchor), `https://desttex.me`, `https://instagram.com/desttex.me`.
+- Release assets are named `Bandwise-<version>-mac.dmg` and `Bandwise-<version>-windows-setup.exe` (see `electron-builder.yml`); fallback URL `https://github.com/abulfazlgasimzada/ielts-app/releases/latest`.
 - Code must look hand-written: short plain comments only where needed.
 - Never read files in the `ielts-content` repo; screenshots use `ielts-app/sample-content` only.
 
@@ -51,7 +51,7 @@
 - Create: `bandwise-site/download.js`, `bandwise-site/download.test.js`, `bandwise-site/package.json` (`"type": "module"`, `"test": "node --test"`)
 
 **Interfaces:**
-- Produces: `detectOS(userAgent: string, platform?: string): 'mac' | 'windows' | 'other'`; `pickAsset(assets: {name: string, browser_download_url: string}[], os): string | null` (matches `-mac.dmg` / `-windows-setup.exe`, ignores `.blockmap`); `setupDownloads(): Promise<void>` — fetches `https://api.github.com/repos/wdest/ielts-app/releases/latest`, sets `href` and label of `#download-primary` ("Download for Mac" / "Download for Windows" / "Download") and `#download-mac`, `#download-windows`, and fills `#version` with the tag. Any failure leaves the HTML fallback links untouched.
+- Produces: `detectOS(userAgent: string, platform?: string): 'mac' | 'windows' | 'other'`; `pickAsset(assets: {name: string, browser_download_url: string}[], os): string | null` (matches `-mac.dmg` / `-windows-setup.exe`, ignores `.blockmap`); `setupDownloads(): Promise<void>` — fetches `https://api.github.com/repos/abulfazlgasimzada/ielts-app/releases/latest`, sets `href` and label of `#download-primary` ("Download for Mac" / "Download for Windows" / "Download") and `#download-mac`, `#download-windows`, and fills `#version` with the tag. Any failure leaves the HTML fallback links untouched.
 
 - [ ] **Step 1: Write failing tests** in `download.test.js`: Mac UA → `'mac'`; Windows UA → `'windows'`; Linux and iPhone UA → `'other'`; `pickAsset` with the v1.0.3 asset list (`Bandwise-1.0.3-mac.dmg`, `.dmg.blockmap`, `Bandwise-1.0.3-windows-setup.exe`, `.exe.blockmap`, `latest.yml`, `latest-mac.yml`) returns the `.dmg` URL for mac, `.exe` URL for windows, `null` for other and for an empty list.
 - [ ] **Step 2:** `npm test` → FAIL (module missing).
@@ -74,7 +74,7 @@
 
 ### Task 4: Publish
 
-- [ ] **Step 1:** `gh repo create wdest/bandwise-site --public --source . --push`.
-- [ ] **Step 2:** Enable Pages from `main` root with custom domain: `gh api -X POST repos/wdest/bandwise-site/pages -f 'source[branch]=main' -f 'source[path]=/'`, then `gh api -X PUT repos/wdest/bandwise-site/pages -f cname=bandwise.desttex.me`.
-- [ ] **Step 3:** After the owner's DNS record resolves (`dig +short bandwise.desttex.me` shows `wdest.github.io.`), enable HTTPS: `gh api -X PUT repos/wdest/bandwise-site/pages -F https_enforced=true`. Expected: `curl -sI https://bandwise.desttex.me` → `200`.
+- [ ] **Step 1:** `gh repo create abulfazlgasimzada/bandwise-site --public --source . --push`.
+- [ ] **Step 2:** Enable Pages from `main` root with custom domain: `gh api -X POST repos/abulfazlgasimzada/bandwise-site/pages -f 'source[branch]=main' -f 'source[path]=/'`, then `gh api -X PUT repos/abulfazlgasimzada/bandwise-site/pages -f cname=bandwise.desttex.me`.
+- [ ] **Step 3:** After the owner's DNS record resolves (`dig +short bandwise.desttex.me` shows `abulfazlgasimzada.github.io.`), enable HTTPS: `gh api -X PUT repos/abulfazlgasimzada/bandwise-site/pages -F https_enforced=true`. Expected: `curl -sI https://bandwise.desttex.me` → `200`.
 - [ ] **Step 4:** Add the site link to the `ielts-app` README (button image style as the other links) and commit; ask the owner before pushing `ielts-app`.
