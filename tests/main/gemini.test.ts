@@ -93,6 +93,13 @@ describe('key store', () => {
     await expect(store.set(KEY)).rejects.toThrow('Secure storage is not available on this computer')
   })
 
+  it('refuses the Linux basic_text backend', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'keys-'))
+    const box = { ...fakeBox(), getSelectedStorageBackend: () => 'basic_text' }
+    const store = createKeyStore(join(dir, 'gemini.key'), box)
+    await expect(store.set(KEY)).rejects.toThrow('Secure storage is not available')
+  })
+
   it('treats a corrupt file as no key', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'keys-'))
     const file = join(dir, 'gemini.key')

@@ -1,4 +1,5 @@
 import { countEssayWords, writingGradeSchema, type WritingGrade } from '../../shared/writing'
+import type { GeminiError } from '../../shared/gemini'
 import { buildGradeRequest, type GradeInput } from './prompt'
 
 export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com'
@@ -14,8 +15,7 @@ export type HttpLike = (
   }
 ) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>
 
-export type GeminiError =
-  'invalid-key' | 'model' | 'quota' | 'offline' | 'timeout' | 'blocked' | 'bad-response'
+export type { GeminiError }
 
 const MESSAGES: Record<GeminiError, string> = {
   'invalid-key': 'Gemini did not accept the API key',

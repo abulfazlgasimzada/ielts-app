@@ -1,3 +1,4 @@
+import { MODEL_NAME_PATTERN } from '../../shared/gemini'
 import { DEFAULT_SETTINGS } from '../../shared/settings'
 import type { Settings } from '../../shared/settings'
 import { readJsonSafe, writeJsonAtomic } from '../fs/atomic'
@@ -37,7 +38,7 @@ function parseSettings(raw: unknown): Settings {
         ? audioVolume
         : DEFAULT_SETTINGS.audioVolume,
     geminiModel:
-      typeof geminiModel === 'string' && /^[a-z0-9.-]{0,80}$/.test(geminiModel)
+      typeof geminiModel === 'string' && MODEL_NAME_PATTERN.test(geminiModel)
         ? geminiModel
         : DEFAULT_SETTINGS.geminiModel
   }

@@ -2,7 +2,7 @@ import type { ManifestEntry, Test } from './content/schema'
 import type { InstalledTest } from './content/installed'
 import type { Attempt, AttemptSummary } from './attempts'
 import type { Settings } from './settings'
-import type { GeminiError } from '../main/gemini/client'
+import type { GeminiError } from './gemini'
 import type { WritingGrade } from './writing'
 
 export type InstallReport = {
@@ -16,6 +16,8 @@ export type UpdateItem = {
 }
 
 export type InstallProgress = { id: string; done: number; total: number }
+
+export type { GeminiError }
 
 export interface IeltsApi {
   content: {

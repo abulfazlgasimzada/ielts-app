@@ -243,6 +243,38 @@ describe('ipc handlers', () => {
       expect(deps.settings.set).toHaveBeenCalledWith({ geminiModel: 'gemini-2.5-flash' })
     })
 
+    it('only picks model names the setting accepts', async () => {
+      const { handlers, deps } = setup()
+      const body = {
+        models: [
+          { name: 'models/Bad Flash!', supportedGenerationMethods: ['generateContent'] },
+          { name: 'models/gemini-2.0-flash', supportedGenerationMethods: ['generateContent'] }
+        ]
+      }
+      deps.http.mockResolvedValue(okJson(body) as never)
+      await handlers[CH.geminiSetKey](KEY)
+      expect(deps.settings.set).toHaveBeenCalledWith({ geminiModel: 'gemini-2.0-flash' })
+    })
+
+    it('grades without the image when it cannot be read', async () => {
+      const { handlers, deps } = ready()
+      deps.content.getTest.mockResolvedValue({
+        ...writingTest,
+        writing: {
+          tasks: [
+            {
+              ...writingTest.writing.tasks[0],
+              prompt: [{ id: 'i', type: 'image', src: 'images/a.png', alt: '' }]
+            }
+          ]
+        }
+      } as never)
+      deps.content.resolveAsset.mockReturnValue('/nonexistent/dir/a.png' as never)
+      const result = (await handlers[CH.geminiGrade]('a1', 2)) as { ok: boolean }
+      expect(result.ok).toBe(true)
+      expect(JSON.stringify(deps.http.mock.calls[0][1].body)).not.toContain('inlineData')
+    })
+
     it('rejects a key of the wrong size', async () => {
       const { handlers } = setup()
       await expect(handlers[CH.geminiSetKey]('short')).rejects.toThrow()

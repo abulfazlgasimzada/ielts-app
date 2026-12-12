@@ -7,6 +7,7 @@ export type SecretBox = {
   isEncryptionAvailable(): boolean
   encryptString(s: string): Buffer
   decryptString(b: Buffer): string
+  getSelectedStorageBackend?(): string
 }
 
 export type KeyStore = {
@@ -40,7 +41,7 @@ export function createKeyStore(file: string, box: SecretBox): KeyStore {
     async set(rawKey) {
       const key = rawKey.trim()
       if (key === '') throw new Error('The key is empty')
-      if (!box.isEncryptionAvailable()) {
+      if (!box.isEncryptionAvailable() || box.getSelectedStorageBackend?.() === 'basic_text') {
         throw new Error('Secure storage is not available on this computer')
       }
       await mkdir(dirname(file), { recursive: true })

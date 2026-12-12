@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { attemptSchema, type Attempt } from '../shared/attempts'
 import { MIN_WORDS_TO_GRADE } from '../shared/config'
+import { MODEL_NAME_PATTERN } from '../shared/gemini'
 import { countEssayWords, type WritingGrade } from '../shared/writing'
 import { CH, type InstallProgress } from '../shared/ipc'
 import type { AttemptStore } from './attempts/store'
@@ -46,10 +47,7 @@ const settingsPatchSchema = z
     examContrast: z.enum(['black-on-white', 'white-on-black', 'yellow-on-black']),
     candidateName: z.string(),
     audioVolume: z.number().min(0).max(1),
-    geminiModel: z
-      .string()
-      .max(80)
-      .regex(/^[a-z0-9.-]*$/)
+    geminiModel: z.string().max(80).regex(MODEL_NAME_PATTERN)
   })
   .partial()
   .strict()
@@ -76,10 +74,12 @@ export function createHandlers(deps: HandlerDeps): Handlers {
   const options = { baseUrl: deps.geminiBaseUrl }
   const running = new Map<string, Promise<GradeResult>>()
 
+  const usable = (names: string[]): string[] => names.filter((n) => MODEL_NAME_PATTERN.test(n))
+
   async function chosenModel(key: string): Promise<string> {
     const set = (await settings.get()).geminiModel
     if (set !== '') return set
-    const picked = pickModel(await listModels(deps.http, key, options))
+    const picked = pickModel(usable(await listModels(deps.http, key, options)))
     if (picked === null) throw new GeminiFailure('model')
     return picked
   }
@@ -109,7 +109,11 @@ export function createHandlers(deps: HandlerDeps): Handlers {
       const path = content.resolveAsset(attempt.testId, imageBlock.src)
       const mimeType = MIME[extname(imageBlock.src).toLowerCase()]
       if (path && mimeType) {
-        image = { mimeType, data: (await readFile(path)).toString('base64') }
+        try {
+          image = { mimeType, data: (await readFile(path)).toString('base64') }
+        } catch {
+          // grade without the picture rather than fail (and never show the path)
+        }
       }
     }
 
@@ -197,7 +201,7 @@ export function createHandlers(deps: HandlerDeps): Handlers {
         return { ok: false, error: 'storage' }
       }
       if ((await settings.get()).geminiModel === '') {
-        const picked = pickModel(names)
+        const picked = pickModel(usable(names))
         if (picked !== null) await settings.set({ geminiModel: picked })
       }
       return { ok: true }
