@@ -2,7 +2,7 @@ import { memo } from 'react'
 import type { Test } from '../../../shared/content/schema'
 import { partNumbers } from '../../../shared/content/validate'
 import type { SessionAction, SessionState } from '../../../shared/exam/session'
-import { allQuestionNumbers, partNumber, selectedPassages } from '../numbers'
+import { allQuestionNumbers, partNumber, selectedParts } from '../numbers'
 import { revealQuestion } from '../reveal'
 import styles from './shell.module.css'
 
@@ -15,11 +15,11 @@ type Props = {
 }
 
 function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): React.JSX.Element {
-  const passages = selectedPassages(test, state)
+  const parts = selectedParts(test, state)
   const order = allQuestionNumbers(test, state)
   const current = state.currentQuestion
   const position = current === null ? -1 : order.indexOf(current)
-  const currentPassage = passages[state.currentPartIndex]
+  const currentPart = parts[state.currentPartIndex]
   const practice = state.mode === 'practice'
 
   function goTo(n: number): void {
@@ -35,14 +35,14 @@ function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): Re
   return (
     <nav className={styles.bottomNav} aria-label="Questions">
       <div className={styles.parts}>
-        {passages.map((passage, index) => {
-          const numbers = partNumbers(passage)
-          const part = partNumber(test, passage)
+        {parts.map((item, index) => {
+          const numbers = partNumbers(item)
+          const part = partNumber(test, state.section, item)
           if (index !== state.currentPartIndex) {
             const answered = numbers.filter((n) => state.responses[n] !== undefined).length
             return (
               <button
-                key={passage.id}
+                key={item.id}
                 type="button"
                 className={styles.partButton}
                 onClick={() => dispatch({ type: 'goToPart', index })}
@@ -52,7 +52,7 @@ function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): Re
             )
           }
           return (
-            <div key={passage.id} className={styles.partOpen}>
+            <div key={item.id} className={styles.partOpen}>
               <span className={styles.partLabel}>Part {part}</span>
               {numbers.map((n) => {
                 const flagged = state.flagged.includes(n)
@@ -112,10 +112,8 @@ function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): Re
             <button
               type="button"
               className={styles.textButton}
-              disabled={!currentPassage || state.checkedPartIds.includes(currentPassage.id)}
-              onClick={() =>
-                currentPassage && dispatch({ type: 'checkPart', partId: currentPassage.id })
-              }
+              disabled={!currentPart || state.checkedPartIds.includes(currentPart.id)}
+              onClick={() => currentPart && dispatch({ type: 'checkPart', partId: currentPart.id })}
             >
               Check answers
             </button>

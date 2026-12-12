@@ -17,6 +17,7 @@ type AudioState = {
   positionMs: number
   durationMs: number
   ready: boolean
+  isPlaying: boolean
   seek(ms: number): void
   toggle(): void
 }
@@ -33,6 +34,7 @@ export function useAudio(options: Options): AudioState {
   const [positionMs, setPositionMs] = useState(startAtMs)
   const [durationMs, setDurationMs] = useState(0)
   const [ready, setReady] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(false)
 
   useEffect(() => {
     latest.current = options
@@ -67,8 +69,13 @@ export function useAudio(options: Options): AudioState {
       setPositionMs(audio.currentTime * 1000)
       if (Date.now() - lastProgress.current >= PROGRESS_INTERVAL_MS) reportProgress(audio)
     }
-    const onPause = (): void => reportProgress(audio)
+    const onPlay = (): void => setIsPlaying(true)
+    const onPause = (): void => {
+      setIsPlaying(false)
+      reportProgress(audio)
+    }
     const onEnd = (): void => {
+      setIsPlaying(false)
       reportProgress(audio)
       latest.current.onEnded()
     }
@@ -76,12 +83,14 @@ export function useAudio(options: Options): AudioState {
 
     audio.addEventListener('loadedmetadata', onMeta)
     audio.addEventListener('timeupdate', onTime)
+    audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
     audio.addEventListener('ended', onEnd)
     audio.addEventListener('error', onErr)
     return () => {
       audio.removeEventListener('loadedmetadata', onMeta)
       audio.removeEventListener('timeupdate', onTime)
+      audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
       audio.removeEventListener('ended', onEnd)
       audio.removeEventListener('error', onErr)
@@ -146,5 +155,5 @@ export function useAudio(options: Options): AudioState {
     else audio.pause()
   }, [mode])
 
-  return { positionMs, durationMs, ready, seek, toggle }
+  return { positionMs, durationMs, ready, isPlaying, seek, toggle }
 }

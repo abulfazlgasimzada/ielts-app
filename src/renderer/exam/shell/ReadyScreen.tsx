@@ -4,8 +4,13 @@ import styles from './shell.module.css'
 type Props = { title: string; state: SessionState; onStart: () => void }
 
 function rules(state: SessionState): string {
-  if (state.mode === 'exam') return '60 minutes · no pause · auto-submit'
-  const parts = state.partIds.length === 1 ? '1 passage' : `${state.partIds.length} passages`
+  const listening = state.section === 'listening'
+  if (state.mode === 'exam') {
+    const minutes = listening ? Math.ceil((state.timeLimitMs ?? 0) / 60_000) : 60
+    return `${minutes} minutes · no pause · auto-submit`
+  }
+  const noun = listening ? 'part' : 'passage'
+  const parts = `${state.partIds.length} ${noun}${state.partIds.length === 1 ? '' : 's'}`
   const timer = state.timeLimitMs === null ? 'no timer' : `${state.timeLimitMs / 60_000} minutes`
   return `Practice · ${parts} · ${timer} · you can pause`
 }

@@ -1,0 +1,74 @@
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px;
+}
+
+.content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.banner {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--exam-text);
+  background: var(--exam-band);
+  font-weight: 700;
+}
+
+.alert {
+  background: #d32f2f;
+  border-color: #d32f2f;
+  color: #ffffff;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--exam-line);
+  background: var(--exam-band);
+}
+
+.player button {
+  padding: 6px 12px;
+  border: 1px solid var(--exam-text);
+  border-radius: 4px;
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.player button:focus-visible,
+.player input:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+}
+
+.seek {
+  flex: 1;
+  min-width: 160px;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.transcript {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--exam-line);
+  line-height: 1.6;
+}

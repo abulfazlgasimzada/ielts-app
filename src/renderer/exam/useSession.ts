@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildResult, type Attempt } from '../../shared/attempts'
+import { sectionParts } from '../../shared/content/parts'
 import type { Test } from '../../shared/content/schema'
 import { sessionReducer, type SessionAction, type SessionState } from '../../shared/exam/session'
 import { api } from '../api'
@@ -29,8 +30,8 @@ async function loadAttempt(attemptId: string): Promise<Loaded> {
   const attempt = await api.attempts.get(attemptId)
   if (!attempt) throw new Error('Attempt not found')
   const test = await api.content.getTest(attempt.testId)
-  const known = test.reading?.passages.map((p) => p.id) ?? []
-  const { partIds, currentPartIndex } = attempt.session
+  const { partIds, currentPartIndex, section } = attempt.session
+  const known = sectionParts(test, section).map((p) => p.id)
   const consistent =
     partIds.length > 0 &&
     currentPartIndex < partIds.length &&

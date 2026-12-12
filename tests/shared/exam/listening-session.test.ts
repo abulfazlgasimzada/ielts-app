@@ -114,4 +114,38 @@ describe('listening session', () => {
     }
     expect(createSession(reading, { section: 'reading', mode: 'exam' }).audio).toBeNull()
   })
+
+  it('clamps audio progress to the part duration', () => {
+    const s = run(exam(), { type: 'start' }, { type: 'audioProgress', positionMs: 999_999 })
+    expect(s.audio?.positionMs).toBe(300_000)
+    expect(run(s, { type: 'audioProgress', positionMs: Infinity })).toBe(s)
+  })
+
+  it('restarts the audio when practice switches part', () => {
+    const s = run(
+      createSession(test, { section: 'listening', mode: 'practice' }),
+      { type: 'start' },
+      { type: 'audioProgress', positionMs: 7000 },
+      { type: 'goToPart', index: 2 }
+    )
+    expect(s.audio).toEqual({ partIndex: 2, positionMs: 0, finished: false })
+    const back = run(s, { type: 'goToQuestion', number: 3 })
+    expect(back.audio?.partIndex).toBe(0)
+  })
+
+  it('keeps the audio running when an exam student switches part', () => {
+    const s = run(exam(), { type: 'start' }, { type: 'audioProgress', positionMs: 7000 })
+    const moved = run(s, { type: 'goToPart', index: 2 })
+    expect(moved.currentPartIndex).toBe(2)
+    expect(moved.audio).toEqual({ partIndex: 0, positionMs: 7000, finished: false })
+  })
+
+  it('gives no band for a partial listening practice', () => {
+    const practice = createSession(test, {
+      section: 'listening',
+      mode: 'practice',
+      partIds: ['l1']
+    })
+    expect(buildResult(test, { ...practice, responses: { 1: 'TRUE' } }).band).toBeNull()
+  })
 })

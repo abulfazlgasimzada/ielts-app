@@ -1,3 +1,4 @@
+import { strings } from '../../strings'
 import { isTimerUrgent, timerText } from './formatTimer'
 import styles from './shell.module.css'
 
@@ -11,6 +12,8 @@ type Props = {
   onOpenSettings: () => void
   onPause: () => void
   onExit: () => void
+  /** Listening only. `playingPart` is null once the audio is over. */
+  audio?: { playingPart: number | null; volume: number; onVolume: (value: number) => void }
 }
 
 export function TopBar({
@@ -22,7 +25,8 @@ export function TopBar({
   onToggleTimer,
   onOpenSettings,
   onPause,
-  onExit
+  onExit,
+  audio
 }: Props): React.JSX.Element {
   const practice = mode === 'practice'
   return (
@@ -42,6 +46,26 @@ export function TopBar({
         )}
       </div>
       <div className={styles.topActions}>
+        {audio && mode === 'exam' && (
+          <>
+            {audio.playingPart !== null && (
+              <span className={styles.audioStatus}>
+                {strings.listening.audioPlaying(audio.playingPart)}
+              </span>
+            )}
+            <label className={styles.audioVolume}>
+              {strings.listening.volume}
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={audio.volume}
+                onChange={(e) => audio.onVolume(Number(e.target.value))}
+              />
+            </label>
+          </>
+        )}
         <button type="button" className={styles.textButton} onClick={onOpenSettings}>
           Settings
         </button>

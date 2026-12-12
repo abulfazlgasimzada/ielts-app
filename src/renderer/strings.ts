@@ -112,6 +112,20 @@ export const strings = {
     volume: 'Volume',
     continue: 'Continue'
   },
+  listening: {
+    instruction: 'Listen and answer questions',
+    audioPlaying: (part: number) => `Part ${part} audio is playing`,
+    review: 'You have 2 minutes to check your answers.',
+    audioFailed: (part: number) =>
+      `The audio for Part ${part} could not be played. You can still answer the questions.`,
+    volume: 'Volume',
+    play: 'Play',
+    pause: 'Pause',
+    back: 'Back 5 seconds',
+    forward: 'Forward 5 seconds',
+    seek: 'Seek',
+    transcript: 'Transcript'
+  },
   toast: { close: 'Close' },
   errors: { load: 'Could not load the data' },
   loading: 'Loading'

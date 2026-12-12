@@ -15,7 +15,7 @@ export type SessionStatus = 'ready' | 'running' | 'paused' | 'submitted'
 
 const audioStateSchema = z.object({
   partIndex: z.number().int().nonnegative(),
-  positionMs: z.number().nonnegative(),
+  positionMs: z.number().finite().nonnegative(),
   finished: z.boolean()
 })
 
@@ -171,24 +171,38 @@ function answer(test: Test, s: SessionState, n: number, value: string | null): S
 function goToPart(test: Test, s: SessionState, index: number): SessionState {
   const part = sectionParts(test, s.section).find((p) => p.id === s.partIds[index])
   if (!part) return s
-  return {
-    ...s,
-    currentPartIndex: index,
-    currentQuestion: partNumbers(part)[0] ?? null
-  }
+  return withPracticeAudio(
+    { ...s, currentPartIndex: index, currentQuestion: partNumbers(part)[0] ?? null },
+    index
+  )
 }
 
-function audioProgress(s: SessionState, positionMs: number): SessionState {
+// In practice the audio follows the selected part and starts from the beginning.
+function withPracticeAudio(s: SessionState, index: number): SessionState {
+  if (s.mode !== 'practice' || !s.audio || s.audio.partIndex === index) return s
+  return { ...s, audio: { partIndex: index, positionMs: 0, finished: false } }
+}
+
+function partDurationMs(test: Test, s: SessionState, partIndex: number): number | null {
+  const part = test.listening?.parts.find((p) => p.id === s.partIds[partIndex])
+  return part ? part.audio.durationSec * 1000 : null
+}
+
+function audioProgress(test: Test, s: SessionState, positionMs: number): SessionState {
   if (s.status !== 'running' || !s.audio || s.audio.finished) return s
   if (!Number.isFinite(positionMs) || positionMs < 0) return s
-  return { ...s, audio: { ...s.audio, positionMs } }
+  const max = partDurationMs(test, s, s.audio.partIndex)
+  return {
+    ...s,
+    audio: { ...s.audio, positionMs: max === null ? positionMs : Math.min(positionMs, max) }
+  }
 }
 
 function audioEnded(test: Test, s: SessionState): SessionState {
   if (s.status !== 'running' || !s.audio || s.audio.finished) return s
   if (s.mode === 'practice') {
-    const part = test.listening?.parts.find((p) => p.id === s.partIds[s.audio?.partIndex ?? 0])
-    return { ...s, audio: { ...s.audio, positionMs: (part?.audio.durationSec ?? 0) * 1000 } }
+    const end = partDurationMs(test, s, s.audio.partIndex) ?? 0
+    return { ...s, audio: { ...s.audio, positionMs: end } }
   }
   const next = s.audio.partIndex + 1
   if (next >= s.partIds.length) return { ...s, audio: { ...s.audio, finished: true } }
@@ -198,7 +212,7 @@ function audioEnded(test: Test, s: SessionState): SessionState {
 function goToQuestion(test: Test, s: SessionState, n: number): SessionState {
   const index = selectedIndexOf(test, s, n)
   if (index === -1) return s
-  return { ...s, currentPartIndex: index, currentQuestion: n }
+  return withPracticeAudio({ ...s, currentPartIndex: index, currentQuestion: n }, index)
 }
 
 export function sessionReducer(test: Test, s: SessionState, a: SessionAction): SessionState {
@@ -212,7 +226,7 @@ export function sessionReducer(test: Test, s: SessionState, a: SessionAction): S
     case 'resume':
       return s.status === 'paused' ? { ...s, status: 'running' } : s
     case 'audioProgress':
-      return audioProgress(s, a.positionMs)
+      return audioProgress(test, s, a.positionMs)
     case 'audioEnded':
       return audioEnded(test, s)
     case 'restore':
