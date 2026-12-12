@@ -205,7 +205,9 @@ describe('content store', () => {
     expect(report.installed).toEqual(['t1'])
     expect(report.failed).toEqual([{ id: 't2', error: 'missing file: tests/t2/test.json' }])
     const empty = await mkdtemp(join(tmpdir(), 'ielts-empty-'))
-    expect((await store.importFolder(empty)).failed[0].id).toBe('manifest')
+    expect((await store.importFolder(empty)).failed[0].error).toBe(
+      'No test.json found in this folder'
+    )
   })
 })
 

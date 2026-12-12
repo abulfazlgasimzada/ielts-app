@@ -103,7 +103,8 @@ export function Library(): React.JSX.Element {
     try {
       const report = await api.content.importFolder()
       if (!report) return
-      if (report.failed.length > 0) showToast(report.failed.map((f) => f.error).join('\n'))
+      if (report.failed.length > 0)
+        showToast(report.failed.map((f) => `${f.id}: ${f.error}`).join('\n'))
       else showToast(t.imported)
       reload()
     } catch (error) {

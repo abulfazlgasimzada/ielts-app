@@ -22,6 +22,14 @@ Paths in the manifest's `files` are relative to the content root (`tests/<id>/te
 `src` values in `test.json` are relative to the test folder (`images/map.png`). Paths must not be empty, start with `/` or `\`, contain a drive letter, a `..`
 segment or a backslash.
 
+## Importing without a manifest
+
+**Import folder** also accepts a folder without `manifest.json`. It can be a single test folder
+(`test.json` plus the files it references), or a folder whose subfolders (or `tests/*`) each contain
+a `test.json`. The app checks the test, verifies every referenced file exists, computes the hashes
+itself and installs it. Importing the same test id again replaces it. Problems are listed in plain
+English, for example `Missing file: images/map.png`.
+
 ## manifest.json
 
 ```json
