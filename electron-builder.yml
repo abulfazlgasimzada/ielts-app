@@ -34,6 +34,12 @@ mac:
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
   notarize: false
+  # No Apple Developer certificate: sign ad-hoc, otherwise Apple Silicon refuses
+  # to open the downloaded app ("damaged"). Hardened runtime needs a real team ID.
+  identity: '-'
+  hardenedRuntime: false
+dmg:
+  format: ULFO
 npmRebuild: false
 publish:
   provider: github
