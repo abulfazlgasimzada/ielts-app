@@ -57,7 +57,7 @@ A desktop app for practising the IELTS test. It follows the look and behaviour o
 - **Reading, Listening and Writing:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
 - **Writing with feedback:** a Task 1 and Task 2 editor like the real test (word count, 60-minute exam timer, no spell check). For a band estimate on the four criteria you can add your own free Gemini key, see [Writing feedback](#writing-feedback-gemini).
 - **Saved as you go:** if the app closes or crashes, the test continues where you stopped. At most a few seconds of exam time are lost.
-- **Private:** everything stays on your computer. The app goes online to download test content and, only if you add a key and press Grade, to get Writing feedback (see [Writing feedback](#writing-feedback-gemini)).
+- **Private:** everything stays on your computer. The app goes online to download test content and, only if you add a key, to check it and load the model list with Google; your answer, the task and the Task 1 image are sent only when you press Grade to get Writing feedback (see [Writing feedback](#writing-feedback-gemini)).
 
 Reading, Listening and Writing are ready (see [Roadmap](#roadmap)).
 

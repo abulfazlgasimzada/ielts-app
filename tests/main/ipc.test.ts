@@ -228,6 +228,32 @@ describe('ipc handlers', () => {
       expect(a).toEqual(b)
     })
 
+    it('keeps both grades when two tasks finish together', async () => {
+      const { handlers, deps } = ready()
+      let stored: Record<string, unknown> = {
+        ...attemptWith('submitted', essay),
+        session: { status: 'submitted', responses: { '1': essay, '2': essay } }
+      }
+      vi.mocked(deps.attempts.get).mockImplementation(async () => structuredClone(stored) as never)
+      vi.mocked(deps.attempts.save).mockImplementation((async (a: Record<string, unknown>) => {
+        await new Promise((r) => setTimeout(r, 10))
+        stored = a
+      }) as never)
+      deps.content.getTest.mockResolvedValue({
+        ...writingTest,
+        writing: {
+          tasks: [
+            ...writingTest.writing.tasks,
+            { ...writingTest.writing.tasks[0], id: 'w1', number: 1 }
+          ]
+        }
+      } as never)
+      await Promise.all([handlers[CH.geminiGrade]('a1', 1), handlers[CH.geminiGrade]('a1', 2)])
+      const grades = stored.grades as Record<string, unknown>
+      expect(grades['1']).toBeDefined()
+      expect(grades['2']).toBeDefined()
+    })
+
     it('does not store a key the API rejects', async () => {
       const { handlers, deps } = setup()
       deps.http.mockResolvedValue({ ok: false, status: 403, json: async () => ({}) } as never)

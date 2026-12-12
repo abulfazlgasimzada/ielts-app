@@ -84,6 +84,26 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     return picked
   }
 
+  // one save at a time per attempt, so the second grade reloads after the first is stored
+  const saveQueue = new Map<string, Promise<void>>()
+
+  function saveGrade(attemptId: string, task: 1 | 2, grade: WritingGrade): Promise<void> {
+    const run = async (): Promise<void> => {
+      // the student may have changed the attempt while we waited, so load it again
+      const latest: Attempt | null = await attempts.get(attemptId)
+      if (latest) {
+        await attempts.save({ ...latest, grades: { ...latest.grades, [String(task)]: grade } })
+      }
+    }
+    const tail = (saveQueue.get(attemptId) ?? Promise.resolve()).then(run, run)
+    const settled = tail.catch(() => {})
+    saveQueue.set(attemptId, settled)
+    void settled.then(() => {
+      if (saveQueue.get(attemptId) === settled) saveQueue.delete(attemptId)
+    })
+    return tail
+  }
+
   async function runGrade(attemptId: string, task: 1 | 2): Promise<GradeResult> {
     const attempt = await attempts.get(attemptId)
     if (!attempt || attempt.section !== 'writing' || attempt.session.status !== 'submitted') {
@@ -95,7 +115,13 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     const key = await deps.keys.get()
     if (key === null) return { ok: false, error: 'no-key' }
 
-    const test = await content.getTest(attempt.testId)
+    let test: Awaited<ReturnType<typeof content.getTest>>
+    try {
+      test = await content.getTest(attempt.testId)
+    } catch {
+      // never pass on the raw error, it can contain a file path
+      return { ok: false, error: 'not-submitted' }
+    }
     const writingTask = test.writing?.tasks.find((t) => t.number === task)
     if (!writingTask) return { ok: false, error: 'not-submitted' }
 
@@ -127,10 +153,7 @@ export function createHandlers(deps: HandlerDeps): Handlers {
         options
       )
       // the student may have changed the attempt while we waited, so load it again
-      const latest: Attempt | null = await attempts.get(attemptId)
-      if (latest) {
-        await attempts.save({ ...latest, grades: { ...latest.grades, [String(task)]: grade } })
-      }
+      await saveGrade(attemptId, task, grade)
       return { ok: true, grade }
     } catch (err) {
       if (err instanceof GeminiFailure) return { ok: false, error: err.code }
@@ -211,7 +234,7 @@ export function createHandlers(deps: HandlerDeps): Handlers {
       const key = await deps.keys.get()
       if (key === null) return []
       try {
-        return await listModels(deps.http, key, options)
+        return usable(await listModels(deps.http, key, options))
       } catch {
         return []
       }

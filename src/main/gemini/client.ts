@@ -182,11 +182,29 @@ export async function gradeEssay(
     throw new GeminiFailure('bad-response')
   }
   const parsed = writingGradeSchema.safeParse({
-    ...(json as object),
+    ...roundBands(json),
     model,
     gradedAt: new Date().toISOString(),
     wordCount: input.wordCount > 0 ? input.wordCount : countEssayWords(input.essay)
   })
   if (!parsed.success) throw new GeminiFailure('bad-response')
   return parsed.data
+}
+
+const CRITERIA = ['taskResponse', 'coherence', 'lexical', 'grammar']
+
+// the model sometimes answers 6.3 or 9.5, so snap to the nearest half band first
+function roundBands(json: unknown): object {
+  if (typeof json !== 'object' || json === null) return {}
+  const out: Record<string, unknown> = { ...json }
+  for (const name of CRITERIA) {
+    const c = out[name]
+    if (typeof c === 'object' && c !== null && 'band' in c) {
+      const b = (c as { band: unknown }).band
+      if (typeof b === 'number' && Number.isFinite(b)) {
+        out[name] = { ...c, band: Math.min(9, Math.max(0, Math.round(b * 2) / 2)) }
+      }
+    }
+  }
+  return out
 }

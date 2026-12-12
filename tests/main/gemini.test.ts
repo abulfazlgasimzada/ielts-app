@@ -323,6 +323,12 @@ describe('gradeEssay', () => {
       200,
       reply(JSON.stringify({ ...goodGrade, grammar: { band: 6.3, comment: 'x' } }))
     )
-    expect((await failureOf(gradeEssay(badBand, KEY, 'm', input))).code).toBe('bad-response')
+    const rounded = await gradeEssay(badBand, KEY, 'm', input)
+    expect(rounded.grammar.band).toBe(6.5)
+    const textBand = fakeHttp(
+      200,
+      reply(JSON.stringify({ ...goodGrade, grammar: { band: 'six', comment: 'x' } }))
+    )
+    expect((await failureOf(gradeEssay(textBand, KEY, 'm', input))).code).toBe('bad-response')
   })
 })

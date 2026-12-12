@@ -236,9 +236,9 @@ model, not an official mark.
 ## Writing feedback (Gemini)
 
 Feedback on your Writing comes from Google Gemini, using your own free key. The key is stored
-encrypted on your computer and is only used when you press **Grade with Gemini**. The app then
-sends the task text, the Task 1 image and your answer to Google, and nothing else. Nothing is sent
-before you press the button.
+encrypted on your computer. The key is sent to Google when you save it (to check it) and when the
+model list loads. Your answer, the task text and the Task 1 image are sent only when you press
+**Grade with Gemini**, and nothing else is sent.
 
 ### How to get a free Gemini key
 
