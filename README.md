@@ -97,6 +97,8 @@ More on the Gemini part under [Writing feedback](#writing-feedback-gemini).
 
 ![The exam screen](docs/screenshots/exam.png)
 
+<p align="center"><img src="docs/readme/demo.gif" alt="Short demo: open a test, answer, highlight, check answers and see the result" width="720"></p>
+
 All planned parts are ready: Reading, Listening, Writing, History and the full exam (see [Roadmap](#roadmap)).
 
 <p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
@@ -526,6 +528,7 @@ npm run lint
 npm test                          # unit tests
 npm run build && npm run test:e2e # end-to-end tests against the built app
 npm run build && npm run screenshots # refresh the annotated screenshots in the guides
+npm run build && npm run demo        # re-record docs/readme/demo.gif (needs ffmpeg)
 ```
 
 ### Release a new version
