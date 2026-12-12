@@ -82,7 +82,7 @@ async function send(
       res = await http(url, { ...init, signal: controller.signal })
     } catch (err) {
       // never pass the original error on: it could mention the request
-      throw new GeminiFailure(isAbort(err) ? 'timeout' : 'offline')
+      throw new GeminiFailure(isAbort(err) || controller.signal.aborted ? 'timeout' : 'offline')
     }
     if (!res.ok) await failFromResponse(res)
     try {
@@ -174,6 +174,7 @@ export async function gradeEssay(
   const text = (candidate.content?.parts ?? [])
     .map((p) => (typeof p.text === 'string' ? p.text : ''))
     .join('')
+  if (text.length > 200_000) throw new GeminiFailure('bad-response')
   let json: unknown
   try {
     json = JSON.parse(stripFences(text))

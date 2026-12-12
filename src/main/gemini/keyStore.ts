@@ -37,7 +37,9 @@ export function createKeyStore(file: string, box: SecretBox): KeyStore {
       return (await get()) !== null
     },
     get,
-    async set(key) {
+    async set(rawKey) {
+      const key = rawKey.trim()
+      if (key === '') throw new Error('The key is empty')
       if (!box.isEncryptionAvailable()) {
         throw new Error('Secure storage is not available on this computer')
       }
