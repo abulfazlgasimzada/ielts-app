@@ -23,20 +23,21 @@ type Props = {
   checked: boolean
 }
 
-type Start = { part: number; ms: number; wasRunning: boolean }
+type Start = { part: number; ms: number; loaded: boolean }
 
 // The file only reloads when this changes, so it must not follow the live position.
-// It is refreshed when the playing part changes and when the session resumes.
+// It is taken from the saved position the first time the part runs after mount,
+// and again when the playing part changes. A pause and resume keeps it.
 function useStartPosition(partIndex: number, positionMs: number, running: boolean): number {
   const [start, setStart] = useState<Start>({
     part: partIndex,
     ms: positionMs,
-    wasRunning: running
+    loaded: false
   })
-  if (start.part !== partIndex || (running && !start.wasRunning)) {
-    setStart({ part: partIndex, ms: positionMs, wasRunning: running })
-  } else if (running !== start.wasRunning) {
-    setStart({ ...start, wasRunning: running })
+  if (start.part !== partIndex) {
+    setStart({ part: partIndex, ms: positionMs, loaded: running })
+  } else if (running && !start.loaded) {
+    setStart({ part: partIndex, ms: positionMs, loaded: true })
   }
   return start.ms
 }

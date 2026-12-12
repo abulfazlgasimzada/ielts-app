@@ -157,6 +157,17 @@ describe('listening exam', () => {
     expect(lastAudio().startAtMs).toBe(4000)
   })
 
+  it('keeps the loaded position across a pause and resume in practice', async () => {
+    await openAndContinue(
+      session('practice', { audio: { partIndex: 0, positionMs: 4000, finished: false } })
+    )
+    act(() => lastAudio().onProgress(9000))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Pause' })[0])
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }))
+    await waitFor(() => expect(lastAudio().playing).toBe(true))
+    expect(lastAudio().startAtMs).toBe(4000)
+  })
+
   it('moves the view to the next part when the audio ends', async () => {
     await openAndContinue(session('exam'))
     act(() => lastAudio().onEnded())
