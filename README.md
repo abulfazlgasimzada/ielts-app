@@ -133,14 +133,16 @@ The pictures below are illustrations of the system dialogs, not real screenshots
 ### macOS
 
 <details>
-<summary>Apple could not verify “Bandwise” is free of malware that may harm your Mac</summary>
+<summary>“Bandwise” Not Opened: Apple could not verify “Bandwise” is free of malware that may harm your Mac or compromise your privacy</summary>
 
-This is the normal first-launch warning for an app that is not notarized.
+This is the normal first-launch warning for an app that is not notarized. It also shows when you open the app straight from the disk image window.
 
 1. Click **Done**. Do not click Move to Trash.
-2. Open **System Settings → Privacy & Security**.
-3. Scroll down to the message about Bandwise and click **Open Anyway**.
+2. Drag **Bandwise** from the disk image to **Applications** first (and eject the disk image), then open it from Applications.
+3. Open **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**.
 4. Enter your password, then open the app again.
+
+Or, instead of steps 3 and 4, open **Terminal**, paste `xattr -cr /Applications/Bandwise.app`, press Enter and open the app again.
 
 <p align="center"><img src="docs/readme/install/mac-cannot-verify.svg" alt="Illustration of the macOS dialog with the Done button marked" width="520"><br><sub>Illustration, not a real screenshot.</sub></p>
 
