@@ -414,8 +414,6 @@ await shot('gemini-explain', [
 ])
 await page.getByRole('dialog').getByRole('button', { name: 'Save key' }).click()
 await page.getByText('Key saved').waitFor()
-const modelBox = await page.getByLabel('Model').boundingBox()
-if (!modelBox) throw new Error('model select is not visible')
 await shot('gemini-saved', [
   {
     target: page.getByText('Key saved'),
@@ -425,13 +423,13 @@ await shot('gemini-saved', [
     fit: true
   },
   {
-    target: { ...modelBox, width: 220 },
+    target: page.getByLabel('Model'),
     step: 5,
     label: 'Pick a model (optional)',
-    side: 'right',
-    len: 40
+    side: 'down',
+    len: 50
   },
-  { target: btn('Remove key'), step: 6, label: 'Delete the key', side: 'down', len: 50 }
+  { target: btn('Remove key'), step: 6, label: 'Delete the key', side: 'right', len: 40 }
 ])
 
 // --- Writing ----------------------------------------------------------------------------------
@@ -439,13 +437,15 @@ await startTest('Writing', false)
 await btn('Start test').click()
 await page.waitForTimeout(600)
 const task1 =
-  'The bar chart compares the number of visitors to three museums in a small town between 2015 and 2025. ' +
-  'Overall, the science museum grew the fastest, while the art gallery stayed almost level. ' +
-  'In 2015 the history museum was the most popular, with around forty thousand visitors a year.'
+  'The bar chart compares the number of visitors to three museums in the town of Marlowe Bay between 2015 and 2025. ' +
+  'Overall, all three venues were busier at the end of the period, but the Science Hall grew far faster than the Harbour Museum and the Mill Gallery. ' +
+  'In 2015 the Harbour Museum was the most popular, with 42,000 visitors, compared with 28,000 for the Mill Gallery and only 15,000 for the Science Hall. ' +
+  'Numbers fell at every venue in 2021, but they recovered quickly, and by 2025 the Science Hall had reached 49,000, just below the Harbour Museum at 52,000.'
 const task2 =
-  'Some people think that children should start learning a foreign language at primary school. ' +
-  'I agree with this view, because young learners pick up sounds easily and have more time to practise. ' +
-  'However, schools need trained teachers for it to work well.'
+  'Some people think that governments should spend public money on libraries, museums and parks rather than on sports stadiums. ' +
+  'I largely agree with this view, because these places serve far more people than a stadium does. ' +
+  'Libraries and parks are free for everyone to use every day, whereas a stadium is busy only on match days. ' +
+  'However, sport matters too, so a small share of the budget could still support local pitches and clubs.'
 await page.getByRole('textbox', { name: 'Your answer for Task 1' }).fill(task1)
 await shot('writing-editor', [
   {

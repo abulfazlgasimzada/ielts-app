@@ -59,3 +59,59 @@
 .about a {
   color: var(--accent-text);
 }
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pillOn {
+  background: rgb(52 199 89 / 16%);
+  color: #1f7a3a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pillOn {
+    color: #5dd37d;
+  }
+}
+
+.keyRow {
+  max-width: 520px;
+}
+
+.modelRow {
+  align-items: center;
+  gap: 24px;
+}
+
+.select {
+  flex: 0 1 320px;
+  max-width: 320px;
+}
+
+.danger {
+  color: var(--accent-text);
+}
+
+.guideLink {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--accent-text);
+}

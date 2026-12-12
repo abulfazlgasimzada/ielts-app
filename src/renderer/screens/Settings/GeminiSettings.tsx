@@ -97,12 +97,18 @@ export function GeminiSettings(): React.JSX.Element {
 
   return (
     <section className={styles.panel} aria-labelledby="gemini-title">
-      <h2 id="gemini-title">{t.title}</h2>
-      <p>{hasKey ? t.keySaved : t.noKey}</p>
+      <div className={styles.cardHead}>
+        <h2 id="gemini-title" className={styles.cardTitle}>
+          {t.title}
+        </h2>
+        <span className={`${styles.pill} ${hasKey ? styles.pillOn : ''}`}>
+          {hasKey ? t.keySaved : t.noKey}
+        </span>
+      </div>
       <label htmlFor="gemini-key" className={styles.field}>
         {t.keyLabel}
       </label>
-      <div className={styles.row}>
+      <div className={`${styles.row} ${styles.keyRow}`}>
         <input
           id="gemini-key"
           type="password"
@@ -131,10 +137,10 @@ export function GeminiSettings(): React.JSX.Element {
           <label htmlFor="gemini-model" className={styles.field}>
             {t.model}
           </label>
-          <div className={styles.row}>
+          <div className={`${styles.row} ${styles.modelRow}`}>
             <select
               id="gemini-model"
-              className={styles.input}
+              className={`${styles.input} ${styles.select}`}
               value={model}
               onChange={(event) => changeModel(event.target.value)}
             >
@@ -146,7 +152,7 @@ export function GeminiSettings(): React.JSX.Element {
                 </option>
               ))}
             </select>
-            <Button variant="ghost" onClick={() => void remove()}>
+            <Button variant="secondary" className={styles.danger} onClick={() => void remove()}>
               {t.removeKey}
             </Button>
           </div>
@@ -154,6 +160,7 @@ export function GeminiSettings(): React.JSX.Element {
       )}
 
       <a
+        className={styles.guideLink}
         href={GUIDE_URL}
         target="_blank"
         rel="noreferrer"

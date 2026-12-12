@@ -6,13 +6,26 @@ export const FAKE_KEY = 'fake-gemini-key-for-e2e-1234567890'
 const grade = {
   taskResponse: {
     band: 7,
-    comment: 'You answer every part of the question and give clear examples.'
+    comment: 'You give a clear overview and support it with accurate figures from the chart.'
   },
-  coherence: { band: 7, comment: 'Ideas are in a sensible order and linked well.' },
-  lexical: { band: 6.5, comment: 'Good range of words, with a few awkward choices.' },
-  grammar: { band: 6.5, comment: 'Mostly accurate, with some slips in complex sentences.' },
-  strengths: ['Clear position from the start'],
-  improvements: ['Check article use', 'Vary the linking words']
+  coherence: {
+    band: 7,
+    comment: 'The essay moves logically from the overview to the details, with clear linking.'
+  },
+  lexical: {
+    band: 6.5,
+    comment: 'Good range of words for describing trends, with a few awkward choices.'
+  },
+  grammar: {
+    band: 6.5,
+    comment: 'Mostly accurate, with some slips in articles and complex sentences.'
+  },
+  strengths: ['Clear overview of the main trend'],
+  improvements: [
+    'Check article use',
+    'Vary the linking words',
+    'Compare more of the figures directly'
+  ]
 }
 
 export type FakeGemini = {
