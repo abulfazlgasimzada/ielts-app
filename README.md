@@ -17,6 +17,8 @@
   <a href="#how-to-use"><img src="docs/buttons/user-guide.svg" alt="User guide"></a>
   &nbsp;
   <a href="docs/content-format.md"><img src="docs/buttons/write-tests.svg" alt="Write your own tests"></a>
+  &nbsp;
+  <a href="#troubleshooting"><img src="docs/buttons/troubleshooting.svg" alt="Troubleshooting"></a>
 </p>
 
 ![Home screen](docs/screenshots/home.png)
@@ -27,15 +29,16 @@
 
 1. [What it is](#what-it-is)
 2. [Install](#install)
-3. [How to use](#how-to-use)
-4. [Writing feedback (Gemini)](#writing-feedback-gemini)
-5. [Test content](#test-content)
-6. [Writing your own tests](#writing-your-own-tests)
-7. [Building from source](#building-from-source)
-8. [Roadmap](#roadmap)
-9. [Disclaimer](#disclaimer)
-10. [Author](#author)
-11. [License](#license)
+3. [Troubleshooting](#troubleshooting)
+4. [How to use](#how-to-use)
+5. [Writing feedback (Gemini)](#writing-feedback-gemini)
+6. [Test content](#test-content)
+7. [Writing your own tests](#writing-your-own-tests)
+8. [Building from source](#building-from-source)
+9. [Roadmap](#roadmap)
+10. [Disclaimer](#disclaimer)
+11. [Author](#author)
+12. [License](#license)
 
 <p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
@@ -100,28 +103,209 @@ All planned parts are ready: Reading, Listening, Writing, History and the full e
 
 ## Install
 
-1. Download the installer for your system from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top of this page lead there too): the `Bandwise-<version>-mac.dmg` for macOS or the `Bandwise-<version>-windows-setup.exe` for Windows.
+Download the installer from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top lead there too): `Bandwise-<version>-mac.dmg` for macOS or `Bandwise-<version>-windows-setup.exe` for Windows.
 
-The builds are not code-signed yet, so the first launch shows a warning.
+- **macOS:** 13 Ventura or newer, Apple Silicon or Intel.
+- **Windows:** Windows 10 or 11, 64-bit.
+
+The builds are not code-signed yet, so the first launch shows a warning. That is expected; the steps below get past it. If something else goes wrong, see [Troubleshooting](#troubleshooting).
 
 **macOS**
 
-1. Open the `.dmg` and drag **Bandwise** to **Applications**.
-2. Open **Bandwise** from Applications. macOS says it can't check the app; click **Done** (or **OK**).
-3. Go to **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**, then confirm with your password. From now on the app opens normally.
-4. If macOS says the app **"is damaged and can't be opened"**, open **Terminal**, paste this line, press Enter, then open the app again:
+1. Open the `.dmg` and drag **Bandwise** to **Applications**, then eject the disk image.
+2. Open **Bandwise** from Applications. macOS says it can't verify the app; click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**. Confirm with your password. From then on the app opens normally.
+
+**Windows**
+
+1. Run the `Bandwise-<version>-windows-setup.exe` file. If the browser blocks the download, choose **Keep**.
+2. When SmartScreen appears, click **More info**, then **Run anyway**.
+3. Follow the setup and start the app from the desktop shortcut.
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
+
+## Troubleshooting
+
+The pictures below are illustrations of the system dialogs, not real screenshots. Your version of macOS or Windows may word things a little differently. Click a problem to open its steps.
+
+### macOS
+
+<details>
+<summary>Apple could not verify “Bandwise” is free of malware that may harm your Mac</summary>
+
+This is the normal first-launch warning for an app that is not notarized.
+
+1. Click **Done**. Do not click Move to Trash.
+2. Open **System Settings → Privacy & Security**.
+3. Scroll down to the message about Bandwise and click **Open Anyway**.
+4. Enter your password, then open the app again.
+
+<p align="center"><img src="docs/readme/install/mac-cannot-verify.svg" alt="Illustration of the macOS dialog with the Done button marked" width="520"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+<p align="center"><img src="docs/readme/install/mac-open-anyway.svg" alt="Illustration of Privacy and Security with the Open Anyway button marked" width="520"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+</details>
+
+<details>
+<summary>There is no “Open Anyway” button</summary>
+
+The button only appears after you have tried to open the app.
+
+1. Open **Bandwise** from Applications once and click **Done** on the warning.
+2. Go to **System Settings → Privacy & Security** right away and scroll down.
+3. **Open Anyway** shows for about an hour after that attempt. If it is gone, open the app again to bring it back.
+
+</details>
+
+<details>
+<summary>“Bandwise” is damaged and can't be opened. You should move it to the Trash</summary>
+
+The app is not damaged. macOS has marked it as downloaded from the internet.
+
+1. Open **Terminal** (Applications → Utilities).
+2. Paste this line and press Enter:
 
    ```
    xattr -cr /Applications/Bandwise.app
    ```
 
-   It only removes the "downloaded from the internet" mark from the app; nothing else changes.
+3. Open the app again.
 
-**Windows**
+It only removes the "downloaded from the internet" mark from the app. Nothing else changes.
 
-1. Run the `Bandwise-<version>-windows-setup.exe` file.
-2. When SmartScreen appears, click **More info**, then **Run anyway**.
-3. Follow the setup and start the app from the desktop shortcut.
+<p align="center"><img src="docs/readme/install/mac-terminal.svg" alt="Illustration of Terminal with the command marked" width="520"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+</details>
+
+<details>
+<summary>Settings are lost, or the app can't update itself</summary>
+
+This happens when the app runs straight from the disk image or the Downloads folder.
+
+1. Quit Bandwise (**Cmd+Q**).
+2. Open the `.dmg` and drag **Bandwise** to **Applications**.
+3. Eject the disk image (right-click it in Finder, then **Eject**).
+4. Start Bandwise from Applications.
+
+</details>
+
+<details>
+<summary>An item named “Bandwise” already exists, or “Bandwise” is in use</summary>
+
+You are replacing an older version while it is still running.
+
+1. Quit Bandwise with **Cmd+Q**. Closing the window is not enough.
+2. If it still seems to run, open **Activity Monitor**, select Bandwise and click the stop button.
+3. Drag the new **Bandwise** to **Applications** and choose **Replace**.
+
+</details>
+
+<details>
+<summary>“Bandwise” requires a newer version of macOS</summary>
+
+Bandwise needs **macOS 13 Ventura** or newer (Apple Silicon or Intel). Older systems can't run the app. Check yours under **Apple menu → About This Mac**.
+
+</details>
+
+<details>
+<summary>There is no sound in Listening</summary>
+
+1. Open **System Settings → Sound** and check that the right output device is selected and the volume is up.
+2. Make sure the Mac is not muted and headphones or Bluetooth speakers are connected.
+3. In the app, run the **sound check** at the start of the exam and move the **Volume** slider.
+4. Quit Bandwise (**Cmd+Q**) and open it again if the device changed while it was running.
+
+</details>
+
+### Windows
+
+<details>
+<summary>Bandwise-…-windows-setup.exe isn't commonly downloaded (Edge) or is an uncommon file (Chrome)</summary>
+
+The browser blocks files it has not seen often. The file is safe if you got it from the release page.
+
+1. Open the downloads list of the browser.
+2. Click **Keep** next to the file. In Edge, open the **…** menu next to it if you don't see it.
+3. If asked again, click **Keep anyway** (in Chrome: **Show more**, then **Keep anyway**).
+
+<p align="center"><img src="docs/readme/install/windows-keep-download.svg" alt="Illustration of the browser download warning with Keep and Keep anyway marked" width="620"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+</details>
+
+<details>
+<summary>Windows protected your PC</summary>
+
+This is SmartScreen, which warns about apps that are not signed yet.
+
+1. Click **More info**.
+2. Click **Run anyway**.
+3. Follow the setup.
+
+<p align="center"><img src="docs/readme/install/windows-smartscreen.svg" alt="Illustration of the SmartScreen dialog with More info and Run anyway marked" width="620"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+</details>
+
+<details>
+<summary>There is no “Run anyway” button</summary>
+
+1. Close the dialog. Right-click the `.exe` file and choose **Properties**.
+2. At the bottom of the **General** tab tick **Unblock**, then click **OK**.
+3. Run the file again.
+
+If there is no **Unblock** box, or the button is still missing on a school or work PC, an administrator has blocked unsigned apps. Ask them to allow it, or use a personal computer.
+
+</details>
+
+<details>
+<summary>The file disappeared after downloading, or Windows Security removed a threat</summary>
+
+Antivirus programs sometimes flag unsigned apps by mistake.
+
+1. Open **Windows Security → Virus & threat protection → Protection history**.
+2. Find the Bandwise entry, open it and choose **Actions → Allow on device**.
+3. Download the installer again from the [release page](https://github.com/wdest/ielts-app/releases/latest) and run it.
+
+If you use another antivirus, add the installer to its exceptions list.
+
+</details>
+
+<details>
+<summary>Setup says Bandwise is running and can't continue</summary>
+
+1. Close Bandwise. Look for its icon in the system tray (the arrow near the clock) and quit it there.
+2. If setup still complains, press **Ctrl+Shift+Esc** to open Task Manager, select **Bandwise** and click **End task**.
+3. Click **Retry** in setup.
+
+</details>
+
+<details>
+<summary>This app can't run on your PC</summary>
+
+The installer is 64-bit for **Windows 10 or 11 on x64**. It does not run on 32-bit Windows, on Windows 7 or 8, or on ARM versions of Windows. Check **Settings → System → About**.
+
+</details>
+
+<details>
+<summary>How do I uninstall Bandwise?</summary>
+
+1. Open **Settings → Apps → Installed apps**.
+2. Find **Bandwise**, open its menu and click **Uninstall**.
+
+</details>
+
+### Both systems
+
+<details>
+<summary>Tests don't download</summary>
+
+1. Check that the computer is online. Open any website to be sure.
+2. Click **Check for updates** in **Library** again. A short network error often goes away on the second try.
+3. If a firewall, VPN or school or work proxy is in the way, allow Bandwise or try another network.
+4. Check that **Content address** in **Settings** is the default. **Reset** restores it.
+
+Tests you already downloaded keep working without internet.
+
+</details>
 
 <p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
