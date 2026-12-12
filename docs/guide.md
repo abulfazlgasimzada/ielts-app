@@ -40,6 +40,8 @@ The app starts without tests. You can download them or import a folder.
    source from Settings and lists the tests it finds. Click **Download** next to a test to install it.
 2. Or click **Import folder** and choose a folder laid out like `sample-content/`. To try the app
    right away, pick the `sample-content` folder of this repository.
+   You can also choose a folder that holds just `test.json` and the images or audio it uses, or a
+   folder of such test folders. No `manifest.json` or hashes are needed.
 3. When the import is done, the test appears in the library. Click it to open it.
 
 ![Library with the sample test installed](screenshots/library.png)

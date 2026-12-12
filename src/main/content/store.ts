@@ -1,6 +1,17 @@
 import { randomBytes } from 'node:crypto'
-import { copyFile, lstat, mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import {
+  copyFile,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat
+} from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join } from 'node:path'
 import type { ManifestEntry, Test } from '../../shared/content/schema'
 import {
   isReadingExamEligible,
@@ -10,7 +21,7 @@ import {
 } from '../../shared/content/validate'
 import type { InstalledTest } from '../../shared/content/installed'
 import type { InstallReport } from '../../shared/ipc'
-import { readJsonSafe, writeJsonAtomic } from '../fs/atomic'
+import { readJsonSafe, stripBom, writeJsonAtomic } from '../fs/atomic'
 import { safeJoin } from '../fs/safePath'
 import { sha256File } from './hash'
 
@@ -39,7 +50,7 @@ export function createContentStore(dir: string): ContentStore {
     const file = join(dir, id, 'test.json')
     if (!(await exists(file))) return undefined
     try {
-      return JSON.parse(await readFile(file, 'utf8'))
+      return JSON.parse(stripBom(await readFile(file, 'utf8')))
     } catch {
       console.warn(`skipping unreadable file ${file}`)
       return null
@@ -152,7 +163,7 @@ export function createContentStore(dir: string): ContentStore {
     try {
       await mkdir(staging, { recursive: true })
       await copyVerified(srcRoot, entry, staging)
-      const staged = JSON.parse(await readFile(join(staging, 'test.json'), 'utf8')) as {
+      const staged = JSON.parse(stripBom(await readFile(join(staging, 'test.json'), 'utf8'))) as {
         id?: unknown
       }
       if (staged.id !== entry.id) throw new Error(`test id does not match manifest: ${entry.id}`)
@@ -173,7 +184,103 @@ export function createContentStore(dir: string): ContentStore {
     if (hadPrevious) await rm(old, { recursive: true, force: true })
   }
 
+  // Every string stored under a "src" key is a file the test needs (images, audio).
+  function referencedFiles(node: unknown, found = new Set<string>()): Set<string> {
+    if (Array.isArray(node)) node.forEach((item) => referencedFiles(item, found))
+    else if (typeof node === 'object' && node !== null) {
+      for (const [key, value] of Object.entries(node)) {
+        if (key === 'src' && typeof value === 'string') found.add(value)
+        else referencedFiles(value, found)
+      }
+    }
+    return found
+  }
+
+  async function buildEntry(testDir: string): Promise<ManifestEntry> {
+    let raw: unknown
+    try {
+      raw = JSON.parse(stripBom(await readFile(join(testDir, 'test.json'), 'utf8')))
+    } catch (err) {
+      throw new Error(`test.json: not valid JSON (${(err as Error).message})`, { cause: err })
+    }
+    const checked = validateTest(raw)
+    if (!checked.ok) throw new Error(checked.errors.map((e) => `test.json: ${e}`).join('\n'))
+    const test = checked.test
+    const paths = ['test.json', ...referencedFiles(raw)]
+    const files: ManifestEntry['files'] = []
+    for (const rel of paths) {
+      if (safeJoin(testDir, rel) === null) throw new Error(`Unsafe file path: ${rel}`)
+      try {
+        await assertNoSymlinks(testDir, rel)
+      } catch (err) {
+        const message = (err as Error).message
+        throw new Error(message.startsWith('missing') ? `Missing file: ${rel}` : message, {
+          cause: err
+        })
+      }
+      const file = join(testDir, rel)
+      const info = await stat(file)
+      if (!info.isFile()) throw new Error(`Missing file: ${rel}`)
+      files.push({
+        path: `tests/${test.id}/${rel}`,
+        size: info.size,
+        sha256: await sha256File(file)
+      })
+    }
+    const previous = await readJsonSafe(join(dir, test.id, '.meta.json'), asRecord)
+    return {
+      id: test.id,
+      title: test.title,
+      kind: test.kind,
+      sections: sectionNames.filter((name) => name in asRecord(raw)) as ManifestEntry['sections'],
+      version: typeof previous?.version === 'number' ? previous.version + 1 : 1,
+      files
+    }
+  }
+
+  async function importTestFolders(folder: string): Promise<InstallReport> {
+    const report: InstallReport = { installed: [], failed: [] }
+    const candidates: string[] = []
+    if (await exists(join(folder, 'test.json'))) candidates.push(folder)
+    else {
+      for (const parent of [folder, join(folder, 'tests')]) {
+        const names = await readdir(parent, { withFileTypes: true }).catch(() => [])
+        for (const e of names) {
+          const sub = join(parent, e.name)
+          if (e.isDirectory() && (await exists(join(sub, 'test.json')))) candidates.push(sub)
+        }
+      }
+    }
+    if (candidates.length === 0) {
+      report.failed.push({ id: basename(folder), error: 'No test.json found in this folder' })
+      return report
+    }
+    for (const testDir of candidates) {
+      try {
+        const entry = await buildEntry(testDir)
+        const prefix = `tests/${entry.id}/`
+        // installFromDirectory expects the manifest layout, so map each file back to its real place.
+        const staged = await mkdtemp(join(tmpdir(), 'ielts-import-'))
+        try {
+          for (const f of entry.files) {
+            const target = join(staged, f.path)
+            await mkdir(dirname(target), { recursive: true })
+            await copyFile(join(testDir, f.path.slice(prefix.length)), target)
+          }
+          await installFromDirectory(staged, entry)
+        } finally {
+          await rm(staged, { recursive: true, force: true })
+        }
+        report.installed.push(entry.id)
+      } catch (err) {
+        report.failed.push({ id: basename(testDir), error: (err as Error).message })
+      }
+    }
+    return report
+  }
+
   async function importFolder(folder: string): Promise<InstallReport> {
+    if (!(await exists(join(folder, 'manifest.json')))) return importTestFolders(folder)
     const report: InstallReport = { installed: [], failed: [] }
     const raw = await readJsonSafe(join(folder, 'manifest.json'), (x) => x)
     const manifest = validateManifest(raw)

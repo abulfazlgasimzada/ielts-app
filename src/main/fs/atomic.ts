@@ -14,13 +14,18 @@ export async function writeJsonAtomic(file: string, data: unknown): Promise<void
   }
 }
 
+// Windows Notepad may save "UTF-8 with BOM"
+export function stripBom(text: string): string {
+  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
+}
+
 export async function readJsonSafe<T>(
   file: string,
   parse: (x: unknown) => T | null
 ): Promise<T | null> {
   let json: unknown
   try {
-    json = JSON.parse(await readFile(file, 'utf8'))
+    json = JSON.parse(stripBom(await readFile(file, 'utf8')))
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT')
       console.warn(`skipping unreadable file ${file}`)
