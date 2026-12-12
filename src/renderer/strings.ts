@@ -1,4 +1,6 @@
 export const strings = {
+  appName: 'Bandwise',
+  tagline: 'Free IELTS practice · by desttex',
   nav: {
     home: 'Home',
     library: 'Library',

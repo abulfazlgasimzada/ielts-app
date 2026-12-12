@@ -1,5 +1,5 @@
-appId: app.ielts
-productName: IELTS App
+appId: me.desttex.bandwise
+productName: Bandwise
 directories:
   buildResources: build
 files:
@@ -17,7 +17,7 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  artifactName: IELTS-App-${version}-windows-setup.${ext}
+  artifactName: Bandwise-${version}-windows-setup.${ext}
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
@@ -28,7 +28,7 @@ mac:
   target:
     - target: dmg
       arch: [universal]
-  artifactName: IELTS-App-${version}-mac.${ext}
+  artifactName: Bandwise-${version}-mac.${ext}
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.

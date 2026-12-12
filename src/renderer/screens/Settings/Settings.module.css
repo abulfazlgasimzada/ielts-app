@@ -56,6 +56,26 @@
   margin: 0 0 8px;
 }
 
+.aboutHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.aboutHead p {
+  margin: 0;
+}
+
+.appName {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.version {
+  color: var(--text-2);
+}
+
 .about a {
   color: var(--accent-text);
 }

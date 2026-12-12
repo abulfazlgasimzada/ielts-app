@@ -16,7 +16,7 @@ import { createMainWindow } from './window'
 registerContentScheme()
 
 app.whenReady().then(() => {
-  electronApp.setAppUserModelId('app.ielts')
+  electronApp.setAppUserModelId('me.desttex.bandwise')
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)

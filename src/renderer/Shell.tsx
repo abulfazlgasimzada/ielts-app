@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { springs } from './motion/springs'
 import { strings } from './strings'
 import { ToastProvider } from './components/Toast'
+import icon from './assets/icon-small.svg'
 import styles from './Shell.module.css'
 
 const links = [
@@ -18,6 +19,10 @@ export function Shell(): React.JSX.Element {
     <div className={styles.shell}>
       <div className={styles.dragStrip} />
       <nav className={styles.sidebar}>
+        <div className={styles.brand}>
+          <img src={icon} alt="" width={22} height={22} />
+          <span>{strings.appName}</span>
+        </div>
         {links.map((link) => (
           <NavLink key={link.to} to={link.to} end={link.end} className={styles.link}>
             {({ isActive }) => (

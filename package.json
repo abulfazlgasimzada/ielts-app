@@ -1,9 +1,10 @@
 {
   "name": "ielts-app",
   "version": "1.0.0",
-  "description": "Desktop app for IELTS practice",
+  "productName": "Bandwise",
+  "description": "Free desktop app for practising Reading, Listening and Writing for the computer-delivered English test",
   "main": "./out/main/index.js",
-  "author": "IELTS App contributors",
+  "author": "desttex",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -25,7 +26,8 @@
     "test:e2e": "playwright test",
     "screenshots": "tsx scripts/take-screenshots.mts",
     "sample-audio": "tsx scripts/make-sample-audio.ts",
-    "sample-chart": "tsx scripts/make-sample-chart.mts"
+    "sample-chart": "tsx scripts/make-sample-chart.mts",
+    "icons": "tsx scripts/make-icons.mts"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",

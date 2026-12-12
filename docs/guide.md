@@ -1,4 +1,8 @@
-# User guide
+<p align="center"><img src="icon.png" alt="Bandwise icon" width="128" height="128"></p>
+
+# Bandwise user guide
+
+*Free IELTS practice · by desttex*
 
 Step-by-step instructions for every part of the app. In the screenshots, the orange ring
 shows the button or field to use and the number in the circle is the step it belongs to.

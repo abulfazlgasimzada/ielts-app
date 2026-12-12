@@ -1,4 +1,8 @@
-<h1 align="center">IELTS Practice</h1>
+<p align="center"><img src="docs/icon.png" alt="Bandwise icon" width="128" height="128"></p>
+
+<h1 align="center">Bandwise</h1>
+
+<p align="center"><em>Free IELTS practice · by desttex</em></p>
 
 <p align="center">
   A free desktop app for IELTS Reading, Listening and Writing practice,<br>
@@ -65,19 +69,19 @@ All planned parts are ready: Reading, Listening, Writing, History and the full e
 
 ## Install
 
-1. Download the installer for your system from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top of this page lead there too): the `.dmg` for macOS or the `-windows-setup.exe` for Windows.
+1. Download the installer for your system from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top of this page lead there too): the `Bandwise-<version>-mac.dmg` for macOS or the `Bandwise-<version>-windows-setup.exe` for Windows.
 
 The builds are not code-signed yet, so the first launch shows a warning.
 
 **macOS**
 
-1. Open the `.dmg` and drag **IELTS App** to **Applications**.
+1. Open the `.dmg` and drag **Bandwise** to **Applications**.
 2. Right-click the app and choose **Open**, then click **Open** in the dialog.
 3. If there is no Open button, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
 **Windows**
 
-1. Run the `-windows-setup.exe` file.
+1. Run the `Bandwise-<version>-windows-setup.exe` file.
 2. When SmartScreen appears, click **More info**, then **Run anyway**.
 3. Follow the setup and start the app from the desktop shortcut.
 
