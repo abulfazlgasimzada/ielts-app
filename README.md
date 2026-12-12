@@ -8,9 +8,9 @@
 <p align="center"><em>by desttex</em></p>
 
 <p align="center">
-  <a href="https://github.com/wdest/ielts-app/releases/latest"><img src="docs/buttons/download-macos.svg" alt="Download for macOS"></a>
+  <a href="https://github.com/abulfazlgasimzada/ielts-app/releases/latest"><img src="docs/buttons/download-macos.svg" alt="Download for macOS"></a>
   &nbsp;
-  <a href="https://github.com/wdest/ielts-app/releases/latest"><img src="docs/buttons/download-windows.svg" alt="Download for Windows"></a>
+  <a href="https://github.com/abulfazlgasimzada/ielts-app/releases/latest"><img src="docs/buttons/download-windows.svg" alt="Download for Windows"></a>
 </p>
 
 <p align="center">
@@ -107,7 +107,7 @@ All planned parts are ready: Reading, Listening, Writing, History and the full e
 
 ## Install
 
-Download the installer from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top lead there too): `Bandwise-<version>-mac.dmg` for macOS or `Bandwise-<version>-windows-setup.exe` for Windows.
+Download the installer from the [latest release](https://github.com/abulfazlgasimzada/ielts-app/releases/latest) (the buttons at the top lead there too): `Bandwise-<version>-mac.dmg` for macOS or `Bandwise-<version>-windows-setup.exe` for Windows.
 
 - **macOS:** 13 Ventura or newer, Apple Silicon or Intel.
 - **Windows:** Windows 10 or 11, 64-bit.
@@ -269,7 +269,7 @@ Antivirus programs sometimes flag unsigned apps by mistake.
 
 1. Open **Windows Security → Virus & threat protection → Protection history**.
 2. Find the Bandwise entry, open it and choose **Actions → Allow on device**.
-3. Download the installer again from the [release page](https://github.com/wdest/ielts-app/releases/latest) and run it.
+3. Download the installer again from the [release page](https://github.com/abulfazlgasimzada/ielts-app/releases/latest) and run it.
 
 If you use another antivirus, add the installer to its exceptions list.
 
@@ -479,7 +479,7 @@ New to this? [How to get a free Gemini key](docs/guide.md#how-to-get-a-free-gemi
 Tests are not bundled with the app, apart from one original sample in `sample-content/`. The app downloads them from a content repository described by a `manifest.json`.
 
 - **Updates:** Library checks the manifest and lists new or changed tests. Every file is checked against a hash before it is installed, so a bad download never replaces a good test.
-- **Default source:** `github.com/wdest/ielts-content`.
+- **Default source:** `github.com/abulfazlgasimzada/ielts-content`.
 - **Changing the source:** Settings has a content URL field. It must start with `https://` and point to a `manifest.json`. **Reset** restores the default.
 - **Importing a folder:** **Import folder** installs tests from a local folder laid out like `sample-content/`.
 

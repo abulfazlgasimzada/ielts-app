@@ -13,7 +13,7 @@ import styles from './Settings.module.css'
 
 const t = strings.settings
 const SAVE_DELAY_MS = 500
-const GITHUB_URL = 'https://github.com/wdest/ielts-app'
+const GITHUB_URL = 'https://github.com/abulfazlgasimzada/ielts-app'
 
 const fontOptions: { value: SettingsData['examFontScale']; label: string }[] = [
   { value: 'standard', label: t.fontStandard },

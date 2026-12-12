@@ -106,7 +106,7 @@ function makeDeps() {
     pickFolder: vi.fn(),
     sendProgress: vi.fn(),
     appVersion: () => '1.0.0',
-    latestRelease: () => ({ version: '1.1.0', url: 'https://github.com/wdest/ielts-app/releases' }),
+    latestRelease: () => ({ version: '1.1.0', url: 'https://github.com/abulfazlgasimzada/ielts-app/releases' }),
     recheckUpdates: vi.fn(),
     openExternal: vi.fn(async () => {})
   }
@@ -114,24 +114,25 @@ function makeDeps() {
 }
 
 describe('ipc handlers', () => {
-  it('opens only github.com/wdest links externally', async () => {
+  it('opens only github.com/abulfazlgasimzada links externally', async () => {
     const { handlers, deps } = setup()
-    await handlers[CH.appOpenExternal]('https://github.com/wdest/ielts-app')
-    expect(deps.openExternal).toHaveBeenCalledWith('https://github.com/wdest/ielts-app')
+    await handlers[CH.appOpenExternal]('https://github.com/abulfazlgasimzada/ielts-app')
+    expect(deps.openExternal).toHaveBeenCalledWith('https://github.com/abulfazlgasimzada/ielts-app')
     await expect(handlers[CH.appOpenExternal]('https://evil.example/')).rejects.toThrow()
-    await expect(handlers[CH.appOpenExternal]('https://github.com/wdest.evil/x')).rejects.toThrow()
+    await expect(handlers[CH.appOpenExternal]('https://github.com/abulfazlgasimzada.evil/x')).rejects.toThrow()
+    await expect(handlers[CH.appOpenExternal]('https://github.com/wdest/ielts-app')).rejects.toThrow()
     expect(deps.openExternal).toHaveBeenCalledTimes(1)
   })
 
-  it('refuses github links that leave /wdest/', async () => {
+  it('refuses github links that leave /abulfazlgasimzada/', async () => {
     const { handlers, deps } = setup()
     await expect(
-      handlers[CH.appOpenExternal]('https://github.com/wdest/../evil/x')
+      handlers[CH.appOpenExternal]('https://github.com/abulfazlgasimzada/../evil/x')
     ).rejects.toThrow()
     await expect(
-      handlers[CH.appOpenExternal]('https://github.com@evil.example/wdest/x')
+      handlers[CH.appOpenExternal]('https://github.com@evil.example/abulfazlgasimzada/x')
     ).rejects.toThrow()
-    await expect(handlers[CH.appOpenExternal]('http://github.com/wdest/x')).rejects.toThrow()
+    await expect(handlers[CH.appOpenExternal]('http://github.com/abulfazlgasimzada/x')).rejects.toThrow()
     await expect(handlers[CH.appOpenExternal]('not a url')).rejects.toThrow()
     expect(deps.openExternal).not.toHaveBeenCalled()
   })

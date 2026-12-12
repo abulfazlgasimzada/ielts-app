@@ -4,7 +4,7 @@ import type { HttpLike } from '../../src/main/http'
 
 const release = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
   tag_name: 'v1.1.0',
-  html_url: 'https://github.com/wdest/ielts-app/releases/tag/v1.1.0',
+  html_url: 'https://github.com/abulfazlgasimzada/ielts-app/releases/tag/v1.1.0',
   prerelease: false,
   draft: false,
   ...over
@@ -37,10 +37,10 @@ describe('checkLatestRelease', () => {
     const found = await checkLatestRelease(http, '1.0.0')
     expect(found).toEqual({
       version: '1.1.0',
-      url: 'https://github.com/wdest/ielts-app/releases/tag/v1.1.0'
+      url: 'https://github.com/abulfazlgasimzada/ielts-app/releases/tag/v1.1.0'
     })
     const [url, init] = http.mock.calls[0] as Parameters<HttpLike>
-    expect(url).toBe('https://api.github.com/repos/wdest/ielts-app/releases/latest')
+    expect(url).toBe('https://api.github.com/repos/abulfazlgasimzada/ielts-app/releases/latest')
     expect(init.headers.Accept).toBe('application/vnd.github+json')
     expect(init.headers['User-Agent']).toBe('IELTS-App')
   })
@@ -58,9 +58,11 @@ describe('checkLatestRelease', () => {
     expect(await checkLatestRelease(httpWith(release({ tag_name: 'nightly' })), '1.0.0')).toBeNull()
   })
 
-  it('returns null for a link outside github.com/wdest', async () => {
+  it('returns null for a link outside github.com/abulfazlgasimzada', async () => {
     const http = httpWith(release({ html_url: 'https://evil.example/' }))
     expect(await checkLatestRelease(http, '1.0.0')).toBeNull()
+    const oldName = httpWith(release({ html_url: 'https://github.com/wdest/ielts-app' }))
+    expect(await checkLatestRelease(oldName, '1.0.0')).toBeNull()
   })
 
   it('returns null on rate limit, missing repo and network errors', async () => {

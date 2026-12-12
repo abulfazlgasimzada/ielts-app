@@ -9,7 +9,7 @@ import { Home } from '../../src/renderer/screens/Home/Home'
 const latestRelease = vi.fn()
 const openExternal = vi.fn()
 let pushUpdate: (r: { version: string; url: string }) => void = () => {}
-const URL = 'https://github.com/wdest/ielts-app/releases/tag/v1.1.0'
+const URL = 'https://github.com/abulfazlgasimzada/ielts-app/releases/tag/v1.1.0'
 
 vi.mock('../../src/renderer/api', () => ({
   api: {

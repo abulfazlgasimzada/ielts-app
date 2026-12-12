@@ -40,11 +40,11 @@ const externalUrlSchema = z.string().refine((value) => {
   try {
     const url = new URL(value)
     // the URL parser has already resolved any ../ segments in the path
-    return url.origin === 'https://github.com' && url.pathname.startsWith('/wdest/')
+    return url.origin === 'https://github.com' && url.pathname.startsWith('/abulfazlgasimzada/')
   } catch {
     return false
   }
-}, 'must be a github.com/wdest link')
+}, 'must be a github.com/abulfazlgasimzada link')
 const apiKeySchema = z.string().trim().min(20).max(200)
 const taskSchema = z.union([z.literal(1), z.literal(2)])
 const idListSchema = z.array(idSchema).nonempty().max(200)

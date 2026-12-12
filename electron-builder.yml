@@ -43,6 +43,6 @@ dmg:
 npmRebuild: false
 publish:
   provider: github
-  owner: wdest
+  owner: abulfazlgasimzada
   repo: ielts-app
   releaseType: draft

@@ -2,8 +2,8 @@ import type { HttpLike } from './http'
 
 export type LatestRelease = { version: string; url: string }
 
-const RELEASE_URL = 'https://api.github.com/repos/wdest/ielts-app/releases/latest'
-const ALLOWED_PREFIX = 'https://github.com/wdest/'
+const RELEASE_URL = 'https://api.github.com/repos/abulfazlgasimzada/ielts-app/releases/latest'
+const ALLOWED_PREFIX = 'https://github.com/abulfazlgasimzada/'
 const TIMEOUT_MS = 10_000
 const FIRST_CHECK_DELAY_MS = 5_000
 const CHECK_EVERY_MS = 24 * 60 * 60 * 1000

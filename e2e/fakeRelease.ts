@@ -12,7 +12,7 @@ export async function startFakeRelease(version = '9.9.9'): Promise<FakeRelease> 
     res.end(
       JSON.stringify({
         tag_name: `v${version}`,
-        html_url: `https://github.com/wdest/ielts-app/releases/tag/v${version}`,
+        html_url: `https://github.com/abulfazlgasimzada/ielts-app/releases/tag/v${version}`,
         prerelease: false,
         draft: false
       })

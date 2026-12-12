@@ -10,7 +10,7 @@ const t = strings.gemini
 const errors = strings.writingResults.errors
 const EXPLAINED_KEY = 'gemini-explained'
 const GUIDE_URL =
-  'https://github.com/wdest/ielts-app/blob/main/docs/guide.md#writing-feedback-gemini'
+  'https://github.com/abulfazlgasimzada/ielts-app/blob/main/docs/guide.md#writing-feedback-gemini'
 
 function wasExplained(): boolean {
   try {
