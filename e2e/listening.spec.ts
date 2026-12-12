@@ -76,7 +76,14 @@ test('practice plays part 1 and shows the transcript after checking', async () =
   await openListening(page, false)
   await page.getByRole('button', { name: 'Start test' }).click()
 
-  await page.getByRole('button', { name: 'Play' }).click()
+  // the part starts playing on its own; on some machines it is already
+  // playing by the time we look, so only press Play if it is still there
+  const player = page.getByRole('group', { name: 'Audio player' })
+  const play = player.getByRole('button', { name: 'Play' })
+  const pause = player.getByRole('button', { name: 'Pause' })
+  await expect(play.or(pause)).toBeVisible()
+  if (await play.isVisible()) await play.click()
+  await expect(pause).toBeVisible()
   await page.waitForTimeout(1000)
   await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('Whitlock')
   await page.getByRole('button', { name: 'Check answers' }).click()
