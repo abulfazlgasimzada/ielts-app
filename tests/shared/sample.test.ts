@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { isReadingExamEligible, partNumbers, validateTest } from '../../src/shared/content/validate'
+import {
+  isListeningExamEligible,
+  isReadingExamEligible,
+  partNumbers,
+  validateTest
+} from '../../src/shared/content/validate'
 
 const testPath = resolve(__dirname, '../../sample-content/tests/sample-academic-1/test.json')
 const result = validateTest(JSON.parse(readFileSync(testPath, 'utf8')))
@@ -34,6 +39,16 @@ describe('sample academic test', () => {
       'word-bank',
       'ynng'
     ])
+  })
+
+  it('is a full listening exam with every audio file present', () => {
+    if (!result.ok) throw new Error(result.errors.join('\n'))
+    const { parts } = result.test.listening!
+    expect(isListeningExamEligible(result.test)).toBe(true)
+    expect(parts.map((p) => partNumbers(p).length)).toEqual([10, 10, 10, 10])
+    for (const part of parts) {
+      expect(existsSync(resolve(dirname(testPath), part.audio.src))).toBe(true)
+    }
   })
 
   it('has every diagram image next to the test', () => {

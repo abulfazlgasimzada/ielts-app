@@ -620,5 +620,962 @@
         ]
       }
     ]
+  },
+  "listening": {
+    "parts": [
+      {
+        "id": "listening-1",
+        "title": "Part 1: Booking a pottery course",
+        "audio": {
+          "src": "listening/part1.m4a",
+          "durationSec": 244
+        },
+        "transcript": [
+          {
+            "id": "listening-1-t1",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Good morning, Harbourside Community Arts. Moira speaking. How can I help you?"
+          },
+          {
+            "id": "listening-1-t2",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Oh, hello. I saw a poster for your pottery classes in the library, and I'd like to find out about joining one. Are there still places?"
+          },
+          {
+            "id": "listening-1-t3",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "There are, yes. We run two courses at the moment. There is a Beginners' Pottery course, and a more advanced course called Glazing and Finishing. Which one were you thinking of?"
+          },
+          {
+            "id": "listening-1-t4",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "I've never touched clay in my life, so Beginners' Pottery, please."
+          },
+          {
+            "id": "listening-1-t5",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Lovely. That's the example on the booking form already, so let me start on the rest. Can I have your surname?"
+          },
+          {
+            "id": "listening-1-t6",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Yes, it's Whitlock. That's W. H. I. T. L. O. C. K."
+          },
+          {
+            "id": "listening-1-t7",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Whitlock, thank you. And your first name?"
+          },
+          {
+            "id": "listening-1-t8",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Martin."
+          },
+          {
+            "id": "listening-1-t9",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Thanks, Martin. And what's your address? We like to post out a welcome pack before the first session."
+          },
+          {
+            "id": "listening-1-t10",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "It's forty-six Hartley Road. I'm in the old part of town, just behind the fire station."
+          },
+          {
+            "id": "listening-1-t11",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Hartley Road, forty-six. Got it. Now, the beginners' course is held on Thursday evenings. Is that all right for you? Some people find Tuesday easier, but the Tuesday class is full until the spring."
+          },
+          {
+            "id": "listening-1-t12",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Thursday is perfect. I finish work at five on Thursdays. What time does it start?"
+          },
+          {
+            "id": "listening-1-t13",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "It begins at six thirty and finishes at eight thirty, so you'll have time for a bite to eat first. It runs for eight weeks."
+          },
+          {
+            "id": "listening-1-t14",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "That sounds ideal. And how much is the course?"
+          },
+          {
+            "id": "listening-1-t15",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Last year it was ninety-five pounds, but the council has given us a grant, so it's eighty-five pounds this year. That includes all the clay and the firing of your finished pieces."
+          },
+          {
+            "id": "listening-1-t16",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "That's very reasonable. Do I need to bring anything with me?"
+          },
+          {
+            "id": "listening-1-t17",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Not much. We provide the tools and the wheels. Some people bring a towel, but the one thing we do ask you to bring is an apron. Clay gets everywhere, and it doesn't wash out of good clothes very easily."
+          },
+          {
+            "id": "listening-1-t18",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "I'll find an old one. My wife has a few in the kitchen."
+          },
+          {
+            "id": "listening-1-t19",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Perfect. Can I ask why you want to join the course? It helps the teacher plan the first lesson."
+          },
+          {
+            "id": "listening-1-t20",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Well, I've just retired, and I've always admired handmade things. I'd really like to make my own mugs. At the moment we drink from a mixed set that doesn't match, and I'd love to be able to say that I made the ones we use every morning."
+          },
+          {
+            "id": "listening-1-t21",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "That's a lovely reason. Mugs are a popular first project, so you'll be in good company. And may I ask how you heard about us? We're trying to see which advertising works best."
+          },
+          {
+            "id": "listening-1-t22",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Mostly from the poster in the library, as I said. But I'd also read about the centre in the local newspaper a few weeks ago, so I suppose that's what first put the idea in my head."
+          },
+          {
+            "id": "listening-1-t23",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Right, so I'll put down the newspaper. Thank you. Now, to confirm your place we need payment before the first class. You can pay in cash at the front desk, or by card over the phone, or by bank transfer."
+          },
+          {
+            "id": "listening-1-t24",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Could I pay by card now, while we're talking?"
+          },
+          {
+            "id": "listening-1-t25",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Of course. If you read out the number and the expiry date, I'll take payment straight away."
+          },
+          {
+            "id": "listening-1-t26",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Certainly. Just a moment while I find my wallet."
+          },
+          {
+            "id": "listening-1-t27",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "No hurry. While you're looking, I'll tell you where to come on the first night. The pottery classes aren't in the main building any more. They've moved into the studio in the annexe, the low brick building behind the library. There is a blue door on the side, and someone will be waiting there to let you in."
+          },
+          {
+            "id": "listening-1-t28",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "The annexe behind the library. I know exactly where that is. Right, here is my card."
+          },
+          {
+            "id": "listening-1-t29",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Thank you, Martin. That's all done. You'll receive an email confirmation this afternoon, and the welcome pack will arrive in the post within a week. We look forward to seeing you on Thursday."
+          },
+          {
+            "id": "listening-1-t30",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Thank you very much. Goodbye."
+          },
+          {
+            "id": "listening-1-t31",
+            "type": "paragraph",
+            "label": "Moira",
+            "text": "Goodbye, and have a good day."
+          }
+        ],
+        "groups": [
+          {
+            "id": "l1-g1",
+            "type": "gap-fill",
+            "instructions": "Complete the form below. Write **NO MORE THAN TWO WORDS AND/OR A NUMBER** for each answer.",
+            "title": "Harbourside Community Arts: course booking form",
+            "wordLimit": {
+              "maxWords": 2,
+              "allowNumber": true
+            },
+            "layout": "table",
+            "table": [
+              ["Course (example)", "Beginners' Pottery"],
+              ["Surname", "{{1}}"],
+              ["Address", "46 {{2}} Road"],
+              ["Day of class", "{{3}}"],
+              ["Start time", "{{4}} p.m."],
+              ["Fee", "£{{5}}"],
+              ["Bring", "an {{6}}"],
+              ["Wants to make", "{{7}}"],
+              ["Heard about the centre from", "the {{8}}"],
+              ["Payment method", "by {{9}}"],
+              ["Room", "the studio in the {{10}}"]
+            ],
+            "answers": {
+              "1": ["Whitlock"],
+              "2": ["Hartley"],
+              "3": ["Thursday"],
+              "4": ["6.30", "6:30", "six thirty"],
+              "5": ["85", "eighty-five"],
+              "6": ["apron"],
+              "7": ["mugs"],
+              "8": ["newspaper"],
+              "9": ["card"],
+              "10": ["annexe", "annex"]
+            },
+            "explanations": {
+              "1": "The caller spells it: W-H-I-T-L-O-C-K.",
+              "2": "He says \"forty-six Hartley Road\".",
+              "3": "The beginners' course is held on Thursday evenings.",
+              "4": "\"It begins at six thirty.\"",
+              "5": "It was ninety-five pounds last year, but it is eighty-five this year.",
+              "6": "\"The one thing we do ask you to bring is an apron.\"",
+              "7": "\"I'd really like to make my own mugs.\"",
+              "8": "He read about the centre in the local newspaper.",
+              "9": "He pays by card over the phone.",
+              "10": "The classes have moved into the studio in the annexe behind the library."
+            }
+          }
+        ]
+      },
+      {
+        "id": "listening-2",
+        "title": "Part 2: The Millbrook Community Hub",
+        "audio": {
+          "src": "listening/part2.m4a",
+          "durationSec": 232
+        },
+        "transcript": [
+          {
+            "id": "listening-2-t1",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "Good afternoon, everyone, and welcome to the Millbrook Community Hub. My name is Karen, and I'm the volunteer coordinator here. Before we set off on the tour, I'd like to tell you a little about the building and how you can make the most of it."
+          },
+          {
+            "id": "listening-2-t2",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "Many of you will remember this site as it used to be. For almost a century the building was a textile mill, producing woollen cloth for shops all over the region. It was never a school, although some people think so because of the tall clock tower, and it was never a railway depot, although the old railway line runs just behind it. When the mill closed in the nineteen-nineties, the building stood empty for nearly twenty years, and it was in a very poor state."
+          },
+          {
+            "id": "listening-2-t3",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "The rebuilding began three years ago, and what makes the project special is how it was paid for. People often assume that a lottery grant or the town council covered the cost. In fact both of them gave a little, but most of the money came from the residents of Millbrook themselves. There were bake sales, sponsored walks, and hundreds of small donations, and that community fundraising paid for more than half of the work."
+          },
+          {
+            "id": "listening-2-t4",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "Now, a few practical points before we start. Membership of the hub is free for people who live in Millbrook, but you do need to register at reception. Some of our facilities are free for particular groups. For example, the swimming pool is open without charge to children under eight every Sunday morning, as long as they are accompanied by an adult. Pensioners get a reduced price on weekdays, and students get a discount on the gym, but only the youngest swimmers are admitted free."
+          },
+          {
+            "id": "listening-2-t5",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "If you or your club would like to hire one of our meeting rooms, there is no need to telephone the office, which is only staffed in the mornings. The quickest way is to fill in the form on our website. You'll get a reply within a day. Of course, you can also ask at reception, but the staff there will simply ask you to use the website."
+          },
+          {
+            "id": "listening-2-t6",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "Right, let's look at the map in your booklet. We are standing at the main entrance, at the bottom of the map. Reception is straight ahead of you, in the middle of the building. From reception, a wide corridor runs along the north side of the building, and all the rooms along it open off to the south."
+          },
+          {
+            "id": "listening-2-t7",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "If you walk along that corridor from west to east, that is from left to right on your map, the first room you will come to, in the north-west corner, is the café. It serves hot meals until three o'clock, and it's where most of our volunteers eat lunch."
+          },
+          {
+            "id": "listening-2-t8",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "Next to the café, in the second room along, is the climbing wall. It is nine metres high, and it was installed by a local firm. Please don't be tempted to try it without a member of staff present."
+          },
+          {
+            "id": "listening-2-t9",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "The next room, the third along the corridor, is the one most people ask about. That is the swimming pool. It is a twenty-five metre pool, and it has a hoist for anyone who needs help getting in."
+          },
+          {
+            "id": "listening-2-t10",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "And at the far end, in the north-east corner, is the sports shop. It is run by volunteers, and it sells second-hand equipment, so it's a good place to find football boots for growing children at a sensible price."
+          },
+          {
+            "id": "listening-2-t11",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "Now, if you go back to reception and turn to the west, that is towards the left on the map, you will find a room in the south-west corner. That room is the crèche. Parents can leave children there for up to two hours while they use the gym or take a class. It's staffed by qualified childcare workers, and it's always very popular on Monday mornings."
+          },
+          {
+            "id": "listening-2-t12",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "Finally, on the opposite side of reception, in the south-east corner, is the physiotherapy room. A visiting physiotherapist uses it every Wednesday and Friday, and you can book a short appointment at the front desk. It's much less busy than the gym, so it's a quiet place to recover from an injury."
+          },
+          {
+            "id": "listening-2-t13",
+            "type": "paragraph",
+            "label": "Karen",
+            "text": "That's the whole ground floor. The gym and the dance studio are upstairs, and we'll visit them at the end of the tour. If you'd like to follow me, we'll start with the café, and I'll introduce you to the team. Please do ask questions as we go."
+          }
+        ],
+        "groups": [
+          {
+            "id": "l2-g1",
+            "type": "mcq-single",
+            "instructions": "Choose the correct letter, **A**, **B** or **C**.",
+            "questions": [
+              {
+                "number": 11,
+                "prompt": "Before it became the community hub, the building was",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "a school."
+                  },
+                  {
+                    "key": "B",
+                    "text": "a textile mill."
+                  },
+                  {
+                    "key": "C",
+                    "text": "a railway depot."
+                  }
+                ],
+                "answer": "B",
+                "explanation": "It was a textile mill for almost a century."
+              },
+              {
+                "number": 12,
+                "prompt": "Most of the money for the rebuilding came from",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "a lottery grant."
+                  },
+                  {
+                    "key": "B",
+                    "text": "the town council."
+                  },
+                  {
+                    "key": "C",
+                    "text": "local residents."
+                  }
+                ],
+                "answer": "C",
+                "explanation": "Both gave a little, but most came from residents' fundraising."
+              },
+              {
+                "number": 13,
+                "prompt": "On Sunday mornings the swimming pool is free for",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "children under eight."
+                  },
+                  {
+                    "key": "B",
+                    "text": "pensioners."
+                  },
+                  {
+                    "key": "C",
+                    "text": "students."
+                  }
+                ],
+                "answer": "A",
+                "explanation": "Only the youngest swimmers are admitted free."
+              },
+              {
+                "number": 14,
+                "prompt": "The best way to hire a meeting room is to",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "telephone the office."
+                  },
+                  {
+                    "key": "B",
+                    "text": "fill in the website form."
+                  },
+                  {
+                    "key": "C",
+                    "text": "ask at reception."
+                  }
+                ],
+                "answer": "B",
+                "explanation": "The office is only staffed in the mornings; the website is quickest."
+              }
+            ]
+          },
+          {
+            "id": "l2-g2",
+            "type": "diagram-label",
+            "instructions": "Label the map below. Write **NO MORE THAN TWO WORDS** for each answer.",
+            "wordLimit": {
+              "maxWords": 2,
+              "allowNumber": false
+            },
+            "image": {
+              "src": "images/hub-map.svg",
+              "alt": "Ground floor plan of a community hub with six numbered rooms, 15 to 20."
+            },
+            "labels": [
+              {
+                "number": 15,
+                "x": 15,
+                "y": 22.5,
+                "answer": ["café", "cafe"],
+                "explanation": "North-west corner, first room along the corridor."
+              },
+              {
+                "number": 16,
+                "x": 38.3,
+                "y": 22.5,
+                "answer": ["climbing wall"],
+                "explanation": "Second room along, next to the café."
+              },
+              {
+                "number": 17,
+                "x": 61.7,
+                "y": 22.5,
+                "answer": ["swimming pool", "pool"],
+                "explanation": "Third room along the corridor."
+              },
+              {
+                "number": 18,
+                "x": 85,
+                "y": 22.5,
+                "answer": ["sports shop", "shop"],
+                "explanation": "North-east corner, far end."
+              },
+              {
+                "number": 19,
+                "x": 18.3,
+                "y": 70,
+                "answer": ["crèche", "creche"],
+                "explanation": "South-west corner, west of reception."
+              },
+              {
+                "number": 20,
+                "x": 81.7,
+                "y": 70,
+                "answer": ["physiotherapy room", "physiotherapy", "physio room"],
+                "explanation": "South-east corner, east of reception."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "listening-3",
+        "title": "Part 3: Preparing a presentation on food waste",
+        "audio": {
+          "src": "listening/part3.m4a",
+          "durationSec": 270
+        },
+        "transcript": [
+          {
+            "id": "listening-3-t1",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "Hi, Tom. Thanks for staying behind. I've got the tutor's feedback on our draft presentation, and I think we should go through it before we do anything else."
+          },
+          {
+            "id": "listening-3-t2",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "Good idea, Leah. I got a bit nervous when I saw the email. Was it very critical?"
+          },
+          {
+            "id": "listening-3-t3",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "Not really. She liked the idea, but she wrote a comment against each section. Let's go through them in order, the way we've built the talk. First, the introduction."
+          },
+          {
+            "id": "listening-3-t4",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "I thought that was one of the strongest parts. We explain why food waste matters, with the statistics."
+          },
+          {
+            "id": "listening-3-t5",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "She agreed it was interesting, but she thinks it goes on too long. Nearly four minutes before we reach the actual research. We only have twenty minutes altogether, so she wants us to cut it by half."
+          },
+          {
+            "id": "listening-3-t6",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "Fair enough. We can drop the history part. Moving on, what did she say about the survey results?"
+          },
+          {
+            "id": "listening-3-t7",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "She was happy with the data, but she found the main graph confusing. The two colours are too similar, and the labels on the vertical axis are tiny. She said the audience would struggle to read it from the back of the room."
+          },
+          {
+            "id": "listening-3-t8",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "I'd noticed that myself. I can redraw it with stronger colours. Right, the case study. That was your section."
+          },
+          {
+            "id": "listening-3-t9",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "Yes. She said that the example was a good choice, but the figures are from several years ago. She'd like us to find more recent data, something from the last two or three years."
+          },
+          {
+            "id": "listening-3-t10",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "That shouldn't be too hard. And the recommendations? I wrote those, and I was quite pleased with them."
+          },
+          {
+            "id": "listening-3-t11",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "They are sensible, but she says the language is too technical. You used a lot of specialist terms from the textbook, and she thinks the audience won't follow. She wants plain English."
+          },
+          {
+            "id": "listening-3-t12",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "Hmm. I suppose I was trying to sound professional. I'll simplify it. And the conclusion?"
+          },
+          {
+            "id": "listening-3-t13",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "She said it mostly repeats points we've already made. She'd like us to finish with one clear message, instead of a summary of everything."
+          },
+          {
+            "id": "listening-3-t14",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "That's useful. Honestly, the feedback isn't as bad as I feared. Can I ask you something about the project as a whole? I've never really remembered why we chose food waste in the first place."
+          },
+          {
+            "id": "listening-3-t15",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "It was my suggestion. I worked in my school canteen for two years, and I saw how much good food went straight into the bin at the end of every lunch. It wasn't the tutor's idea, and I hadn't seen anything about it in the news. It was really just what I'd seen myself."
+          },
+          {
+            "id": "listening-3-t16",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "I remember now. And the data collection was the tricky part. We thought about sending a questionnaire to students, but nobody answers those."
+          },
+          {
+            "id": "listening-3-t17",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "Right, and interviewing the cooks would have taken weeks. So in the end we simply weighed the bins at the end of each day for a fortnight. It was a bit messy, but it gave us real figures."
+          },
+          {
+            "id": "listening-3-t18",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "The result I found most surprising was about the days of the week. I had expected the waste to be mostly vegetables, but it wasn't. The waste was by far the highest on Fridays, when students are in a hurry to leave."
+          },
+          {
+            "id": "listening-3-t19",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "Yes, though the vegetables were close behind. The portion sizes made no real difference, which I found odd. Anyway, for the case study I think we need a better source of recent figures. What about a university canteen? Their records are usually public."
+          },
+          {
+            "id": "listening-3-t20",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "I'd thought of contacting a catering company, but they can be slow to reply, and some won't release their figures. A university canteen is a better idea. Shall we also visit a secondary school?"
+          },
+          {
+            "id": "listening-3-t21",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "We haven't got time for that, I think. The presentation is in nine days."
+          },
+          {
+            "id": "listening-3-t22",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "True. So, what do we need to do before our next tutorial on Wednesday? Should we rehearse the whole talk?"
+          },
+          {
+            "id": "listening-3-t23",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "It's too early to rehearse. First we should decide who is going to present which slides, so we're not both changing the same ones. Let's divide the slides between us today, and then each work on our own part."
+          },
+          {
+            "id": "listening-3-t24",
+            "type": "paragraph",
+            "label": "Reed",
+            "text": "Agreed. I'll take the first half, and you take the second, and then we can swap notes on Monday."
+          },
+          {
+            "id": "listening-3-t25",
+            "type": "paragraph",
+            "label": "Shelley",
+            "text": "Perfect. Let's start by opening the file."
+          }
+        ],
+        "groups": [
+          {
+            "id": "l3-g1",
+            "type": "matching",
+            "instructions": "What comment did the tutor make about each part of the presentation? Choose **FIVE** answers from the list and write the correct letter, **A–G**, next to questions 21–25.",
+            "optionsTitle": "Tutor's comments",
+            "options": [
+              {
+                "key": "A",
+                "text": "needs more recent data"
+              },
+              {
+                "key": "B",
+                "text": "is too long"
+              },
+              {
+                "key": "C",
+                "text": "needs a source"
+              },
+              {
+                "key": "D",
+                "text": "repeats earlier points"
+              },
+              {
+                "key": "E",
+                "text": "has a graph that is unclear"
+              },
+              {
+                "key": "F",
+                "text": "is an excellent example"
+              },
+              {
+                "key": "G",
+                "text": "is too technical"
+              }
+            ],
+            "allowReuse": false,
+            "questions": [
+              {
+                "number": 21,
+                "prompt": "Introduction",
+                "answer": "B",
+                "explanation": "It goes on too long."
+              },
+              {
+                "number": 22,
+                "prompt": "Survey results",
+                "answer": "E",
+                "explanation": "The main graph is confusing."
+              },
+              {
+                "number": 23,
+                "prompt": "Case study",
+                "answer": "A",
+                "explanation": "The figures are several years old."
+              },
+              {
+                "number": 24,
+                "prompt": "Recommendations",
+                "answer": "G",
+                "explanation": "The language is too technical."
+              },
+              {
+                "number": 25,
+                "prompt": "Conclusion",
+                "answer": "D",
+                "explanation": "It repeats points already made."
+              }
+            ]
+          },
+          {
+            "id": "l3-g2",
+            "type": "mcq-single",
+            "instructions": "Choose the correct letter, **A**, **B** or **C**.",
+            "questions": [
+              {
+                "number": 26,
+                "prompt": "Leah suggested the topic because of",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "her own experience."
+                  },
+                  {
+                    "key": "B",
+                    "text": "her tutor's idea."
+                  },
+                  {
+                    "key": "C",
+                    "text": "a news report."
+                  }
+                ],
+                "answer": "A",
+                "explanation": "She worked in a school canteen for two years."
+              },
+              {
+                "number": 27,
+                "prompt": "The students collected their data by",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "sending out a questionnaire."
+                  },
+                  {
+                    "key": "B",
+                    "text": "weighing the bins."
+                  },
+                  {
+                    "key": "C",
+                    "text": "interviewing cooks."
+                  }
+                ],
+                "answer": "B",
+                "explanation": "They weighed the bins at the end of each day for a fortnight."
+              },
+              {
+                "number": 28,
+                "prompt": "Tom was most surprised that waste was highest",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "on vegetables."
+                  },
+                  {
+                    "key": "B",
+                    "text": "on Fridays."
+                  },
+                  {
+                    "key": "C",
+                    "text": "with large portions."
+                  }
+                ],
+                "answer": "B",
+                "explanation": "Waste was by far the highest on Fridays."
+              },
+              {
+                "number": 29,
+                "prompt": "For the case study, they decide to use data from",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "a secondary school."
+                  },
+                  {
+                    "key": "B",
+                    "text": "a catering company."
+                  },
+                  {
+                    "key": "C",
+                    "text": "a university canteen."
+                  }
+                ],
+                "answer": "C",
+                "explanation": "Their records are usually public."
+              },
+              {
+                "number": 30,
+                "prompt": "Before the next tutorial, they will first",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "rehearse the talk."
+                  },
+                  {
+                    "key": "B",
+                    "text": "email the tutor."
+                  },
+                  {
+                    "key": "C",
+                    "text": "divide up the slides."
+                  }
+                ],
+                "answer": "C",
+                "explanation": "It is too early to rehearse; they divide the slides first."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "listening-4",
+        "title": "Part 4: Salt marshes and the coast",
+        "audio": {
+          "src": "listening/part4.m4a",
+          "durationSec": 260
+        },
+        "transcript": [
+          {
+            "id": "listening-4-t1",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Good morning, everyone. In today's lecture, I'd like to look at a habitat that many people overlook, but that does remarkable work for the coastline: the salt marsh."
+          },
+          {
+            "id": "listening-4-t2",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "First, what exactly is a salt marsh? A salt marsh forms on a sheltered coast, where fine sediment settles out of the water and builds up into a low platform of land. The defining feature is that the platform is flooded by the tide, sometimes twice a day, and sometimes only during the highest tides of the month. That regular flooding is what separates a marsh from an ordinary meadow."
+          },
+          {
+            "id": "listening-4-t3",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Living there is not easy. Every plant on a marsh has to tolerate salt, because the water that covers the ground is seawater, and the soil is often waterlogged and short of oxygen. Most land plants would die within days. The species that survive have developed special tissues for getting rid of the salt that they take in."
+          },
+          {
+            "id": "listening-4-t4",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "One of the most important species is cordgrass. Its main role is to stabilise the mud. The roots of cordgrass form a dense network under the surface, which holds the mud in place, and the leaves slow the water down so that more sediment is deposited. Over decades, this process gradually raises the level of the marsh."
+          },
+          {
+            "id": "listening-4-t5",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "This brings me to the first big benefit of salt marshes, which is coastal protection. When a storm drives waves towards the shore, the marsh absorbs much of the wave energy before it reaches the sea wall. Studies suggest that a marsh a hundred metres wide can reduce the height of a wave by more than half. For that reason, engineers now regard marshes as a partner to sea walls, and not a rival."
+          },
+          {
+            "id": "listening-4-t6",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "The second benefit concerns climate. Marshes are very good at capturing carbon from the air, and they lock most of it away in the soil. Because the soil is waterlogged, plant material decays very slowly, so the carbon stays underground for centuries. Per hectare, a marsh can store far more carbon than a forest, which surprises many students."
+          },
+          {
+            "id": "listening-4-t7",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Third, wildlife. In winter, salt marshes provide food for huge flocks of wading birds, which fly in from the Arctic to feed on small creatures in the mud. And during the summer the creeks and channels serve as nurseries for young fish. Many species that are caught far out at sea spent the first months of their lives in the shelter of a marsh."
+          },
+          {
+            "id": "listening-4-t8",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "So, if marshes are so valuable, why are they disappearing? The most common cause in the past has been the conversion of marsh to farmland. Farmers built embankments to keep the tide out, drained the land, and planted crops. More recently, the main pressure has come from housing, as towns spread towards the coast, and from industrial development in estuaries."
+          },
+          {
+            "id": "listening-4-t9",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "A second threat is rising sea level. Normally a marsh can keep pace with the sea, by trapping more sediment as the water gets deeper. But if there is a sea wall or a road behind the marsh, it has nowhere to move. We call that coastal squeeze. In some regions, the loss has been dramatic. By the middle of the last century, a typical estuary had lost around thirty per cent of its marshes, and today the figure in the worst-affected areas is close to fifty per cent."
+          },
+          {
+            "id": "listening-4-t10",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "What can be done? One promising approach is called managed realignment. Instead of defending the old sea wall at ever greater cost, planners deliberately breach it, or move it further inland, and allow the sea to flood the land behind. A new marsh then forms naturally. The approach is usually cheaper than building higher concrete defences, and the results appear surprisingly quickly. Within five years, some sites have been colonised by the same plants as the natural marshes nearby."
+          },
+          {
+            "id": "listening-4-t11",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "Of course, realignment has its critics. Farmers do not like to lose land, and local residents worry about flooding. Successful projects therefore depend on talking to the community from the very beginning, and on offering fair compensation. We'll look at two case studies in our seminar this afternoon. Please read the handout before you come."
+          },
+          {
+            "id": "listening-4-t12",
+            "type": "paragraph",
+            "label": "Daniel",
+            "text": "To summarise: marshes protect the coast, store carbon, and support wildlife, but they are under pressure from development and from the rising sea. If we can give them room to move, they may be one of the cheapest and most effective defences that we have. Thank you for listening."
+          }
+        ],
+        "groups": [
+          {
+            "id": "l4-g1",
+            "type": "gap-fill",
+            "instructions": "Complete the notes below. Write **ONE WORD ONLY** for each answer.",
+            "title": "Salt marshes",
+            "wordLimit": {
+              "maxWords": 1,
+              "allowNumber": true
+            },
+            "layout": "text",
+            "lines": [
+              "**What a salt marsh is**",
+              "- low land flooded by the {{31}}",
+              "- plants must tolerate {{32}}",
+              "- cordgrass holds the {{33}} in place with its roots",
+              "**Benefits**",
+              "- absorbs wave {{34}}, protecting sea walls",
+              "- stores carbon in the {{35}}",
+              "- winter food for {{36}} birds",
+              "- nursery for young {{37}}",
+              "**Threats**",
+              "- earlier: farmland; recently: {{38}} development",
+              "- by mid-century estuaries had lost about {{39}} per cent of marsh",
+              "**Managed realignment**",
+              "- cheaper than higher {{40}} defences"
+            ],
+            "answers": {
+              "31": ["tide", "tides"],
+              "32": ["salt"],
+              "33": ["mud", "sediment"],
+              "34": ["energy"],
+              "35": ["soil"],
+              "36": ["wading"],
+              "37": ["fish"],
+              "38": ["housing"],
+              "39": ["30", "thirty"],
+              "40": ["concrete"]
+            },
+            "explanations": {
+              "31": "The platform is flooded by the tide.",
+              "32": "Every plant has to tolerate salt.",
+              "33": "The roots hold the mud in place.",
+              "34": "The marsh absorbs wave energy.",
+              "35": "Carbon is locked away in the soil.",
+              "36": "Winter flocks of wading birds.",
+              "37": "Creeks are nurseries for young fish.",
+              "38": "More recently the pressure has come from housing.",
+              "39": "Around thirty per cent by the middle of the last century; fifty is today's worst case.",
+              "40": "Cheaper than building higher concrete defences."
+            }
+          }
+        ]
+      }
+    ]
   }
 }
