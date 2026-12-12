@@ -65,3 +65,14 @@
   overflow-y: auto;
   padding: 52px 40px 40px;
 }
+
+.windowDrag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  /* Below dialogs (z-index 30+) and above page content. */
+  z-index: 20;
+  -webkit-app-region: drag;
+}

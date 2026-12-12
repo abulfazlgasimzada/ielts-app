@@ -28,6 +28,7 @@ test('a newer release shows the banner on Home and Dismiss hides it', async () =
   })
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
+  await page.waitForSelector('html[data-splash="done"]', { state: 'attached' })
   // the dismissed version is kept in localStorage, which outlives IELTS_DATA_DIR
   await page.evaluate(() => localStorage.clear())
 

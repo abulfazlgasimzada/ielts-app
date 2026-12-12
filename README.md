@@ -76,8 +76,15 @@ The builds are not code-signed yet, so the first launch shows a warning.
 **macOS**
 
 1. Open the `.dmg` and drag **Bandwise** to **Applications**.
-2. Right-click the app and choose **Open**, then click **Open** in the dialog.
-3. If there is no Open button, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+2. Open **Bandwise** from Applications. macOS says it can't check the app; click **Done** (or **OK**).
+3. Go to **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**, then confirm with your password. From now on the app opens normally.
+4. If macOS says the app **"is damaged and can't be opened"**, open **Terminal**, paste this line, press Enter, then open the app again:
+
+   ```
+   xattr -cr /Applications/Bandwise.app
+   ```
+
+   It only removes the "downloaded from the internet" mark from the app; nothing else changes.
 
 **Windows**
 

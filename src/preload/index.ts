@@ -42,6 +42,7 @@ const api: IeltsApi = {
     grade: invoke(CH.geminiGrade)
   },
   app: {
+    platform: process.platform,
     version: invoke(CH.appVersion),
     openExternal: invoke(CH.appOpenExternal),
     latestRelease: invoke(CH.appLatestRelease),
@@ -51,6 +52,13 @@ const api: IeltsApi = {
       ipcRenderer.on(CH.appUpdateAvailable, listener)
       return () => {
         ipcRenderer.removeListener(CH.appUpdateAvailable, listener)
+      }
+    },
+    onNavigate(cb) {
+      const listener = (_event: unknown, path: string): void => cb(path)
+      ipcRenderer.on(CH.appNavigate, listener)
+      return () => {
+        ipcRenderer.removeListener(CH.appNavigate, listener)
       }
     }
   }

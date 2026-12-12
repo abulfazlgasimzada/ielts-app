@@ -1,0 +1,37 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.icon {
+  /* Soft shadow on the icon shape, drawn on the wrapper so it is not re-painted each frame. */
+  filter: drop-shadow(0 14px 28px rgb(0 0 0 / 22%)) drop-shadow(0 2px 6px rgb(0 0 0 / 12%));
+  width: 120px;
+  height: 120px;
+}
+
+.dial {
+  display: block;
+}
+
+.name {
+  margin: 28px 0 0;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+}

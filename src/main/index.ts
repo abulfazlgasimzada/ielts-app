@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, safeStorage, shell } from 'electron'
+import { app, BrowserWindow, dialog, Menu, safeStorage, shell } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { CH } from '../shared/ipc'
 import { createUpdateChecker } from './appUpdate'
@@ -11,6 +11,7 @@ import { createHandlers, registerIpc } from './ipc'
 import { attemptsDir, contentDir, geminiKeyFile, settingsFile } from './paths'
 import { registerContentProtocol, registerContentScheme } from './protocol'
 import { createSettingsStore } from './settings/store'
+import { buildMenuTemplate } from './menu'
 import { createMainWindow } from './window'
 
 registerContentScheme()
@@ -83,6 +84,16 @@ app.whenReady().then(() => {
     })
     mainWindow = window
   }
+
+  const template = buildMenuTemplate(process.platform, {
+    appName: app.getName(),
+    isDev: !app.isPackaged,
+    onSettings: () => {
+      const target = mainWindow ?? BrowserWindow.getAllWindows()[0]
+      if (target && !target.isDestroyed()) target.webContents.send(CH.appNavigate, '/settings')
+    }
+  })
+  Menu.setApplicationMenu(template ? Menu.buildFromTemplate(template) : null)
 
   openWindow()
 
