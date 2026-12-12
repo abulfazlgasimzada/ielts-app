@@ -34,7 +34,8 @@ const app = await electron.launch({
   env: appEnv
 })
 const page = await app.firstWindow()
-if (process.env.SHOTS_SCHEME === 'dark') await page.emulateMedia({ colorScheme: 'dark' })
+const scheme = process.env.SHOTS_SCHEME
+if (scheme === 'light' || scheme === 'dark') await page.emulateMedia({ colorScheme: scheme })
 await page.waitForLoadState('domcontentloaded')
 await page.getByTestId('splash').waitFor()
 await page.waitForTimeout(1050)
