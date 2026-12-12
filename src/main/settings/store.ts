@@ -11,7 +11,7 @@ const contrasts: Settings['examContrast'][] = [
 
 function parseSettings(raw: unknown): Settings {
   const input = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
-  const { contentManifestUrl, examFontScale, examContrast, candidateName } = input
+  const { contentManifestUrl, examFontScale, examContrast, candidateName, audioVolume } = input
   return {
     contentManifestUrl:
       typeof contentManifestUrl === 'string'
@@ -24,7 +24,11 @@ function parseSettings(raw: unknown): Settings {
       ? (examContrast as Settings['examContrast'])
       : DEFAULT_SETTINGS.examContrast,
     candidateName:
-      typeof candidateName === 'string' ? candidateName : DEFAULT_SETTINGS.candidateName
+      typeof candidateName === 'string' ? candidateName : DEFAULT_SETTINGS.candidateName,
+    audioVolume:
+      typeof audioVolume === 'number' && audioVolume >= 0 && audioVolume <= 1
+        ? audioVolume
+        : DEFAULT_SETTINGS.audioVolume
   }
 }
 

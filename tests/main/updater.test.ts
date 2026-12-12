@@ -26,15 +26,24 @@ const testBody = (id: string, title: string): string =>
 function fakeFetch(files: Record<string, string>): FetchLike {
   return async (url) => {
     const body = files[url]
-    const bytes = Buffer.from(body ?? '')
     return {
       ok: body !== undefined,
       status: body !== undefined ? 200 : 404,
-      arrayBuffer: async () =>
-        bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+      body: streamOf([Buffer.from(body ?? '')]),
       text: async () => body ?? ''
     }
   }
+}
+
+function streamOf(chunks: Buffer[], failAfter?: number): ReadableStream<Uint8Array> {
+  let sent = 0
+  return new ReadableStream({
+    pull(controller) {
+      if (sent === failAfter) return controller.error(new Error('connection reset'))
+      if (sent < chunks.length) controller.enqueue(chunks[sent++])
+      else controller.close()
+    }
+  })
 }
 
 const newStore = async (): Promise<ContentStore> =>
@@ -180,12 +189,96 @@ describe('installEntries download checks', () => {
       ok: true,
       status: 200,
       headers: { get: () => '999999' },
-      arrayBuffer: async () => {
-        throw new Error('should not be read')
-      },
+      body: null,
       text: async () => ''
     })
     const report = await installEntries(manifestUrl, [entry], store, fetchImpl, () => {})
     expect(report.failed[0].error).toBe('Download too large: tests/big/test.json')
+  })
+})
+
+describe('installEntries streaming', () => {
+  const url = 'https://example.test/content/tests/s/test.json'
+  const chunked =
+    (chunks: Buffer[], failAfter?: number): FetchLike =>
+    async () => ({
+      ok: true,
+      status: 200,
+      body: streamOf(chunks, failAfter),
+      text: async () => ''
+    })
+
+  it('hashes a download that arrives in three chunks', async () => {
+    const store = await newStore()
+    const body = testBody('s', 'Streamed')
+    const entry = entryFor('s', 1, body)
+    const parts = [body.slice(0, 10), body.slice(10, 20), body.slice(20)].map((p) => Buffer.from(p))
+    const report = await installEntries(manifestUrl, [entry], store, chunked(parts), () => {})
+    expect(report).toEqual({ installed: ['s'], failed: [] })
+    expect((await store.getTest('s')).title).toBe('Streamed')
+  })
+
+  it('stops reading once the chunks exceed the manifest size', async () => {
+    const store = await newStore()
+    const entry = entryFor('s', 1, 'x')
+    entry.files[0].size = 10
+    let pulled = 0
+    const fetchImpl: FetchLike = async () => ({
+      ok: true,
+      status: 200,
+      body: new ReadableStream({
+        pull(controller) {
+          pulled++
+          controller.enqueue(Buffer.alloc(6))
+        }
+      }),
+      text: async () => ''
+    })
+    const report = await installEntries(manifestUrl, [entry], store, fetchImpl, () => {})
+    expect(report.failed).toEqual([{ id: 's', error: 'Download too large: tests/s/test.json' }])
+    expect(pulled).toBeLessThan(5)
+  })
+
+  it('fails the entry and keeps the old version when the stream errors midway', async () => {
+    const store = await newStore()
+    const oldBody = testBody('s', 'Old')
+    await installEntries(
+      manifestUrl,
+      [entryFor('s', 1, oldBody)],
+      store,
+      fakeFetch({ [url]: oldBody }),
+      () => {}
+    )
+    const newBody = testBody('s', 'New')
+    const parts = [Buffer.from(newBody.slice(0, 10)), Buffer.from(newBody.slice(10))]
+    const report = await installEntries(
+      manifestUrl,
+      [entryFor('s', 2, newBody)],
+      store,
+      chunked(parts, 1),
+      () => {}
+    )
+    expect(report.failed).toEqual([{ id: 's', error: 'Could not reach content source' }])
+    expect((await store.getTest('s')).title).toBe('Old')
+  })
+
+  it('fails the entry when the file cannot be written', async () => {
+    const store = await newStore()
+    const entry = entryFor('w', 1, 'abc')
+    // the second file points at a directory the first one created
+    entry.files = [
+      { ...entry.files[0], path: 'tests/w/sub/a.txt' },
+      { ...entry.files[0], path: 'tests/w/sub' }
+    ]
+    const report = await installEntries(
+      manifestUrl,
+      [entry],
+      store,
+      chunked([Buffer.from('abc')]),
+      () => {}
+    )
+    expect(report.installed).toEqual([])
+    expect(report.failed).toHaveLength(1)
+    expect(report.failed[0].error).toMatch(/EISDIR/)
   })
 })

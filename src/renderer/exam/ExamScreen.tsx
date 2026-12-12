@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { SessionState } from '../../shared/exam/session'
+import type { Passage } from '../../shared/content/schema'
 import { partNumbers } from '../../shared/content/validate'
 import { scoreResponses } from '../../shared/scoring/score'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { api } from '../api'
 import { useToast } from '../components/toastContext'
+import { SoundCheck } from './audio/SoundCheck'
+import { useDebouncedSave } from './audio/useDebouncedSave'
+import { ListeningView } from './listening/ListeningView'
 import { PassagePane } from './passage/PassagePane'
 import { QuestionList } from './questions/QuestionList'
-import { allQuestionNumbers, partNumber, selectedPassages } from './numbers'
+import { allQuestionNumbers, partNumber, selectedParts } from './numbers'
 import { revealQuestion } from './reveal'
 import { BottomNav } from './shell/BottomNav'
 import { ExamConfirmDialog } from './shell/ExamConfirmDialog'
@@ -27,7 +30,10 @@ import styles from './ExamScreen.module.css'
 
 const TIME_UP_AUTO_CLOSE_MS = 5000
 
-type ExamSettings = Pick<Settings, 'candidateName' | 'examFontScale' | 'examContrast'>
+type ExamSettings = Pick<
+  Settings,
+  'candidateName' | 'examFontScale' | 'examContrast' | 'audioVolume'
+>
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -63,20 +69,35 @@ function ExamView({
   const [timerHidden, setTimerHidden] = useState(false)
   const [timeUpAcknowledged, setTimeUpAcknowledged] = useState(false)
 
-  const { partIds, currentPartIndex } = state
-  const passage = useMemo(
-    () => selectedPassages(test, { partIds } as SessionState)[currentPartIndex],
-    [test, partIds, currentPartIndex]
+  const { section, partIds, currentPartIndex } = state
+  const listening = section === 'listening'
+  const part = useMemo(
+    () => selectedParts(test, { section, partIds })[currentPartIndex],
+    [test, section, partIds, currentPartIndex]
+  )
+  const passage: Passage | undefined = useMemo(
+    () => (listening ? undefined : test.reading?.passages.find((p) => p.id === part.id)),
+    [test, listening, part]
   )
   const passageAnnotations = useMemo(() => {
-    const blockIds = new Set(passage.blocks.map((b) => b.id))
+    const blockIds = new Set(passage?.blocks.map((b) => b.id))
     return state.annotations.filter((a) => blockIds.has(a.blockId))
   }, [passage, state.annotations])
-  const numbers = useMemo(() => partNumbers(passage), [passage])
+  const numbers = useMemo(() => partNumbers(part), [part])
   const order = useMemo(
-    () => allQuestionNumbers(test, { partIds } as SessionState),
-    [test, partIds]
+    () => allQuestionNumbers(test, { section, partIds }),
+    [test, section, partIds]
   )
+  const [volume, setVolume] = useState(settings.audioVolume)
+  const [soundCheck, setSoundCheck] = useState(false)
+  const saveVolume = useDebouncedSave((value: number) => {
+    api.settings.set({ audioVolume: value }).catch(() => {})
+  })
+  function changeVolume(value: number): void {
+    setVolume(value)
+    saveVolume(value)
+  }
+  const audioPart = selectedParts(test, state)[state.audio?.partIndex ?? 0]
   const timeUp =
     justSubmitted &&
     state.status === 'submitted' &&
@@ -145,11 +166,11 @@ function ExamView({
     (number: number, value: string | null) => dispatch({ type: 'answer', number, value }),
     [dispatch]
   )
-  const checked = state.mode === 'practice' && state.checkedPartIds.includes(passage.id)
+  const checked = state.mode === 'practice' && state.checkedPartIds.includes(part.id)
   const locked = state.status !== 'running' || checked
   const review = useMemo(
-    () => (checked ? scoreResponses([passage], state.responses).perQuestion : undefined),
-    [checked, passage, state.responses]
+    () => (checked ? scoreResponses([part], state.responses).perQuestion : undefined),
+    [checked, part, state.responses]
   )
 
   const unanswered = order.filter((n) => state.responses[n] === undefined).length
@@ -170,6 +191,18 @@ function ExamView({
         onOpenSettings={openSettings}
         onPause={pause}
         onExit={() => void exit()}
+        audio={
+          listening
+            ? {
+                playingPart:
+                  state.status !== 'running' || state.audio?.finished || !audioPart
+                    ? null
+                    : partNumber(test, section, audioPart),
+                volume,
+                onVolume: changeVolume
+              }
+            : undefined
+        }
       />
       {saveFailed && (
         <div role="alert" className={styles.alert}>
@@ -179,35 +212,66 @@ function ExamView({
           </button>
         </div>
       )}
-      {state.status === 'ready' ? (
-        <ReadyScreen title={test.title} state={state} onStart={() => dispatch({ type: 'start' })} />
+      {state.status === 'ready' && soundCheck ? (
+        <SoundCheck
+          volume={volume}
+          onVolume={setVolume}
+          onContinue={() => dispatch({ type: 'start' })}
+        />
+      ) : state.status === 'ready' ? (
+        <ReadyScreen
+          title={test.title}
+          state={state}
+          onStart={() =>
+            listening && state.mode === 'exam' ? setSoundCheck(true) : dispatch({ type: 'start' })
+          }
+        />
       ) : (
         <>
           <InstructionStrip
-            part={partNumber(test, passage)}
+            part={partNumber(test, section, part)}
             first={numbers[0]}
             last={numbers[numbers.length - 1]}
+            section={section}
           />
-          <SplitPane
-            left={
-              <PassagePane
-                passage={passage}
-                testId={attempt.testId}
-                annotations={passageAnnotations}
-                dispatch={dispatch}
+          {listening ? (
+            <ListeningView
+              key={state.mode === 'practice' ? state.audio?.partIndex : 'exam'}
+              test={test}
+              testId={attempt.testId}
+              state={state}
+              dispatch={dispatch}
+              volume={volume}
+              onVolume={changeVolume}
+              onAnswer={onAnswer}
+              review={review}
+              locked={locked}
+              checked={checked}
+            />
+          ) : (
+            passage && (
+              <SplitPane
+                left={
+                  <PassagePane
+                    passage={passage}
+                    testId={attempt.testId}
+                    annotations={passageAnnotations}
+                    dispatch={dispatch}
+                  />
+                }
+                right={
+                  <QuestionList
+                    groups={passage.groups}
+                    testId={attempt.testId}
+                    responses={state.responses}
+                    onAnswer={onAnswer}
+                    review={review}
+                    locked={locked}
+                  />
+                }
               />
-            }
-            right={
-              <QuestionList
-                groups={passage.groups}
-                testId={attempt.testId}
-                responses={state.responses}
-                onAnswer={onAnswer}
-                review={review}
-                locked={locked}
-              />
-            }
-          />
+            )
+          )}
           <BottomNav
             test={test}
             state={state}

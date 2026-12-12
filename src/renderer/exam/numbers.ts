@@ -1,16 +1,20 @@
-import type { Passage, Test } from '../../shared/content/schema'
+import { sectionParts, type Part } from '../../shared/content/parts'
+import type { Test } from '../../shared/content/schema'
 import type { SessionState } from '../../shared/exam/session'
 import { partNumbers } from '../../shared/content/validate'
 
-export function selectedPassages(test: Test, state: SessionState): Passage[] {
-  const all = test.reading?.passages ?? []
+type PartSelection = Pick<SessionState, 'section' | 'partIds'>
+
+export function selectedParts(test: Test, state: PartSelection): Part[] {
+  const all = sectionParts(test, state.section)
   return state.partIds.flatMap((id) => all.filter((p) => p.id === id))
 }
 
-export function allQuestionNumbers(test: Test, state: SessionState): number[] {
-  return selectedPassages(test, state).flatMap(partNumbers)
+export function allQuestionNumbers(test: Test, state: PartSelection): number[] {
+  return selectedParts(test, state).flatMap(partNumbers)
 }
 
-export function partNumber(test: Test, passage: Passage): number {
-  return (test.reading?.passages.findIndex((p) => p.id === passage.id) ?? 0) + 1
+// Position in the whole section, not in the selection.
+export function partNumber(test: Test, section: SessionState['section'], part: Part): number {
+  return sectionParts(test, section).findIndex((p) => p.id === part.id) + 1
 }

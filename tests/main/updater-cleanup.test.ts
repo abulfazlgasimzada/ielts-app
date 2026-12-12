@@ -35,7 +35,7 @@ it('still reports installed entries when the temp dir cannot be removed', async 
   const fetchImpl: FetchLike = async () => ({
     ok: true,
     status: 200,
-    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+    body: new Response(bytes).body,
     text: async () => body
   })
   const report = await installEntries(

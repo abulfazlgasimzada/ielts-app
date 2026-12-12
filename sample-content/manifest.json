@@ -6,7 +6,8 @@
       "title": "Sample Academic Test 1",
       "kind": "academic",
       "sections": [
-        "reading"
+        "reading",
+        "listening"
       ],
       "version": 1,
       "files": [
@@ -16,9 +17,39 @@
           "size": 1709
         },
         {
+          "path": "tests/sample-academic-1/images/hub-map.svg",
+          "sha256": "86996379016319817ddbd7f0e1444b6745e310f5e2413919a4e414d1d8c4b7c8",
+          "size": 1685
+        },
+        {
+          "path": "tests/sample-academic-1/listening/part1.m4a",
+          "sha256": "7b370a9233bab112fe8fc7f14b70c8034273cb0f559b495e6eb1c6353ff27813",
+          "size": 1973046
+        },
+        {
+          "path": "tests/sample-academic-1/listening/part2.m4a",
+          "sha256": "8705a007aa46e18629c915753c325c2884468e88328e4afc3c18f51359a0a149",
+          "size": 1893873
+        },
+        {
+          "path": "tests/sample-academic-1/listening/part3.m4a",
+          "sha256": "8a1762b065eb90f6ff3858209f6d2981ad89b62d9849d30e2df6927f9fd25fdc",
+          "size": 1753619
+        },
+        {
+          "path": "tests/sample-academic-1/listening/part4.m4a",
+          "sha256": "03f8086045eeb5cd75afd501035d12334db487c2014a91da988e6af2084fad55",
+          "size": 2131603
+        },
+        {
+          "path": "tests/sample-academic-1/listening/script.json",
+          "sha256": "4c8dce5a9f9288767549c095155b2e7e58985a3f05a074eef2245828a048728a",
+          "size": 21067
+        },
+        {
           "path": "tests/sample-academic-1/test.json",
-          "sha256": "2b33ffc80e834894771d2a41fb12aba5d253d89a9662b1a7a907722e44c212eb",
-          "size": 38733
+          "sha256": "3b44ae78413536de46e4a5580b86425f55ae8bbb289ef8779ae9e715317602e6",
+          "size": 82078
         }
       ]
     }

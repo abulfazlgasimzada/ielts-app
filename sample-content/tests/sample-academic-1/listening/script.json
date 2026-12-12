@@ -1,0 +1,109 @@
+{
+  "parts": [
+    {
+      "id": "listening-1",
+      "title": "Part 1: Booking a pottery course",
+      "lines": [
+        { "voice": "Moira", "speaker": "Moira", "text": "Good morning, Harbourside Community Arts. Moira speaking. How can I help you?" },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Oh, hello. I saw a poster for your pottery classes in the library, and I'd like to find out about joining one. Are there still places?" },
+        { "voice": "Moira", "speaker": "Moira", "text": "There are, yes. We run two courses at the moment. There is a Beginners' Pottery course, and a more advanced course called Glazing and Finishing. Which one were you thinking of?" },
+        { "voice": "Daniel", "speaker": "Martin", "text": "I've never touched clay in my life, so Beginners' Pottery, please." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Lovely. That's the example on the booking form already, so let me start on the rest. Can I have your surname?" },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Yes, it's Whitlock. That's W. H. I. T. L. O. C. K." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Whitlock, thank you. And your first name?" },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Martin." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Thanks, Martin. And what's your address? We like to post out a welcome pack before the first session." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "It's forty-six Hartley Road. I'm in the old part of town, just behind the fire station." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Hartley Road, forty-six. Got it. Now, the beginners' course is held on Thursday evenings. Is that all right for you? Some people find Tuesday easier, but the Tuesday class is full until the spring." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Thursday is perfect. I finish work at five on Thursdays. What time does it start?" },
+        { "voice": "Moira", "speaker": "Moira", "text": "It begins at six thirty and finishes at eight thirty, so you'll have time for a bite to eat first. It runs for eight weeks." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "That sounds ideal. And how much is the course?" },
+        { "voice": "Moira", "speaker": "Moira", "text": "Last year it was ninety-five pounds, but the council has given us a grant, so it's eighty-five pounds this year. That includes all the clay and the firing of your finished pieces." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "That's very reasonable. Do I need to bring anything with me?" },
+        { "voice": "Moira", "speaker": "Moira", "text": "Not much. We provide the tools and the wheels. Some people bring a towel, but the one thing we do ask you to bring is an apron. Clay gets everywhere, and it doesn't wash out of good clothes very easily." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "I'll find an old one. My wife has a few in the kitchen." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Perfect. Can I ask why you want to join the course? It helps the teacher plan the first lesson." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Well, I've just retired, and I've always admired handmade things. I'd really like to make my own mugs. At the moment we drink from a mixed set that doesn't match, and I'd love to be able to say that I made the ones we use every morning." },
+        { "voice": "Moira", "speaker": "Moira", "text": "That's a lovely reason. Mugs are a popular first project, so you'll be in good company. And may I ask how you heard about us? We're trying to see which advertising works best." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Mostly from the poster in the library, as I said. But I'd also read about the centre in the local newspaper a few weeks ago, so I suppose that's what first put the idea in my head." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Right, so I'll put down the newspaper. Thank you. Now, to confirm your place we need payment before the first class. You can pay in cash at the front desk, or by card over the phone, or by bank transfer." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Could I pay by card now, while we're talking?" },
+        { "voice": "Moira", "speaker": "Moira", "text": "Of course. If you read out the number and the expiry date, I'll take payment straight away." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Certainly. Just a moment while I find my wallet." },
+        { "voice": "Moira", "speaker": "Moira", "text": "No hurry. While you're looking, I'll tell you where to come on the first night. The pottery classes aren't in the main building any more. They've moved into the studio in the annexe, the low brick building behind the library. There is a blue door on the side, and someone will be waiting there to let you in." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "The annexe behind the library. I know exactly where that is. Right, here is my card." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Thank you, Martin. That's all done. You'll receive an email confirmation this afternoon, and the welcome pack will arrive in the post within a week. We look forward to seeing you on Thursday." },
+        { "voice": "Daniel", "speaker": "Martin", "text": "Thank you very much. Goodbye." },
+        { "voice": "Moira", "speaker": "Moira", "text": "Goodbye, and have a good day." }
+      ]
+    },
+    {
+      "id": "listening-2",
+      "title": "Part 2: The Millbrook Community Hub",
+      "lines": [
+        { "voice": "Karen", "speaker": "Guide", "text": "Good afternoon, everyone, and welcome to the Millbrook Community Hub. My name is Karen, and I'm the volunteer coordinator here. Before we set off on the tour, I'd like to tell you a little about the building and how you can make the most of it." },
+        { "voice": "Karen", "speaker": "Guide", "text": "Many of you will remember this site as it used to be. For almost a century the building was a textile mill, producing woollen cloth for shops all over the region. It was never a school, although some people think so because of the tall clock tower, and it was never a railway depot, although the old railway line runs just behind it. When the mill closed in the nineteen-nineties, the building stood empty for nearly twenty years, and it was in a very poor state." },
+        { "voice": "Karen", "speaker": "Guide", "text": "The rebuilding began three years ago, and what makes the project special is how it was paid for. People often assume that a lottery grant or the town council covered the cost. In fact both of them gave a little, but most of the money came from the residents of Millbrook themselves. There were bake sales, sponsored walks, and hundreds of small donations, and that community fundraising paid for more than half of the work." },
+        { "voice": "Karen", "speaker": "Guide", "text": "Now, a few practical points before we start. Membership of the hub is free for people who live in Millbrook, but you do need to register at reception. Some of our facilities are free for particular groups. For example, the swimming pool is open without charge to children under eight every Sunday morning, as long as they are accompanied by an adult. Pensioners get a reduced price on weekdays, and students get a discount on the gym, but only the youngest swimmers are admitted free." },
+        { "voice": "Karen", "speaker": "Guide", "text": "If you or your club would like to hire one of our meeting rooms, there is no need to telephone the office, which is only staffed in the mornings. The quickest way is to fill in the form on our website. You'll get a reply within a day. Of course, you can also ask at reception, but the staff there will simply ask you to use the website." },
+        { "voice": "Karen", "speaker": "Guide", "text": "Right, let's look at the map in your booklet. We are standing at the main entrance, at the bottom of the map. Reception is straight ahead of you, in the middle of the building. From reception, a wide corridor runs along the north side of the building, and all the rooms along it open off to the south." },
+        { "voice": "Karen", "speaker": "Guide", "text": "If you walk along that corridor from west to east, that is from left to right on your map, the first room you will come to, in the north-west corner, is the café. It serves hot meals until three o'clock, and it's where most of our volunteers eat lunch." },
+        { "voice": "Karen", "speaker": "Guide", "text": "Next to the café, in the second room along, is the climbing wall. It is nine metres high, and it was installed by a local firm. Please don't be tempted to try it without a member of staff present." },
+        { "voice": "Karen", "speaker": "Guide", "text": "The next room, the third along the corridor, is the one most people ask about. That is the swimming pool. It is a twenty-five metre pool, and it has a hoist for anyone who needs help getting in." },
+        { "voice": "Karen", "speaker": "Guide", "text": "And at the far end, in the north-east corner, is the sports shop. It is run by volunteers, and it sells second-hand equipment, so it's a good place to find football boots for growing children at a sensible price." },
+        { "voice": "Karen", "speaker": "Guide", "text": "Now, if you go back to reception and turn to the west, that is towards the left on the map, you will find a room in the south-west corner. That room is the crèche. Parents can leave children there for up to two hours while they use the gym or take a class. It's staffed by qualified childcare workers, and it's always very popular on Monday mornings." },
+        { "voice": "Karen", "speaker": "Guide", "text": "Finally, on the opposite side of reception, in the south-east corner, is the physiotherapy room. A visiting physiotherapist uses it every Wednesday and Friday, and you can book a short appointment at the front desk. It's much less busy than the gym, so it's a quiet place to recover from an injury." },
+        { "voice": "Karen", "speaker": "Guide", "text": "That's the whole ground floor. The gym and the dance studio are upstairs, and we'll visit them at the end of the tour. If you'd like to follow me, we'll start with the café, and I'll introduce you to the team. Please do ask questions as we go." }
+      ]
+    },
+    {
+      "id": "listening-3",
+      "title": "Part 3: Preparing a presentation on food waste",
+      "lines": [
+        { "voice": "Shelley", "speaker": "Leah", "text": "Hi, Tom. Thanks for staying behind. I've got the tutor's feedback on our draft presentation, and I think we should go through it before we do anything else." },
+        { "voice": "Reed", "speaker": "Tom", "text": "Good idea, Leah. I got a bit nervous when I saw the email. Was it very critical?" },
+        { "voice": "Shelley", "speaker": "Leah", "text": "Not really. She liked the idea, but she wrote a comment against each section. Let's go through them in order, the way we've built the talk. First, the introduction." },
+        { "voice": "Reed", "speaker": "Tom", "text": "I thought that was one of the strongest parts. We explain why food waste matters, with the statistics." },
+        { "voice": "Shelley", "speaker": "Leah", "text": "She agreed it was interesting, but she thinks it goes on too long. Nearly four minutes before we reach the actual research. We only have twenty minutes altogether, so she wants us to cut it by half." },
+        { "voice": "Reed", "speaker": "Tom", "text": "Fair enough. We can drop the history part. Moving on, what did she say about the survey results?" },
+        { "voice": "Shelley", "speaker": "Leah", "text": "She was happy with the data, but she found the main graph confusing. The two colours are too similar, and the labels on the vertical axis are tiny. She said the audience would struggle to read it from the back of the room." },
+        { "voice": "Reed", "speaker": "Tom", "text": "I'd noticed that myself. I can redraw it with stronger colours. Right, the case study. That was your section." },
+        { "voice": "Shelley", "speaker": "Leah", "text": "Yes. She said that the example was a good choice, but the figures are from several years ago. She'd like us to find more recent data, something from the last two or three years." },
+        { "voice": "Reed", "speaker": "Tom", "text": "That shouldn't be too hard. And the recommendations? I wrote those, and I was quite pleased with them." },
+        { "voice": "Shelley", "speaker": "Leah", "text": "They are sensible, but she says the language is too technical. You used a lot of specialist terms from the textbook, and she thinks the audience won't follow. She wants plain English." },
+        { "voice": "Reed", "speaker": "Tom", "text": "Hmm. I suppose I was trying to sound professional. I'll simplify it. And the conclusion?" },
+        { "voice": "Shelley", "speaker": "Leah", "text": "She said it mostly repeats points we've already made. She'd like us to finish with one clear message, instead of a summary of everything." },
+        { "voice": "Reed", "speaker": "Tom", "text": "That's useful. Honestly, the feedback isn't as bad as I feared. Can I ask you something about the project as a whole? I've never really remembered why we chose food waste in the first place." },
+        { "voice": "Shelley", "speaker": "Leah", "text": "It was my suggestion. I worked in my school canteen for two years, and I saw how much good food went straight into the bin at the end of every lunch. It wasn't the tutor's idea, and I hadn't seen anything about it in the news. It was really just what I'd seen myself." },
+        { "voice": "Reed", "speaker": "Tom", "text": "I remember now. And the data collection was the tricky part. We thought about sending a questionnaire to students, but nobody answers those." },
+        { "voice": "Shelley", "speaker": "Leah", "text": "Right, and interviewing the cooks would have taken weeks. So in the end we simply weighed the bins at the end of each day for a fortnight. It was a bit messy, but it gave us real figures." },
+        { "voice": "Reed", "speaker": "Tom", "text": "The result I found most surprising was about the days of the week. I had expected the waste to be mostly vegetables, but it wasn't. The waste was by far the highest on Fridays, when students are in a hurry to leave." },
+        { "voice": "Shelley", "speaker": "Leah", "text": "Yes, though the vegetables were close behind. The portion sizes made no real difference, which I found odd. Anyway, for the case study I think we need a better source of recent figures. What about a university canteen? Their records are usually public." },
+        { "voice": "Reed", "speaker": "Tom", "text": "I'd thought of contacting a catering company, but they can be slow to reply, and some won't release their figures. A university canteen is a better idea. Shall we also visit a secondary school?" },
+        { "voice": "Shelley", "speaker": "Leah", "text": "We haven't got time for that, I think. The presentation is in nine days." },
+        { "voice": "Reed", "speaker": "Tom", "text": "True. So, what do we need to do before our next tutorial on Wednesday? Should we rehearse the whole talk?" },
+        { "voice": "Shelley", "speaker": "Leah", "text": "It's too early to rehearse. First we should decide who is going to present which slides, so we're not both changing the same ones. Let's divide the slides between us today, and then each work on our own part." },
+        { "voice": "Reed", "speaker": "Tom", "text": "Agreed. I'll take the first half, and you take the second, and then we can swap notes on Monday." },
+        { "voice": "Shelley", "speaker": "Leah", "text": "Perfect. Let's start by opening the file." }
+      ]
+    },
+    {
+      "id": "listening-4",
+      "title": "Part 4: Salt marshes and the coast",
+      "lines": [
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "Good morning, everyone. In today's lecture, I'd like to look at a habitat that many people overlook, but that does remarkable work for the coastline: the salt marsh." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "First, what exactly is a salt marsh? A salt marsh forms on a sheltered coast, where fine sediment settles out of the water and builds up into a low platform of land. The defining feature is that the platform is flooded by the tide, sometimes twice a day, and sometimes only during the highest tides of the month. That regular flooding is what separates a marsh from an ordinary meadow." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "Living there is not easy. Every plant on a marsh has to tolerate salt, because the water that covers the ground is seawater, and the soil is often waterlogged and short of oxygen. Most land plants would die within days. The species that survive have developed special tissues for getting rid of the salt that they take in." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "One of the most important species is cordgrass. Its main role is to stabilise the mud. The roots of cordgrass form a dense network under the surface, which holds the mud in place, and the leaves slow the water down so that more sediment is deposited. Over decades, this process gradually raises the level of the marsh." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "This brings me to the first big benefit of salt marshes, which is coastal protection. When a storm drives waves towards the shore, the marsh absorbs much of the wave energy before it reaches the sea wall. Studies suggest that a marsh a hundred metres wide can reduce the height of a wave by more than half. For that reason, engineers now regard marshes as a partner to sea walls, and not a rival." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "The second benefit concerns climate. Marshes are very good at capturing carbon from the air, and they lock most of it away in the soil. Because the soil is waterlogged, plant material decays very slowly, so the carbon stays underground for centuries. Per hectare, a marsh can store far more carbon than a forest, which surprises many students." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "Third, wildlife. In winter, salt marshes provide food for huge flocks of wading birds, which fly in from the Arctic to feed on small creatures in the mud. And during the summer the creeks and channels serve as nurseries for young fish. Many species that are caught far out at sea spent the first months of their lives in the shelter of a marsh." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "So, if marshes are so valuable, why are they disappearing? The most common cause in the past has been the conversion of marsh to farmland. Farmers built embankments to keep the tide out, drained the land, and planted crops. More recently, the main pressure has come from housing, as towns spread towards the coast, and from industrial development in estuaries." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "A second threat is rising sea level. Normally a marsh can keep pace with the sea, by trapping more sediment as the water gets deeper. But if there is a sea wall or a road behind the marsh, it has nowhere to move. We call that coastal squeeze. In some regions, the loss has been dramatic. By the middle of the last century, a typical estuary had lost around thirty per cent of its marshes, and today the figure in the worst-affected areas is close to fifty per cent." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "What can be done? One promising approach is called managed realignment. Instead of defending the old sea wall at ever greater cost, planners deliberately breach it, or move it further inland, and allow the sea to flood the land behind. A new marsh then forms naturally. The approach is usually cheaper than building higher concrete defences, and the results appear surprisingly quickly. Within five years, some sites have been colonised by the same plants as the natural marshes nearby." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "Of course, realignment has its critics. Farmers do not like to lose land, and local residents worry about flooding. Successful projects therefore depend on talking to the community from the very beginning, and on offering fair compensation. We'll look at two case studies in our seminar this afternoon. Please read the handout before you come." },
+        { "voice": "Daniel", "speaker": "Lecturer", "text": "To summarise: marshes protect the coast, store carbon, and support wildlife, but they are under pressure from development and from the rising sea. If we can give them room to move, they may be one of the cheapest and most effective defences that we have. Thank you for listening." }
+      ]
+    }
+  ]
+}

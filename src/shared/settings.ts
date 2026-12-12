@@ -5,11 +5,13 @@ export type Settings = {
   examFontScale: 'standard' | 'large' | 'extra-large'
   examContrast: 'black-on-white' | 'white-on-black' | 'yellow-on-black'
   candidateName: string
+  audioVolume: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   contentManifestUrl: DEFAULT_CONTENT_MANIFEST_URL,
   examFontScale: 'standard',
   examContrast: 'black-on-white',
-  candidateName: 'Candidate'
+  candidateName: 'Candidate',
+  audioVolume: 0.8
 }

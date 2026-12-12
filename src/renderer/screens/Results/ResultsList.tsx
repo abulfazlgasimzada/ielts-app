@@ -53,6 +53,7 @@ export function ResultsList(): React.JSX.Element {
               <Link to={`/results/${attempt.id}`} className={styles.row}>
                 <span className={styles.name}>{attempt.testTitle}</span>
                 <span className={styles.meta}>
+                  {strings.sections[attempt.section]} ·{' '}
                   {attempt.mode === 'exam' ? strings.home.exam : strings.home.practice}
                 </span>
                 <span className={styles.score}>{scoreLabel(attempt)}</span>

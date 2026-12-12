@@ -33,10 +33,24 @@ function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 
+function readSections(testFile: string): ManifestEntry['sections'] | null {
+  if (!existsSync(testFile)) return null
+  try {
+    const test = readJson(testFile) as Partial<Test>
+    const sections: ManifestEntry['sections'] = []
+    if (test.reading) sections.push('reading')
+    if (test.listening) sections.push('listening')
+    return sections.length > 0 ? sections : null
+  } catch {
+    return null
+  }
+}
+
 function writeHashes(root: string, manifest: Manifest): void {
   for (const entry of manifest.tests) {
     const testDir = join(root, 'tests', entry.id)
     if (!existsSync(testDir)) continue
+    entry.sections = readSections(join(testDir, 'test.json')) ?? entry.sections
     entry.files = listFiles(testDir)
       .map((file) => describeFile(root, file))
       .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))

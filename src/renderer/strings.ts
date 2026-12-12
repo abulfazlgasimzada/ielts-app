@@ -21,11 +21,15 @@ export const strings = {
     exam: 'Exam',
     band: 'Band'
   },
+  sections: { reading: 'Reading', listening: 'Listening' },
   results: {
     title: 'Results',
     empty: 'No finished attempts yet',
     band: 'Band',
     perPassage: 'Score by passage',
+    perPart: 'Score by part',
+    passage: 'Passage',
+    part: 'Part',
     questions: 'Questions',
     onlyWrong: 'Mistakes only',
     noWrong: 'No mistakes',
@@ -70,6 +74,12 @@ export const strings = {
     practice: 'Practice',
     exam: 'Real exam',
     pickPassages: 'Choose passages',
+    pickParts: 'Choose parts',
+    section: 'Section',
+    listeningTimer: 'Timer (10 minutes per part)',
+    listeningExamInfo: (minutes: number) => `≈ ${minutes} min + 2 min to check · 40 questions`,
+    listeningExamUnavailable:
+      'Real exam mode is unavailable because this test does not have four parts with 40 questions.',
     timer: 'Timer (20 minutes per passage)',
     examInfo: '60 minutes · 40 questions · no breaks',
     examUnavailable:
@@ -104,6 +114,27 @@ export const strings = {
     disclaimer: 'This project is not affiliated with IELTS, the British Council, IDP or Cambridge.',
     github: 'GitHub',
     saveFailed: 'Could not save settings'
+  },
+  soundCheck: {
+    headphones: 'Put on your headphones',
+    hint: 'Play the sound and set a comfortable volume.',
+    play: 'Play sound',
+    volume: 'Volume',
+    continue: 'Continue'
+  },
+  listening: {
+    instruction: 'Listen and answer questions',
+    audioPlaying: (part: number) => `Part ${part} audio is playing`,
+    review: 'You have 2 minutes to check your answers.',
+    audioFailed: (part: number) =>
+      `The audio for Part ${part} could not be played. You can still answer the questions.`,
+    volume: 'Volume',
+    play: 'Play',
+    pause: 'Pause',
+    back: 'Back 5 seconds',
+    forward: 'Forward 5 seconds',
+    seek: 'Seek',
+    transcript: 'Transcript'
   },
   toast: { close: 'Close' },
   errors: { load: 'Could not load the data' },

@@ -21,7 +21,8 @@
     "build:linux": "electron-vite build && electron-builder --linux",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "screenshots": "tsx scripts/take-screenshots.mts"
+    "screenshots": "tsx scripts/take-screenshots.mts",
+    "sample-audio": "tsx scripts/make-sample-audio.ts"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",

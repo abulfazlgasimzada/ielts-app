@@ -10,6 +10,7 @@ import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { Attempt } from '../../../shared/attempts'
 import type { Test } from '../../../shared/content/schema'
+import { sectionParts } from '../../../shared/content/parts'
 import { groupNumbers } from '../../../shared/content/validate'
 import { scoreResponses } from '../../../shared/scoring/score'
 import { explanationFor } from '../../exam/questions/explanations'
@@ -22,7 +23,7 @@ const t = strings.results
 type Loaded = { attempt: Attempt; test: Test }
 
 function buildRows(test: Test, attempt: Attempt): { rows: Row[]; passageScores: PassageScore[] } {
-  const chosen = (test.reading?.passages ?? []).filter((p) =>
+  const chosen = sectionParts(test, attempt.session.section).filter((p) =>
     attempt.session.partIds.includes(p.id)
   )
   const responses = attempt.session.responses
@@ -87,11 +88,13 @@ export function Results(): React.JSX.Element {
   const { result } = attempt
   if (!result) return <Navigate to={`/session/${attempt.id}`} replace />
 
+  const listening = attempt.session.section === 'listening'
   const visible = onlyWrong ? summary.rows.filter((row) => !row.correct) : summary.rows
 
   return (
     <PageTransition>
       <h1 className={styles.title}>{attempt.testTitle}</h1>
+      <p className={styles.section}>{strings.sections[attempt.section]}</p>
 
       <section className={styles.hero}>
         {result.band === null ? (
@@ -109,13 +112,13 @@ export function Results(): React.JSX.Element {
       </section>
 
       <section className={styles.panel}>
-        <h2 className={styles.heading}>{t.perPassage}</h2>
+        <h2 className={styles.heading}>{listening ? t.perPart : t.perPassage}</h2>
         <ul className={styles.passages}>
           {summary.passageScores.map((score, index) => (
             <li key={score.title + index}>
               <div className={styles.passageLine}>
                 <span>
-                  Passage {index + 1} — {score.raw} / {score.total}
+                  {listening ? t.part : t.passage} {index + 1} — {score.raw} / {score.total}
                 </span>
                 <span className={styles.meta}>{score.title}</span>
               </div>

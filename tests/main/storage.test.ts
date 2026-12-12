@@ -51,6 +51,12 @@ describe('settings store', () => {
     await writeFile(file, 'garbage')
     expect(await store.get()).toEqual(DEFAULT_SETTINGS)
   })
+
+  it('keeps a valid audioVolume and resets an invalid one', async () => {
+    const store = createSettingsStore(join(tmp, 'volume.json'))
+    expect((await store.set({ audioVolume: 0.3 })).audioVolume).toBe(0.3)
+    expect((await store.set({ audioVolume: 4 })).audioVolume).toBe(DEFAULT_SETTINGS.audioVolume)
+  })
 })
 
 function attempt(id: string, updatedAt: string, finished = false): Attempt {

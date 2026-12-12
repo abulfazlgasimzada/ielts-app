@@ -53,10 +53,11 @@ A desktop app for practising the IELTS test. It follows the look and behaviour o
 
 - **Practice mode:** pick the parts you want, use an optional timer, pause any time and check your answers with explanations.
 - **Real exam mode:** the full section with the official timing, no pause and an automatic submit.
+- **Reading and Listening:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
 - **Saved as you go:** if the app closes or crashes, the test continues where you stopped. At most a few seconds of exam time are lost.
 - **Private:** everything stays on your computer. The app only goes online to download test content.
 
-Reading is ready. Listening and Writing are in progress (see [Roadmap](#roadmap)).
+Reading and Listening are ready. Writing is in progress (see [Roadmap](#roadmap)).
 
 ---
 
@@ -74,27 +75,104 @@ The builds are not code-signed yet, so the first launch shows a warning:
 
 ## How to use
 
+Short version below. The [full user guide](docs/guide.md) covers every screen. In the screenshots the orange ring shows the button to use, and the number in the circle is the step it belongs to.
+
 ### 1. Add tests
 
-Open **Library**. Click **Check for updates** to download tests from the content repository, or **Import folder** to add tests from a folder on your computer. To try the app right away, import the `sample-content` folder from this repository.
+1. Open **Library** and click **Check for updates** to download tests from the content repository.
+2. Or click **Import folder** and choose a folder laid out like `sample-content/`. To try the app right away, pick the `sample-content` folder of this repository.
+
+![Empty library with the two buttons marked](docs/screenshots/library-empty.png)
+
+3. The test now appears in the library. Click it to open it.
 
 ![The library with the sample test installed](docs/screenshots/library.png)
 
-### 2. Choose a mode
+### 2. Reading practice
 
-Open a test and pick **Practice** or **Real exam**.
+1. Choose the section, **Reading**.
+2. Choose the mode, **Practice**.
+3. Click **Start**.
 
-![Choosing a mode on the test page](docs/screenshots/detail.png)
+![Choosing section and mode on the test page](docs/screenshots/detail.png)
 
-### 3. Start the test
-
-The ready screen shows the rules for the mode you picked. Click **Start** when you are ready.
+4. The ready screen shows the rules of the mode. Click **Start test**.
 
 ![Ready screen](docs/screenshots/ready.png)
 
-### 4. Adjust the exam screen
+5. Type your answer in the field of a question.
+6. Click a question number in the bottom bar to jump to it.
+7. Click **Check answers** to check the current part. Wrong answers show the correct one with an explanation. Click **Finish** when you are done.
 
-In **Settings** you can change the exam font size and colours (for example yellow on black), and the content source.
+![Reading practice](docs/screenshots/exam.png)
+
+### 3. Highlights and notes
+
+1. Select words in the passage.
+2. Click **Highlight** to mark them.
+3. Click **Notes** to attach a note.
+4. Type the note and click **Save**. The notes of a passage are listed under the **Notes** button.
+
+![Highlight and Notes menu](docs/screenshots/highlight-menu.png)
+
+### 4. Results
+
+When you finish a test the result opens. Older results are under **Results** in the left menu.
+
+1. Your band estimate.
+2. The score of each passage or part.
+3. **Mistakes only** hides the questions you got right.
+4. **Explanation** shows why an answer is right.
+
+![Results page](docs/screenshots/results.png)
+
+### 5. Reading real exam
+
+Choose **Real exam** instead of **Practice** in step 2 above.
+
+1. The time left is shown at the top.
+2. Tick **Review** to mark a question you want to come back to.
+3. Click the check mark at the bottom right to hand in.
+4. Confirm with **Submit**. The test is also submitted automatically when the time is up.
+
+![Reading exam](docs/screenshots/exam-real.png)
+
+### 6. Listening sound check
+
+Every Listening exam starts with a sound check.
+
+1. Click **Play sound** to hear a test tone.
+2. Move the **Volume** slider until it is comfortable.
+3. Click **Continue**. The audio of Part 1 starts.
+
+![Sound check](docs/screenshots/listening-soundcheck.png)
+
+### 7. Listening real exam
+
+1. The top bar shows which part is playing. The audio plays once and cannot be paused.
+2. You can change the volume at any time with the slider next to it.
+
+If the app closes during the audio, the exam continues from the saved position.
+
+![Listening exam](docs/screenshots/listening-exam.png)
+
+### 8. Listening practice
+
+In practice mode you control the audio.
+
+1. Use the player at the top to play, pause, skip 5 seconds or seek.
+2. Click **Check answers** to check the current part.
+3. The **Transcript** of the part appears under the questions.
+
+![Practice player](docs/screenshots/listening-player.png)
+
+![Transcript after checking](docs/screenshots/listening-transcript.png)
+
+### 9. Settings
+
+1. **Text size** for the exam screen.
+2. **Contrast**, for example yellow on black.
+3. **Content address**, where **Check for updates** looks for tests.
 
 ![Settings](docs/screenshots/settings.png)
 
@@ -119,6 +197,24 @@ The format is described in [docs/content-format.md](docs/content-format.md). Che
 npm run validate-content -- sample-content
 ```
 
+### Listening audio
+
+A Listening part points to an audio file in its folder, `.m4a` or `.mp3`, with its length in seconds:
+
+```json
+"audio": { "src": "listening/part1.m4a", "durationSec": 244 }
+```
+
+The file must be listed in the manifest `files` like every other file (`--write-hashes` does that). `durationSec` sets the exam timer: the sum of all parts plus 2 minutes to check the answers. The optional `transcript` is shown after the student checks their answers in practice mode. Details are in [docs/content-format.md](docs/content-format.md#listening).
+
+The audio of the sample test is generated from `listening/script.json` with the macOS `say` voices and written back with the right durations:
+
+```
+npm run sample-audio
+```
+
+It is a dev tool for the sample test only, and needs macOS.
+
 ---
 
 ## Building from source
@@ -139,7 +235,7 @@ npm run typecheck
 npm run lint
 npm test                          # unit tests
 npm run build && npm run test:e2e # end-to-end tests against the built app
-npm run build && npm run screenshots # refresh the screenshots in this README
+npm run build && npm run screenshots # refresh the annotated screenshots in the guides
 ```
 
 ---
@@ -147,9 +243,9 @@ npm run build && npm run screenshots # refresh the screenshots in this README
 ## Roadmap
 
 - [x] Phase 1: Reading
-- [ ] Phase 2: Listening
+- [x] Phase 2: Listening
 - [ ] Phase 3: Writing, with feedback from your own free Gemini API key
-- [ ] Phase 4: installers, attempt history and a full Listening → Reading → Writing exam
+- [ ] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
 
 ---
 
