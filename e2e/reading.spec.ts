@@ -37,7 +37,7 @@ function installSampleTest(): void {
 
 async function launch(): Promise<{ app: ElectronApplication; page: Page }> {
   const app = await electron.launch({
-    args: ['.'],
+    args: ['.', '--autoplay-policy=no-user-gesture-required'],
     env: { ...process.env, IELTS_DATA_DIR: dataDir }
   })
   openApps.push(app)
