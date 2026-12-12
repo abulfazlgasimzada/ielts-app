@@ -115,7 +115,7 @@ The builds are not code-signed yet, so the first launch shows a warning. That is
 **macOS**
 
 1. Open the `.dmg` and drag **Bandwise** to **Applications**, then eject the disk image.
-2. Open **Bandwise** from Applications. macOS says it can't verify the app; click **Done**.
+2. Open **Bandwise** from Applications. macOS shows **“Bandwise” Not Opened**; click **Done**.
 3. Open **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**. Confirm with your password. From then on the app opens normally.
 
 **Windows**
