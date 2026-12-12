@@ -1,12 +1,14 @@
-import { BrowserWindow } from 'electron'
+import { BrowserWindow, nativeTheme } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
-// Same value as --bg in tokens.css, so the window does not flash white while loading.
-const BACKGROUND_COLOR = '#F5F5F7'
+import { chromeColors, TITLE_BAR_HEIGHT } from './theme'
 
 export function createMainWindow(): BrowserWindow {
+  // Same colours as --bg in tokens.css, so the window does not flash white while loading.
+  const colors = chromeColors(nativeTheme.shouldUseDarkColors)
+  const windows = process.platform === 'win32'
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -15,8 +17,18 @@ export function createMainWindow(): BrowserWindow {
     show: false,
     title: 'Bandwise',
     icon,
-    backgroundColor: BACKGROUND_COLOR,
+    backgroundColor: colors.background,
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
+    ...(windows
+      ? {
+          titleBarStyle: 'hidden' as const,
+          titleBarOverlay: {
+            color: colors.background,
+            symbolColor: colors.symbol,
+            height: TITLE_BAR_HEIGHT
+          }
+        }
+      : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -26,6 +38,22 @@ export function createMainWindow(): BrowserWindow {
   })
 
   window.once('ready-to-show', () => window.show())
+
+  // Keep the window background and the Windows caption buttons in step with light/dark mode.
+  const applyTheme = (): void => {
+    if (window.isDestroyed()) return
+    const next = chromeColors(nativeTheme.shouldUseDarkColors)
+    window.setBackgroundColor(next.background)
+    if (windows) {
+      window.setTitleBarOverlay({
+        color: next.background,
+        symbolColor: next.symbol,
+        height: TITLE_BAR_HEIGHT
+      })
+    }
+  }
+  nativeTheme.on('updated', applyTheme)
+  window.once('closed', () => nativeTheme.removeListener('updated', applyTheme))
   window.webContents.on('will-navigate', (event) => event.preventDefault())
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
