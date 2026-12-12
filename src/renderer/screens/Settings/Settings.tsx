@@ -22,6 +22,7 @@ const fontOptions: { value: SettingsData['examFontScale']; label: string }[] = [
 ]
 
 const contrastOptions: { value: SettingsData['examContrast']; label: string }[] = [
+  { value: 'match-app', label: t.contrastMatchApp },
   { value: 'black-on-white', label: t.contrastBlackOnWhite },
   { value: 'white-on-black', label: t.contrastWhiteOnBlack },
   { value: 'yellow-on-black', label: t.contrastYellowOnBlack }

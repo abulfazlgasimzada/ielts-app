@@ -177,6 +177,7 @@ export const strings = {
     fontLarge: 'Large',
     fontExtraLarge: 'Extra large',
     contrast: 'Contrast',
+    contrastMatchApp: 'Match app',
     contrastBlackOnWhite: 'Black on white',
     contrastWhiteOnBlack: 'White on black',
     contrastYellowOnBlack: 'Yellow on black',

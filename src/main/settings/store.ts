@@ -5,6 +5,7 @@ import { readJsonSafe, writeJsonAtomic } from '../fs/atomic'
 
 const fontScales: Settings['examFontScale'][] = ['standard', 'large', 'extra-large']
 const contrasts: Settings['examContrast'][] = [
+  'match-app',
   'black-on-white',
   'white-on-black',
   'yellow-on-black'

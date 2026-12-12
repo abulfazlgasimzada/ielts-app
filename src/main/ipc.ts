@@ -56,7 +56,7 @@ const settingsPatchSchema = z
       .url()
       .refine((url) => new URL(url).protocol === 'https:', 'must be an https URL'),
     examFontScale: z.enum(['standard', 'large', 'extra-large']),
-    examContrast: z.enum(['black-on-white', 'white-on-black', 'yellow-on-black']),
+    examContrast: z.enum(['match-app', 'black-on-white', 'white-on-black', 'yellow-on-black']),
     candidateName: z.string(),
     audioVolume: z.number().min(0).max(1),
     geminiModel: z.string().max(80).regex(MODEL_NAME_PATTERN),
