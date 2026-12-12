@@ -46,18 +46,18 @@ describe('bandSeries', () => {
     const list = [
       summary({
         id: 'late',
-        updatedAt: '2026-12-05T10:00:00.000Z',
+        createdAt: '2026-12-05T10:00:00.000Z',
         result: { raw: 32, total: 40, band: 7.5 }
       }),
       summary({
         id: 'practice',
-        updatedAt: '2026-12-03T10:00:00.000Z',
+        createdAt: '2026-12-03T10:00:00.000Z',
         mode: 'practice',
         result: { raw: 5, total: 10, band: null }
       }),
       summary({
         id: 'early',
-        updatedAt: '2026-12-02T10:00:00.000Z',
+        createdAt: '2026-12-02T10:00:00.000Z',
         result: { raw: 28, total: 40, band: 6.5 }
       }),
       summary({ id: 'open', result: null })
@@ -76,7 +76,7 @@ describe('bandSeries', () => {
       result: { raw: 0, total: 0, band: null },
       grades: { '1': grade(6), '2': grade(7) }
     })
-    expect(bandSeries([w]).writing).toEqual([{ date: w.updatedAt, band: 6.5, attemptId: 'w' }])
+    expect(bandSeries([w]).writing).toEqual([{ date: w.createdAt, band: 6.5, attemptId: 'w' }])
   })
 })
 
@@ -85,12 +85,12 @@ describe('sectionStats', () => {
     const list = [
       summary({
         id: 'a',
-        updatedAt: '2026-12-01T10:00:00.000Z',
+        createdAt: '2026-12-01T10:00:00.000Z',
         result: { raw: 1, total: 40, band: 8 }
       }),
       summary({
         id: 'b',
-        updatedAt: '2026-12-02T10:00:00.000Z',
+        createdAt: '2026-12-02T10:00:00.000Z',
         result: { raw: 1, total: 40, band: 6 }
       })
     ]

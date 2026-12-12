@@ -306,6 +306,8 @@ npm run build && npm run screenshots # refresh the annotated screenshots in the 
 
 Bump `version` in `package.json`, commit, then `git tag v1.0.0` and `git push --tags`. GitHub Actions builds the macOS and Windows installers and attaches them to the release.
 
+After the workflow finishes, open the draft release on GitHub and press Publish.
+
 ---
 
 ## Roadmap

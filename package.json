@@ -19,6 +19,8 @@
     "build:win": "npm run build && electron-builder --win --publish never",
     "build:mac": "npm run build && electron-builder --mac --publish never",
     "build:linux": "electron-vite build && electron-builder --linux",
+    "release:mac": "npm run build && electron-builder --mac --publish always",
+    "release:win": "npm run build && electron-builder --win --publish always",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "screenshots": "tsx scripts/take-screenshots.mts",

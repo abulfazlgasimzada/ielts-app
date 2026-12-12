@@ -44,7 +44,15 @@ const api: IeltsApi = {
   app: {
     version: invoke(CH.appVersion),
     openExternal: invoke(CH.appOpenExternal),
-    latestRelease: invoke(CH.appLatestRelease)
+    latestRelease: invoke(CH.appLatestRelease),
+    onUpdateAvailable(cb) {
+      const listener = (_event: unknown, release: { version: string; url: string }): void =>
+        cb(release)
+      ipcRenderer.on(CH.appUpdateAvailable, listener)
+      return () => {
+        ipcRenderer.removeListener(CH.appUpdateAvailable, listener)
+      }
+    }
   }
 }
 

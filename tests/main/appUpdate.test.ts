@@ -82,6 +82,26 @@ describe('createUpdateChecker', () => {
     expect(checker.latest()).toBeNull()
   })
 
+  it('reports a found release and stays quiet when the setting is off', async () => {
+    const onFound = vi.fn()
+    const on = createUpdateChecker({
+      http: httpWith(release()),
+      current: '1.0.0',
+      enabled: async () => true,
+      onFound
+    })
+    await on.run()
+    expect(onFound).toHaveBeenCalledWith(expect.objectContaining({ version: '1.1.0' }))
+    const off = vi.fn()
+    await createUpdateChecker({
+      http: httpWith(release()),
+      current: '1.0.0',
+      enabled: async () => false,
+      onFound: off
+    }).run()
+    expect(off).not.toHaveBeenCalled()
+  })
+
   it('caches the last result', async () => {
     const http = httpWith(release())
     const checker = createUpdateChecker({ http, current: '1.0.0', enabled: async () => true })

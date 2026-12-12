@@ -39,4 +39,4 @@ publish:
   provider: github
   owner: wdest
   repo: ielts-app
-  releaseType: release
+  releaseType: draft

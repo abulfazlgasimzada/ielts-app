@@ -94,6 +94,7 @@ export function createUpdateChecker(deps: {
   current: string
   enabled: () => Promise<boolean>
   url?: string
+  onFound?: (release: LatestRelease) => void
 }): UpdateChecker {
   let cached: LatestRelease | null = null
   let first: NodeJS.Timeout | undefined
@@ -107,6 +108,7 @@ export function createUpdateChecker(deps: {
     } catch {
       cached = null
     }
+    if (cached) deps.onFound?.(cached)
   }
 
   function start(): void {

@@ -17,7 +17,7 @@ export function wrongAnswers(attempt: Attempt, test: Test): WrongAnswer[] {
   const chosen = sectionParts(test, section).filter((p) => partIds.includes(p.id))
   const { perQuestion } = scoreResponses(chosen, responses)
   return Object.entries(perQuestion)
-    .filter(([, r]) => !r.correct)
+    .filter(([, r]) => !r.correct && r.given !== null)
     .map(([n, r]) => ({
       attemptId: attempt.id,
       testTitle: attempt.testTitle,

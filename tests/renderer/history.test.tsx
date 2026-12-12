@@ -340,4 +340,32 @@ describe('History', () => {
     expect(item).toHaveTextContent('FALSE')
     expect(item).toHaveTextContent('Sample')
   })
+
+  it('does not list unanswered questions as mistakes', async () => {
+    const session = {
+      section: 'reading',
+      mode: 'exam',
+      partIds: ['p1'],
+      status: 'submitted',
+      timeLimitMs: null,
+      remainingMs: null,
+      responses: { 1: 'TRUE' },
+      flagged: [],
+      checkedPartIds: [],
+      currentPartIndex: 0,
+      currentQuestion: 1,
+      annotations: [],
+      audio: null
+    }
+    list.mockResolvedValue([summary({ id: 'here', updatedAt: '2026-03-02T00:00:00Z' })])
+    get.mockResolvedValue({
+      ...summary({ id: 'here', testId: 'sample' }),
+      session
+    } as unknown as Attempt)
+    getTest.mockResolvedValue(sampleTest)
+    renderHistory()
+    await waitFor(() => expect(getTest).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('link', { name: /Q2/ })).not.toBeInTheDocument()
+  })
 })

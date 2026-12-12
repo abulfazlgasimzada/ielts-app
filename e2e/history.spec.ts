@@ -62,6 +62,7 @@ test('history charts two finished exams, lists them and links the mistakes', asy
   await page.getByRole('button', { name: 'Play sound' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('Whitlock')
+  await page.getByRole('textbox', { name: 'Question 2', exact: true }).fill('Smith')
   await submit(page)
   await expect(page.getByText(/^Band/).first()).toBeVisible()
 
@@ -80,7 +81,7 @@ test('history charts two finished exams, lists them and links the mistakes', asy
   await expect(table.getByRole('row')).toHaveCount(2)
   await page.getByRole('radio', { name: 'All' }).click()
 
-  const mistake = page.getByRole('link', { name: /^Q2 You: — Correct: Hartley/ })
+  const mistake = page.getByRole('link', { name: /^Q2 You: Smith Correct: Hartley/ })
   await expect(mistake).toBeVisible()
   await mistake.click()
   await expect(page).toHaveURL(/#\/results\//)

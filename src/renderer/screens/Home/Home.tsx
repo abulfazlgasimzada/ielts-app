@@ -72,6 +72,7 @@ export function Home(): React.JSX.Element {
       .latestRelease()
       .then(setRelease)
       .catch(() => {})
+    const unsubscribe = api.app.onUpdateAvailable(setRelease)
     api.attempts
       .inProgress()
       .then(setPending)
@@ -97,6 +98,7 @@ export function Home(): React.JSX.Element {
         setRecent(finished.slice(0, 3))
       })
       .catch(() => showToast(strings.errors.load))
+    return unsubscribe
   }, [showToast])
 
   return (

@@ -48,7 +48,8 @@ vi.mock('../../src/renderer/api', () => ({
     app: {
       version: () => Promise.resolve('1.0.0'),
       openExternal: vi.fn(),
-      latestRelease: () => Promise.resolve(null)
+      latestRelease: () => Promise.resolve(null),
+      onUpdateAvailable: () => () => {}
     }
   }
 }))

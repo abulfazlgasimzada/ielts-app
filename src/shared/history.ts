@@ -27,7 +27,7 @@ export function bandSeries(list: AttemptSummary[]): Record<Section, BandPoint[]>
   for (const a of list) {
     const band = attemptBand(a)
     if (band === null) continue
-    out[a.section].push({ date: a.updatedAt, band, attemptId: a.id })
+    out[a.section].push({ date: a.createdAt, band, attemptId: a.id })
   }
   for (const s of SECTIONS) out[s].sort((x, y) => x.date.localeCompare(y.date))
   return out

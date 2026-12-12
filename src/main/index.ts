@@ -34,7 +34,12 @@ app.whenReady().then(() => {
     enabled: async () => (await settings.get()).checkAppUpdates,
     // Test hook, like IELTS_GEMINI_URL: e2e tests and the screenshot script point the release
     // check at a small local server. A packaged app always asks GitHub.
-    url: app.isPackaged ? undefined : process.env.IELTS_RELEASES_URL
+    url: app.isPackaged ? undefined : process.env.IELTS_RELEASES_URL,
+    onFound: (release) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) win.webContents.send(CH.appUpdateAvailable, release)
+      }
+    }
   })
   updates.start()
   app.on('will-quit', () => updates.stop())

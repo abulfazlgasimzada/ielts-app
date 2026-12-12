@@ -57,6 +57,7 @@ export interface IeltsApi {
     version(): Promise<string>
     openExternal(url: string): Promise<void>
     latestRelease(): Promise<{ version: string; url: string } | null>
+    onUpdateAvailable(cb: (release: { version: string; url: string }) => void): () => void
   }
 }
 
@@ -82,5 +83,6 @@ export const CH = {
   geminiGrade: 'gemini:grade',
   appVersion: 'app:version',
   appOpenExternal: 'app:open-external',
-  appLatestRelease: 'app:latest-release'
+  appLatestRelease: 'app:latest-release',
+  appUpdateAvailable: 'app:update-available'
 } as const

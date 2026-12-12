@@ -15,7 +15,7 @@ const list = vi.fn()
 vi.mock('../../src/renderer/api', () => ({
   api: {
     attempts: { inProgress: () => inProgress(), list: () => list() },
-    app: { latestRelease: () => Promise.resolve(null) }
+    app: { latestRelease: () => Promise.resolve(null), onUpdateAvailable: () => () => {} }
   }
 }))
 
