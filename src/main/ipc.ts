@@ -1,10 +1,16 @@
 import { ipcMain } from 'electron'
 import { z } from 'zod'
-import { attemptSchema } from '../shared/attempts'
+import { readFile } from 'node:fs/promises'
+import { extname } from 'node:path'
+import { attemptSchema, type Attempt } from '../shared/attempts'
+import { MIN_WORDS_TO_GRADE } from '../shared/config'
+import { countEssayWords, type WritingGrade } from '../shared/writing'
 import { CH, type InstallProgress } from '../shared/ipc'
 import type { AttemptStore } from './attempts/store'
 import type { ContentStore } from './content/store'
 import { diffManifest, fetchManifest, installEntries, type FetchLike } from './content/updater'
+import { GeminiFailure, gradeEssay, listModels, pickModel, type HttpLike } from './gemini/client'
+import type { KeyStore } from './gemini/keyStore'
 import type { SettingsStore } from './settings/store'
 
 export type HandlerDeps = {
@@ -16,6 +22,9 @@ export type HandlerDeps = {
   sendProgress: (progress: InstallProgress) => void
   appVersion: () => string
   openExternal: (url: string) => Promise<void>
+  http: HttpLike
+  keys: KeyStore
+  geminiBaseUrl?: string
 }
 
 export type Handlers = Record<string, (...args: unknown[]) => Promise<unknown>>
@@ -23,6 +32,8 @@ export type Handlers = Record<string, (...args: unknown[]) => Promise<unknown>>
 const idSchema = z.string().regex(/^[a-z0-9-]+$/)
 const attemptIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/)
 const externalUrlSchema = z.string().startsWith('https://github.com/wdest/')
+const apiKeySchema = z.string().trim().min(20).max(200)
+const taskSchema = z.union([z.literal(1), z.literal(2)])
 const idListSchema = z.array(idSchema).nonempty().max(200)
 
 const settingsPatchSchema = z
@@ -34,16 +45,104 @@ const settingsPatchSchema = z
     examFontScale: z.enum(['standard', 'large', 'extra-large']),
     examContrast: z.enum(['black-on-white', 'white-on-black', 'yellow-on-black']),
     candidateName: z.string(),
-    audioVolume: z.number().min(0).max(1)
+    audioVolume: z.number().min(0).max(1),
+    geminiModel: z
+      .string()
+      .max(80)
+      .regex(/^[a-z0-9.-]*$/)
   })
   .partial()
   .strict()
+
+const MIME: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp'
+}
+
+type GradeResult =
+  | { ok: true; grade: WritingGrade }
+  | { ok: false; error: GeminiFailure['code'] | 'no-key' | 'too-short' | 'not-submitted' }
 
 export function createHandlers(deps: HandlerDeps): Handlers {
   const { settings, attempts, content } = deps
 
   async function manifestUrl(): Promise<string> {
     return (await settings.get()).contentManifestUrl
+  }
+
+  const options = { baseUrl: deps.geminiBaseUrl }
+  const running = new Map<string, Promise<GradeResult>>()
+
+  async function chosenModel(key: string): Promise<string> {
+    const set = (await settings.get()).geminiModel
+    if (set !== '') return set
+    const picked = pickModel(await listModels(deps.http, key, options))
+    if (picked === null) throw new GeminiFailure('model')
+    return picked
+  }
+
+  async function runGrade(attemptId: string, task: 1 | 2): Promise<GradeResult> {
+    const attempt = await attempts.get(attemptId)
+    if (!attempt || attempt.section !== 'writing' || attempt.session.status !== 'submitted') {
+      return { ok: false, error: 'not-submitted' }
+    }
+    const essay = attempt.session.responses[String(task)] ?? ''
+    const wordCount = countEssayWords(essay)
+    if (wordCount < MIN_WORDS_TO_GRADE) return { ok: false, error: 'too-short' }
+    const key = await deps.keys.get()
+    if (key === null) return { ok: false, error: 'no-key' }
+
+    const test = await content.getTest(attempt.testId)
+    const writingTask = test.writing?.tasks.find((t) => t.number === task)
+    if (!writingTask) return { ok: false, error: 'not-submitted' }
+
+    const promptText = writingTask.prompt
+      .map((block) => (block.type === 'image' ? '' : block.text))
+      .filter((text) => text !== '')
+      .join('\n\n')
+    const imageBlock = writingTask.prompt.find((block) => block.type === 'image')
+    let image: { mimeType: string; data: string } | null = null
+    if (imageBlock && imageBlock.type === 'image') {
+      const path = content.resolveAsset(attempt.testId, imageBlock.src)
+      const mimeType = MIME[extname(imageBlock.src).toLowerCase()]
+      if (path && mimeType) {
+        image = { mimeType, data: (await readFile(path)).toString('base64') }
+      }
+    }
+
+    try {
+      const model = await chosenModel(key)
+      const grade = await gradeEssay(
+        deps.http,
+        key,
+        model,
+        { task: writingTask, promptText, image, essay, wordCount, kind: test.kind },
+        options
+      )
+      // the student may have changed the attempt while we waited, so load it again
+      const latest: Attempt | null = await attempts.get(attemptId)
+      if (latest) {
+        await attempts.save({ ...latest, grades: { ...latest.grades, [String(task)]: grade } })
+      }
+      return { ok: true, grade }
+    } catch (err) {
+      if (err instanceof GeminiFailure) return { ok: false, error: err.code }
+      // no cause on purpose: an unexpected error could carry the key
+      // eslint-disable-next-line preserve-caught-error
+      throw new Error('Grading failed')
+    }
+  }
+
+  function grade(attemptId: string, task: 1 | 2): Promise<GradeResult> {
+    const id = `${attemptId}:${task}`
+    const existing = running.get(id)
+    if (existing) return existing
+    const started = runGrade(attemptId, task).finally(() => running.delete(id))
+    running.set(id, started)
+    return started
   }
 
   const handlers = {
@@ -78,6 +177,43 @@ export function createHandlers(deps: HandlerDeps): Handlers {
     [CH.attemptsInProgressFor]: async (id) => attempts.inProgressFor(idSchema.parse(id)),
     [CH.settingsGet]: async () => settings.get(),
     [CH.settingsSet]: async (patch) => settings.set(settingsPatchSchema.parse(patch)),
+    [CH.geminiStatus]: async () => {
+      const hasKey = await deps.keys.has()
+      const model = (await settings.get()).geminiModel
+      return { hasKey, model }
+    },
+    [CH.geminiSetKey]: async (raw) => {
+      const key = apiKeySchema.parse(raw)
+      let names: string[]
+      try {
+        names = await listModels(deps.http, key, options)
+      } catch (err) {
+        if (err instanceof GeminiFailure) return { ok: false, error: err.code }
+        return { ok: false, error: 'offline' }
+      }
+      try {
+        await deps.keys.set(key)
+      } catch {
+        return { ok: false, error: 'storage' }
+      }
+      if ((await settings.get()).geminiModel === '') {
+        const picked = pickModel(names)
+        if (picked !== null) await settings.set({ geminiModel: picked })
+      }
+      return { ok: true }
+    },
+    [CH.geminiRemoveKey]: async () => deps.keys.remove(),
+    [CH.geminiModels]: async () => {
+      const key = await deps.keys.get()
+      if (key === null) return []
+      try {
+        return await listModels(deps.http, key, options)
+      } catch {
+        return []
+      }
+    },
+    [CH.geminiGrade]: async (attemptId, task) =>
+      grade(attemptIdSchema.parse(attemptId), taskSchema.parse(task)),
     [CH.appVersion]: async () => deps.appVersion(),
     [CH.appOpenExternal]: async (url) => deps.openExternal(externalUrlSchema.parse(url))
   }

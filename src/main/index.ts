@@ -1,10 +1,11 @@
-import { app, BrowserWindow, dialog, shell } from 'electron'
+import { app, BrowserWindow, dialog, safeStorage, shell } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { CH } from '../shared/ipc'
 import { createAttemptStore } from './attempts/store'
 import { createContentStore } from './content/store'
+import { createKeyStore } from './gemini/keyStore'
 import { createHandlers, registerIpc } from './ipc'
-import { attemptsDir, contentDir, settingsFile } from './paths'
+import { attemptsDir, contentDir, geminiKeyFile, settingsFile } from './paths'
 import { registerContentProtocol, registerContentScheme } from './protocol'
 import { createSettingsStore } from './settings/store'
 import { createMainWindow } from './window'
@@ -28,6 +29,9 @@ app.whenReady().then(() => {
       attempts: createAttemptStore(attemptsDir()),
       content,
       fetch: (url) => fetch(url),
+      http: (url, init) => fetch(url, init),
+      keys: createKeyStore(geminiKeyFile(), safeStorage),
+      geminiBaseUrl: app.isPackaged ? undefined : process.env.IELTS_GEMINI_URL,
       pickFolder: async () => {
         const options = { properties: ['openDirectory' as const] }
         const picked = mainWindow

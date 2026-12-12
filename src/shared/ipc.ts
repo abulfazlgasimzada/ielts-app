@@ -2,6 +2,8 @@ import type { ManifestEntry, Test } from './content/schema'
 import type { InstalledTest } from './content/installed'
 import type { Attempt, AttemptSummary } from './attempts'
 import type { Settings } from './settings'
+import type { GeminiError } from '../main/gemini/client'
+import type { WritingGrade } from './writing'
 
 export type InstallReport = {
   installed: string[]
@@ -36,6 +38,19 @@ export interface IeltsApi {
     get(): Promise<Settings>
     set(patch: Partial<Settings>): Promise<Settings>
   }
+  gemini: {
+    status(): Promise<{ hasKey: boolean; model: string }>
+    setKey(key: string): Promise<{ ok: true } | { ok: false; error: GeminiError | 'storage' }>
+    removeKey(): Promise<void>
+    models(): Promise<string[]>
+    grade(
+      attemptId: string,
+      task: 1 | 2
+    ): Promise<
+      | { ok: true; grade: WritingGrade }
+      | { ok: false; error: GeminiError | 'no-key' | 'too-short' | 'not-submitted' }
+    >
+  }
   app: { version(): Promise<string>; openExternal(url: string): Promise<void> }
 }
 
@@ -54,6 +69,11 @@ export const CH = {
   attemptsInProgressFor: 'attempts:in-progress-for',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
+  geminiStatus: 'gemini:status',
+  geminiSetKey: 'gemini:set-key',
+  geminiRemoveKey: 'gemini:remove-key',
+  geminiModels: 'gemini:models',
+  geminiGrade: 'gemini:grade',
   appVersion: 'app:version',
   appOpenExternal: 'app:open-external'
 } as const
