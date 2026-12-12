@@ -8,3 +8,4 @@ export function getDataDir(): string {
 export const contentDir = (): string => join(getDataDir(), 'content')
 export const attemptsDir = (): string => join(getDataDir(), 'attempts')
 export const settingsFile = (): string => join(getDataDir(), 'settings.json')
+export const geminiKeyFile = (): string => join(getDataDir(), 'gemini-key.bin')

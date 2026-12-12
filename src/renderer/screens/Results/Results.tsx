@@ -15,6 +15,7 @@ import { groupNumbers } from '../../../shared/content/validate'
 import { scoreResponses } from '../../../shared/scoring/score'
 import { explanationFor } from '../../exam/questions/explanations'
 import { BandNumber } from './bandNumber'
+import { WritingResults } from './WritingResults'
 import { QuestionRow, type Row } from './QuestionRow'
 import styles from './Results.module.css'
 
@@ -87,6 +88,24 @@ export function Results(): React.JSX.Element {
   const { attempt } = loaded
   const { result } = attempt
   if (!result) return <Navigate to={`/session/${attempt.id}`} replace />
+
+  if (attempt.section === 'writing') {
+    return (
+      <PageTransition>
+        <h1 className={styles.title}>{attempt.testTitle}</h1>
+        <p className={styles.section}>{strings.sections.writing}</p>
+        <WritingResults attempt={attempt} test={loaded.test} />
+        <div className={styles.actions}>
+          <Button variant="primary" onClick={() => navigate(`/tests/${attempt.testId}`)}>
+            {strings.writingResults.retake}
+          </Button>
+          <Button variant="secondary" onClick={() => navigate('/library')}>
+            {t.backToLibrary}
+          </Button>
+        </div>
+      </PageTransition>
+    )
+  }
 
   const listening = attempt.session.section === 'listening'
   const visible = onlyWrong ? summary.rows.filter((row) => !row.correct) : summary.rows

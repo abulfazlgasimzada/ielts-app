@@ -1,5 +1,5 @@
 import { sectionParts, type Part } from '../../shared/content/parts'
-import type { Test } from '../../shared/content/schema'
+import type { Test, WritingTask } from '../../shared/content/schema'
 import type { SessionState } from '../../shared/exam/session'
 import { partNumbers } from '../../shared/content/validate'
 
@@ -17,4 +17,8 @@ export function allQuestionNumbers(test: Test, state: PartSelection): number[] {
 // Position in the whole section, not in the selection.
 export function partNumber(test: Test, section: SessionState['section'], part: Part): number {
   return sectionParts(test, section).findIndex((p) => p.id === part.id) + 1
+}
+
+export function writingTask(test: Test, part: Part): WritingTask | undefined {
+  return test.writing?.tasks.find((t) => t.id === part.id)
 }

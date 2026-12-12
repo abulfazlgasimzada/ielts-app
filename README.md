@@ -29,13 +29,14 @@
 2. [What it is](#what-it-is)
 3. [Install](#install)
 4. [How to use](#how-to-use)
-5. [Test content](#test-content)
-6. [Writing your own tests](#writing-your-own-tests)
-7. [Building from source](#building-from-source)
-8. [Roadmap](#roadmap)
-9. [Disclaimer](#disclaimer)
-10. [Author](#author)
-11. [License](#license)
+5. [Writing feedback (Gemini)](#writing-feedback-gemini)
+6. [Test content](#test-content)
+7. [Writing your own tests](#writing-your-own-tests)
+8. [Building from source](#building-from-source)
+9. [Roadmap](#roadmap)
+10. [Disclaimer](#disclaimer)
+11. [Author](#author)
+12. [License](#license)
 
 ---
 
@@ -53,11 +54,12 @@ A desktop app for practising the IELTS test. It follows the look and behaviour o
 
 - **Practice mode:** pick the parts you want, use an optional timer, pause any time and check your answers with explanations.
 - **Real exam mode:** the full section with the official timing, no pause and an automatic submit.
-- **Reading and Listening:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
+- **Reading, Listening and Writing:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
+- **Writing with feedback:** a Task 1 and Task 2 editor like the real test (word count, 60-minute exam timer, no spell check). For a band estimate on the four criteria you can add your own free Gemini key, see [Writing feedback](#writing-feedback-gemini).
 - **Saved as you go:** if the app closes or crashes, the test continues where you stopped. At most a few seconds of exam time are lost.
-- **Private:** everything stays on your computer. The app only goes online to download test content.
+- **Private:** everything stays on your computer. The app goes online to download test content and, only if you add a key, to check it and load the model list with Google; your answer, the task and the Task 1 image are sent only when you press Grade to get Writing feedback (see [Writing feedback](#writing-feedback-gemini)).
 
-Reading and Listening are ready. Writing is in progress (see [Roadmap](#roadmap)).
+Reading, Listening and Writing are ready (see [Roadmap](#roadmap)).
 
 ---
 
@@ -176,6 +178,34 @@ In practice mode you control the audio.
 
 ![Settings](docs/screenshots/settings.png)
 
+### 10. Writing
+
+1. Choose **Writing** on the test page, then **Practice** or **Real exam**.
+2. Read the task on the left and type your answer on the right. **Words** counts as you type.
+3. Switch tasks with **Part 1** and **Part 2**, and click **Finish** when you are done.
+
+![Writing editor](docs/screenshots/writing-editor.png)
+
+4. On the results page, **Grade with Gemini** gives a band and a comment for each of the four criteria. It needs a free key, see below.
+
+![Graded Writing task](docs/screenshots/writing-graded.png)
+
+---
+
+## Writing feedback (Gemini)
+
+Writing is graded by Google Gemini with your own free API key. Nothing is graded until you press **Grade with Gemini**. Without a key everything else, including writing and the sample answers, still works.
+
+**What goes to Google:** only when you press **Grade with Gemini**, the app sends the task text, the Task 1 image and your answer for that task. Nothing else leaves your computer, and nothing is sent in the background.
+
+**Your key:** it is stored encrypted on your computer with the system's secure storage, is never shown again, and is used only for these requests. **Remove key** in Settings deletes it.
+
+The grade is an estimate from an AI model, not an official IELTS mark.
+
+New to this? [How to get a free Gemini key](docs/guide.md#how-to-get-a-free-gemini-key) is a step-by-step guide with screenshots.
+
+![Where to paste the key](docs/screenshots/gemini-key.png)
+
 ---
 
 ## Test content
@@ -244,7 +274,7 @@ npm run build && npm run screenshots # refresh the annotated screenshots in the 
 
 - [x] Phase 1: Reading
 - [x] Phase 2: Listening
-- [ ] Phase 3: Writing, with feedback from your own free Gemini API key
+- [x] Phase 3: Writing, with feedback from your own free Gemini API key
 - [ ] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
 
 ---

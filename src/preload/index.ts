@@ -34,6 +34,13 @@ const api: IeltsApi = {
     get: invoke(CH.settingsGet),
     set: invoke(CH.settingsSet)
   },
+  gemini: {
+    status: invoke(CH.geminiStatus),
+    setKey: invoke(CH.geminiSetKey),
+    removeKey: invoke(CH.geminiRemoveKey),
+    models: invoke(CH.geminiModels),
+    grade: invoke(CH.geminiGrade)
+  },
   app: { version: invoke(CH.appVersion), openExternal: invoke(CH.appOpenExternal) }
 }
 

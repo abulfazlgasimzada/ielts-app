@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { Passage } from '../../shared/content/schema'
 import { partNumbers } from '../../shared/content/validate'
+import { PRACTICE_MS_WRITING } from '../../shared/config'
 import { scoreResponses } from '../../shared/scoring/score'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { api } from '../api'
@@ -9,9 +10,10 @@ import { useToast } from '../components/toastContext'
 import { SoundCheck } from './audio/SoundCheck'
 import { useDebouncedSave } from './audio/useDebouncedSave'
 import { ListeningView } from './listening/ListeningView'
+import { WritingView } from './writing/WritingView'
 import { PassagePane } from './passage/PassagePane'
 import { QuestionList } from './questions/QuestionList'
-import { allQuestionNumbers, partNumber, selectedParts } from './numbers'
+import { allQuestionNumbers, partNumber, selectedParts, writingTask } from './numbers'
 import { revealQuestion } from './reveal'
 import { BottomNav } from './shell/BottomNav'
 import { ExamConfirmDialog } from './shell/ExamConfirmDialog'
@@ -43,6 +45,11 @@ function isTypingTarget(target: EventTarget | null): boolean {
   )
 }
 
+// A file dropped on the window would navigate away from the exam.
+function blockFileDrag(event: React.DragEvent): void {
+  if (Array.from(event.dataTransfer?.types ?? []).includes('Files')) event.preventDefault()
+}
+
 function LiveTopBar({
   timer,
   ...props
@@ -71,14 +78,17 @@ function ExamView({
 
   const { section, partIds, currentPartIndex } = state
   const listening = section === 'listening'
+  const writing = section === 'writing'
+  const clipboard = useRef('')
   const part = useMemo(
     () => selectedParts(test, { section, partIds })[currentPartIndex],
     [test, section, partIds, currentPartIndex]
   )
   const passage: Passage | undefined = useMemo(
-    () => (listening ? undefined : test.reading?.passages.find((p) => p.id === part.id)),
-    [test, listening, part]
+    () => (listening || writing ? undefined : test.reading?.passages.find((p) => p.id === part.id)),
+    [test, listening, writing, part]
   )
+  const task = useMemo(() => (writing ? writingTask(test, part) : undefined), [test, writing, part])
   const passageAnnotations = useMemo(() => {
     const blockIds = new Set(passage?.blocks.map((b) => b.id))
     return state.annotations.filter((a) => blockIds.has(a.blockId))
@@ -173,13 +183,22 @@ function ExamView({
     [checked, part, state.responses]
   )
 
-  const unanswered = order.filter((n) => state.responses[n] === undefined).length
+  const unanswered = writing
+    ? state.partIds.length -
+      selectedParts(test, state).filter((p) => {
+        const number = writingTask(test, p)?.number
+        return number !== undefined && state.responses[number] !== undefined
+      }).length
+    : order.filter((n) => state.responses[n] === undefined).length
+  const noun = writing ? 'task' : 'question'
 
   return (
     <div
       className={styles.root}
       data-exam-contrast={settings.examContrast}
       data-exam-font={settings.examFontScale}
+      onDragOver={blockFileDrag}
+      onDrop={blockFileDrag}
     >
       <LiveTopBar
         timer={timer}
@@ -233,8 +252,25 @@ function ExamView({
             first={numbers[0]}
             last={numbers[numbers.length - 1]}
             section={section}
+            writing={
+              task && {
+                minutes: PRACTICE_MS_WRITING[task.number] / 60_000,
+                minWords: task.minWords
+              }
+            }
           />
-          {listening ? (
+          {task ? (
+            <WritingView
+              key={task.id}
+              task={task}
+              testId={attempt.testId}
+              value={state.responses[task.number] ?? ''}
+              onChange={(text) => onAnswer(task.number, text)}
+              mode={state.mode}
+              clipboard={clipboard}
+              readOnly={state.status !== 'running'}
+            />
+          ) : listening ? (
             <ListeningView
               key={state.mode === 'practice' ? state.audio?.partIndex : 'exam'}
               test={test}
@@ -297,7 +333,7 @@ function ExamView({
           title={confirming === 'submit' ? 'Submit your answers?' : 'Finish this practice?'}
           text={
             unanswered > 0
-              ? `${unanswered} ${unanswered === 1 ? 'question is' : 'questions are'} still unanswered.`
+              ? `${unanswered} ${unanswered === 1 ? `${noun} is` : `${noun}s are`} still unanswered.`
               : 'You cannot change your answers after you submit.'
           }
           confirmLabel={confirming === 'submit' ? 'Submit' : 'Finish'}

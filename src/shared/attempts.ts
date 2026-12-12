@@ -3,8 +3,10 @@ import type { Test } from './content/schema'
 import { sectionParts } from './content/parts'
 import { isListeningExamEligible, isReadingExamEligible } from './content/validate'
 import { sessionStateSchema, type SessionState } from './exam/session'
+import { ESSAY_MAX_CHARS } from './config'
 import { rawToBand } from './scoring/bands'
 import { scoreResponses } from './scoring/score'
+import { writingGradeSchema } from './writing'
 
 const attemptResultSchema = z.object({
   raw: z.number(),
@@ -12,23 +14,38 @@ const attemptResultSchema = z.object({
   band: z.number().nullable()
 })
 
-export const attemptSchema = z.object({
-  id: z.string(),
-  testId: z.string(),
-  testTitle: z.string(),
-  section: z.enum(['reading', 'listening']),
-  mode: z.enum(['practice', 'exam']),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  session: sessionStateSchema,
-  result: attemptResultSchema.nullable()
-})
+export const attemptSchema = z
+  .object({
+    id: z.string(),
+    testId: z.string(),
+    testTitle: z.string(),
+    section: z.enum(['reading', 'listening', 'writing']),
+    mode: z.enum(['practice', 'exam']),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    session: sessionStateSchema,
+    result: attemptResultSchema.nullable(),
+    grades: z.partialRecord(z.enum(['1', '2']), writingGradeSchema).optional()
+  })
+  .superRefine((attempt, ctx) => {
+    if (attempt.section !== 'writing') return
+    for (const [key, text] of Object.entries(attempt.session.responses)) {
+      if (text.length > ESSAY_MAX_CHARS) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['session', 'responses', key],
+          message: `Essay is longer than ${ESSAY_MAX_CHARS} characters`
+        })
+      }
+    }
+  })
 
 export type Attempt = Omit<z.infer<typeof attemptSchema>, 'session'> & { session: SessionState }
 export type AttemptResult = z.infer<typeof attemptResultSchema>
 export type AttemptSummary = Omit<Attempt, 'session'>
 
 export function buildResult(test: Test, s: SessionState): AttemptResult {
+  if (s.section === 'writing') return { raw: 0, total: 0, band: null }
   const all = sectionParts(test, s.section)
   const chosen = all.filter((p) => s.partIds.includes(p.id))
   const { raw, total } = scoreResponses(chosen, s.responses)

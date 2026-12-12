@@ -1,3 +1,4 @@
+import { MODEL_NAME_PATTERN } from '../../shared/gemini'
 import { DEFAULT_SETTINGS } from '../../shared/settings'
 import type { Settings } from '../../shared/settings'
 import { readJsonSafe, writeJsonAtomic } from '../fs/atomic'
@@ -11,7 +12,14 @@ const contrasts: Settings['examContrast'][] = [
 
 function parseSettings(raw: unknown): Settings {
   const input = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
-  const { contentManifestUrl, examFontScale, examContrast, candidateName, audioVolume } = input
+  const {
+    contentManifestUrl,
+    examFontScale,
+    examContrast,
+    candidateName,
+    audioVolume,
+    geminiModel
+  } = input
   return {
     contentManifestUrl:
       typeof contentManifestUrl === 'string'
@@ -28,7 +36,11 @@ function parseSettings(raw: unknown): Settings {
     audioVolume:
       typeof audioVolume === 'number' && audioVolume >= 0 && audioVolume <= 1
         ? audioVolume
-        : DEFAULT_SETTINGS.audioVolume
+        : DEFAULT_SETTINGS.audioVolume,
+    geminiModel:
+      typeof geminiModel === 'string' && MODEL_NAME_PATTERN.test(geminiModel)
+        ? geminiModel
+        : DEFAULT_SETTINGS.geminiModel
   }
 }
 

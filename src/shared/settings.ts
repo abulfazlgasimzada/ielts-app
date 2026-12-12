@@ -6,6 +6,7 @@ export type Settings = {
   examContrast: 'black-on-white' | 'white-on-black' | 'yellow-on-black'
   candidateName: string
   audioVolume: number
+  geminiModel: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -13,5 +14,6 @@ export const DEFAULT_SETTINGS: Settings = {
   examFontScale: 'standard',
   examContrast: 'black-on-white',
   candidateName: 'Candidate',
-  audioVolume: 0.8
+  audioVolume: 0.8,
+  geminiModel: ''
 }

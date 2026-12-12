@@ -14,7 +14,47 @@ type Props = {
   onFinish: () => void
 }
 
-function BottomNavView({ test, state, dispatch, onSubmit, onFinish }: Props): React.JSX.Element {
+function WritingNav({ test, state, dispatch, onSubmit, onFinish }: Props): React.JSX.Element {
+  const parts = selectedParts(test, state)
+  return (
+    <nav className={styles.bottomNav} aria-label="Tasks">
+      <div className={styles.parts}>
+        {parts.map((item, index) => {
+          const current = index === state.currentPartIndex
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`${styles.partButton} ${current ? styles.currentNumber : ''}`}
+              aria-current={current ? 'true' : undefined}
+              onClick={() => dispatch({ type: 'goToPart', index })}
+            >
+              {`Part ${partNumber(test, state.section, item)}`}
+            </button>
+          )
+        })}
+      </div>
+      <div className={styles.navActions}>
+        {state.mode === 'practice' ? (
+          <button type="button" className={styles.submit} onClick={onFinish}>
+            Finish
+          </button>
+        ) : (
+          <button type="button" className={styles.submit} aria-label="Submit" onClick={onSubmit}>
+            <span aria-hidden="true">✓</span>
+          </button>
+        )}
+      </div>
+    </nav>
+  )
+}
+
+function BottomNavView(props: Props): React.JSX.Element {
+  if (props.state.section === 'writing') return <WritingNav {...props} />
+  return <QuestionNav {...props} />
+}
+
+function QuestionNav({ test, state, dispatch, onSubmit, onFinish }: Props): React.JSX.Element {
   const parts = selectedParts(test, state)
   const order = allQuestionNumbers(test, state)
   const current = state.currentQuestion

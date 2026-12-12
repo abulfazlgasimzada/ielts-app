@@ -10,11 +10,12 @@ import { Toggle } from '../../components/Toggle'
 import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { Attempt } from '../../../shared/attempts'
-import type { Test } from '../../../shared/content/schema'
+import type { Test, WritingTask } from '../../../shared/content/schema'
 import { sectionParts, type Section } from '../../../shared/content/parts'
 import {
   isListeningExamEligible,
   isReadingExamEligible,
+  isWritingExamEligible,
   partNumbers
 } from '../../../shared/content/validate'
 import { createSession } from '../../../shared/exam/session'
@@ -31,7 +32,14 @@ function clock(totalSec: number): string {
 
 function firstSection(test: Test, wanted: string | null): Section {
   if (wanted === 'listening' && test.listening) return 'listening'
-  return test.reading ? 'reading' : 'listening'
+  if (wanted === 'writing' && test.writing) return 'writing'
+  if (test.reading) return 'reading'
+  return test.listening ? 'listening' : 'writing'
+}
+
+function taskLength(task: WritingTask | undefined): string {
+  if (!task) return ''
+  return strings.writing.taskLength(task.minWords, task.number === 1 ? 20 : 40)
 }
 
 export function TestDetail(): React.JSX.Element {
@@ -79,10 +87,19 @@ export function TestDetail(): React.JSX.Element {
 
   const listening = section === 'listening'
   const parts = sectionParts(test, section)
-  const examEligible = listening ? isListeningExamEligible(test) : isReadingExamEligible(test)
+  const writing = section === 'writing'
+  const examEligible = writing
+    ? isWritingExamEligible(test)
+    : listening
+      ? isListeningExamEligible(test)
+      : isReadingExamEligible(test)
+  const tasks = new Map(test.writing?.tasks.map((task) => [task.id, task]))
+  const sectionOptions = (['reading', 'listening', 'writing'] as const)
+    .filter((name) => test[name])
+    .map((name) => ({ value: name, label: strings.sections[name] }))
   const durations = new Map(test.listening?.parts.map((p) => [p.id, p.audio.durationSec]))
   const examMinutes = Math.round([...durations.values()].reduce((a, b) => a + b, 0) / 60)
-  const hasBoth = Boolean(test.reading && test.listening)
+  const hasSwitch = sectionOptions.length > 1
   const canStart = mode === 'exam' || picked.size > 0
 
   function changeSection(next: Section): void {
@@ -146,17 +163,14 @@ export function TestDetail(): React.JSX.Element {
     <PageTransition>
       <h1 className={styles.title}>{test.title}</h1>
 
-      {hasBoth && (
+      {hasSwitch && (
         <div className={styles.panel}>
           <h2 className={styles.heading}>{t.section}</h2>
           <Segmented
             label={t.section}
             value={section}
             onChange={changeSection}
-            options={[
-              { value: 'reading', label: strings.sections.reading },
-              { value: 'listening', label: strings.sections.listening }
-            ]}
+            options={sectionOptions}
           />
         </div>
       )}
@@ -174,14 +188,20 @@ export function TestDetail(): React.JSX.Element {
         />
         {!examEligible && (
           <p className={styles.note}>
-            {listening ? t.listeningExamUnavailable : t.examUnavailable}
+            {writing
+              ? strings.writing.examUnavailable
+              : listening
+                ? t.listeningExamUnavailable
+                : t.examUnavailable}
           </p>
         )}
       </div>
 
       {mode === 'practice' ? (
         <div className={styles.panel}>
-          <h2 className={styles.heading}>{listening ? t.pickParts : t.pickPassages}</h2>
+          <h2 className={styles.heading}>
+            {writing ? strings.writing.pickTasks : listening ? t.pickParts : t.pickPassages}
+          </h2>
           <ul className={styles.passages}>
             {parts.map((passage) => (
               <li key={passage.id}>
@@ -193,21 +213,28 @@ export function TestDetail(): React.JSX.Element {
                   />
                   <span>{passage.title}</span>
                   <span className={styles.meta}>
-                    {listening && `${clock(durations.get(passage.id) ?? 0)} · `}
-                    {partNumbers(passage).length} {t.questions}
+                    {writing
+                      ? taskLength(tasks.get(passage.id))
+                      : `${listening ? `${clock(durations.get(passage.id) ?? 0)} · ` : ''}${partNumbers(passage).length} ${t.questions}`}
                   </span>
                 </label>
               </li>
             ))}
           </ul>
           <div className={styles.timer}>
-            <span>{listening ? t.listeningTimer : t.timer}</span>
+            <span>{writing ? strings.writing.timer : listening ? t.listeningTimer : t.timer}</span>
             <Toggle checked={timerEnabled} onChange={setTimerEnabled} label={t.timer} />
           </div>
         </div>
       ) : (
         <div className={styles.panel}>
-          <p>{listening ? t.listeningExamInfo(examMinutes) : t.examInfo}</p>
+          <p>
+            {writing
+              ? strings.writing.examInfo
+              : listening
+                ? t.listeningExamInfo(examMinutes)
+                : t.examInfo}
+          </p>
         </div>
       )}
 

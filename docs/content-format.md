@@ -199,6 +199,40 @@ The sample test generates its audio with `npm run sample-audio` (macOS only): it
 `part4.m4a` and updates `durationSec` in `test.json`. For your own tests, record or export the
 audio yourself, then run `validate-content --write-hashes` so the files are listed.
 
+## Writing
+
+Add a `writing` object with one or two tasks. A task has a `prompt` (the same blocks as
+passages), an optional `sampleAnswer` and `minWords`.
+
+```json
+"writing": {
+  "tasks": [
+    {
+      "id": "w1",
+      "number": 1,
+      "title": "Writing Task 1",
+      "minWords": 150,
+      "prompt": [
+        { "id": "p1", "type": "paragraph", "text": "Summarise the information in the chart." },
+        { "id": "p2", "type": "image", "src": "images/chart.png", "alt": "Bar chart" }
+      ]
+    },
+    {
+      "id": "w2",
+      "number": 2,
+      "title": "Writing Task 2",
+      "minWords": 250,
+      "prompt": [{ "id": "p3", "type": "paragraph", "text": "Discuss both views." }]
+    }
+  ]
+}
+```
+
+Rules: `number` is 1 or 2 and unique; `minWords` is 150 for Task 1 and 250 for Task 2; an
+Academic Task 1 needs exactly one image. Writing images must be `.png`, `.jpg` or `.jpeg`
+(SVG is not accepted, because Gemini cannot read it) and must be listed in the manifest
+`files`. The full 60-minute exam needs both tasks.
+
 ## Publishing
 
 1. Add or edit files under `tests/<id>/`, and list the test in `manifest.json` (leave `files`

@@ -75,7 +75,8 @@ function TestTile({
 export function Library(): React.JSX.Element {
   const showToast = useToast()
   const [params] = useSearchParams()
-  const section = params.get('section') === 'listening' ? 'listening' : null
+  const wanted = params.get('section')
+  const section = wanted === 'listening' || wanted === 'writing' ? wanted : null
   const [tests, setTests] = useState<InstalledTest[] | null>(null)
   const [updates, setUpdates] = useState<UpdateItem[] | null | undefined>(undefined)
 

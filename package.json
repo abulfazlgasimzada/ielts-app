@@ -22,7 +22,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "screenshots": "tsx scripts/take-screenshots.mts",
-    "sample-audio": "tsx scripts/make-sample-audio.ts"
+    "sample-audio": "tsx scripts/make-sample-audio.ts",
+    "sample-chart": "tsx scripts/make-sample-chart.mts"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",

@@ -1,0 +1,29 @@
+.answer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 8px;
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--exam-text);
+  border-radius: 0;
+  background: var(--exam-bg);
+  color: var(--exam-text);
+  font: inherit;
+  line-height: 1.5;
+  resize: none;
+}
+
+.editor:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 2px;
+}
+
+.count {
+  flex-shrink: 0;
+}

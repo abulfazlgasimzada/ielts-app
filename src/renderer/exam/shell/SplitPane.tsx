@@ -5,13 +5,24 @@ const MIN_PERCENT = 30
 const MAX_PERCENT = 70
 const KEY_STEP = 2
 
-type Props = { left: React.ReactNode; right: React.ReactNode }
+type Props = {
+  left: React.ReactNode
+  right: React.ReactNode
+  leftLabel?: string
+  rightLabel?: string
+}
 
 function clamp(percent: number): number {
   return Math.min(MAX_PERCENT, Math.max(MIN_PERCENT, percent))
 }
 
-function SplitPaneView({ left, right }: Props): React.JSX.Element {
+function SplitPaneView({ left, right, leftLabel, rightLabel }: Props): React.JSX.Element {
+  const left_ = leftLabel ?? 'Reading passage'
+  const right_ = rightLabel ?? 'Questions'
+  const resizeLabel =
+    leftLabel === undefined && rightLabel === undefined
+      ? 'Resize passage and questions'
+      : `Resize ${left_.toLowerCase()} and ${right_.toLowerCase()}`
   const [percent, setPercent] = useState(50)
   const container = useRef<HTMLDivElement>(null)
 
@@ -39,13 +50,13 @@ function SplitPaneView({ left, right }: Props): React.JSX.Element {
       className={styles.split}
       style={{ gridTemplateColumns: `${percent}fr 8px ${100 - percent}fr` }}
     >
-      <section className={styles.pane} aria-label="Reading passage" tabIndex={0}>
+      <section className={styles.pane} aria-label={left_} tabIndex={0}>
         {left}
       </section>
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize passage and questions"
+        aria-label={resizeLabel}
         aria-valuemin={MIN_PERCENT}
         aria-valuemax={MAX_PERCENT}
         aria-valuenow={Math.round(percent)}
@@ -55,7 +66,7 @@ function SplitPaneView({ left, right }: Props): React.JSX.Element {
         onPointerMove={onPointerMove}
         onKeyDown={onKeyDown}
       />
-      <section className={styles.pane} aria-label="Questions" tabIndex={0}>
+      <section className={styles.pane} aria-label={right_} tabIndex={0}>
         {right}
       </section>
     </div>
