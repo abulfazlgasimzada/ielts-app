@@ -59,19 +59,35 @@ describe('listening session', () => {
     expect(s.currentPartIndex).toBe(1)
   })
 
+  it('keeps the current part when the student is viewing another one', () => {
+    const s = run(exam(), { type: 'start' }, { type: 'goToPart', index: 2 }, { type: 'audioEnded' })
+    expect(s.audio?.partIndex).toBe(1)
+    expect(s.currentPartIndex).toBe(2)
+  })
+
+  it('ignores audio progress reported for another part', () => {
+    const s = run(exam(), { type: 'start' }, { type: 'audioEnded' })
+    expect(run(s, { type: 'audioProgress', partIndex: 0, positionMs: 5000 })).toBe(s)
+    expect(
+      run(s, { type: 'audioProgress', partIndex: 1, positionMs: 5000 }).audio?.positionMs
+    ).toBe(5000)
+  })
+
   it('ignores audio progress while paused and bad values', () => {
     const paused = run(exam(), { type: 'start' }, { type: 'restore' })
-    expect(run(paused, { type: 'audioProgress', positionMs: 500 }).audio?.positionMs).toBe(0)
+    expect(
+      run(paused, { type: 'audioProgress', partIndex: 0, positionMs: 500 }).audio?.positionMs
+    ).toBe(0)
     const running = run(exam(), { type: 'start' })
-    expect(run(running, { type: 'audioProgress', positionMs: -1 })).toBe(running)
-    expect(run(running, { type: 'audioProgress', positionMs: NaN })).toBe(running)
+    expect(run(running, { type: 'audioProgress', partIndex: 0, positionMs: -1 })).toBe(running)
+    expect(run(running, { type: 'audioProgress', partIndex: 0, positionMs: NaN })).toBe(running)
   })
 
   it('keeps the audio position on restore', () => {
     const s = run(
       exam(),
       { type: 'start' },
-      { type: 'audioProgress', positionMs: 4000 },
+      { type: 'audioProgress', partIndex: 0, positionMs: 4000 },
       { type: 'restore' }
     )
     expect(s.status).toBe('paused')
@@ -116,16 +132,20 @@ describe('listening session', () => {
   })
 
   it('clamps audio progress to the part duration', () => {
-    const s = run(exam(), { type: 'start' }, { type: 'audioProgress', positionMs: 999_999 })
+    const s = run(
+      exam(),
+      { type: 'start' },
+      { type: 'audioProgress', partIndex: 0, positionMs: 999_999 }
+    )
     expect(s.audio?.positionMs).toBe(300_000)
-    expect(run(s, { type: 'audioProgress', positionMs: Infinity })).toBe(s)
+    expect(run(s, { type: 'audioProgress', partIndex: 0, positionMs: Infinity })).toBe(s)
   })
 
   it('restarts the audio when practice switches part', () => {
     const s = run(
       createSession(test, { section: 'listening', mode: 'practice' }),
       { type: 'start' },
-      { type: 'audioProgress', positionMs: 7000 },
+      { type: 'audioProgress', partIndex: 0, positionMs: 7000 },
       { type: 'goToPart', index: 2 }
     )
     expect(s.audio).toEqual({ partIndex: 2, positionMs: 0, finished: false })
@@ -134,7 +154,11 @@ describe('listening session', () => {
   })
 
   it('keeps the audio running when an exam student switches part', () => {
-    const s = run(exam(), { type: 'start' }, { type: 'audioProgress', positionMs: 7000 })
+    const s = run(
+      exam(),
+      { type: 'start' },
+      { type: 'audioProgress', partIndex: 0, positionMs: 7000 }
+    )
     const moved = run(s, { type: 'goToPart', index: 2 })
     expect(moved.currentPartIndex).toBe(2)
     expect(moved.audio).toEqual({ partIndex: 0, positionMs: 7000, finished: false })

@@ -43,13 +43,13 @@
         },
         {
           "path": "tests/sample-academic-1/listening/script.json",
-          "sha256": "4cf76af67e3079ed4f48bfaae5d6ec7960bcfb10431b1f94f85303ecc70178d0",
-          "size": 19433
+          "sha256": "4c8dce5a9f9288767549c095155b2e7e58985a3f05a074eef2245828a048728a",
+          "size": 21067
         },
         {
           "path": "tests/sample-academic-1/test.json",
-          "sha256": "1de69713e9c8a4b4c1f099375e7e0a47b5cc1cbfcdb3fa9fe41f5e9096008623",
-          "size": 82105
+          "sha256": "3b44ae78413536de46e4a5580b86425f55ae8bbb289ef8779ae9e715317602e6",
+          "size": 82078
         }
       ]
     }

@@ -10,7 +10,7 @@ const SAMPLE_RATE = 22050
 const GAP_MS = 600
 const WAV_HEADER = 44
 
-type Line = { voice: string; text: string }
+type Line = { voice: string; speaker?: string; text: string }
 type ScriptFile = { parts: { id: string; title: string; lines: Line[] }[] }
 
 const testDir = resolve(__dirname, '../sample-content/tests/sample-academic-1')

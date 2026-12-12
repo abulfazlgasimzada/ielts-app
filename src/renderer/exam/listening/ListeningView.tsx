@@ -76,11 +76,12 @@ export function ListeningView({
   const durationMs = (playing?.audio.durationSec ?? 0) * 1000
   useEffect(() => {
     if (!exam || !running || !playingFailed || finished) return
-    let ms = position.current
+    const t0 = Date.now()
+    const from = position.current
     const id = setInterval(() => {
-      ms += 1000
+      const ms = from + (Date.now() - t0)
       if (ms >= durationMs) dispatch({ type: 'audioEnded' })
-      else dispatch({ type: 'audioProgress', positionMs: ms })
+      else dispatch({ type: 'audioProgress', partIndex: playingIndex, positionMs: ms })
     }, 1000)
     return () => clearInterval(id)
   }, [exam, running, playingFailed, finished, durationMs, playingIndex, dispatch])
@@ -96,7 +97,8 @@ export function ListeningView({
     startAtMs,
     playing: running && !finished,
     volume,
-    onProgress: (ms) => dispatch({ type: 'audioProgress', positionMs: ms }),
+    onProgress: (ms) =>
+      dispatch({ type: 'audioProgress', partIndex: playingIndex, positionMs: ms }),
     onEnded: () => dispatch({ type: 'audioEnded' }),
     onError: () =>
       setFailed((list) => (list.includes(playingIndex) ? list : [...list, playingIndex]))

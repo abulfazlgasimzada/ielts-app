@@ -65,7 +65,7 @@ export type SessionAction =
   | { type: 'addAnnotation'; annotation: Annotation }
   | { type: 'removeAnnotation'; id: string }
   | { type: 'setNote'; id: string; note: string }
-  | { type: 'audioProgress'; positionMs: number }
+  | { type: 'audioProgress'; partIndex: number; positionMs: number }
   | { type: 'audioEnded' }
   | { type: 'restore' }
 
@@ -188,8 +188,15 @@ function partDurationMs(test: Test, s: SessionState, partIndex: number): number 
   return part ? part.audio.durationSec * 1000 : null
 }
 
-function audioProgress(test: Test, s: SessionState, positionMs: number): SessionState {
+function audioProgress(
+  test: Test,
+  s: SessionState,
+  partIndex: number,
+  positionMs: number
+): SessionState {
   if (s.status !== 'running' || !s.audio || s.audio.finished) return s
+  // a late report from the part we just left must not overwrite the new part
+  if (partIndex !== s.audio.partIndex) return s
   if (!Number.isFinite(positionMs) || positionMs < 0) return s
   const max = partDurationMs(test, s, s.audio.partIndex)
   return {
@@ -206,7 +213,10 @@ function audioEnded(test: Test, s: SessionState): SessionState {
   }
   const next = s.audio.partIndex + 1
   if (next >= s.partIds.length) return { ...s, audio: { ...s.audio, finished: true } }
-  return { ...goToPart(test, s, next), audio: { partIndex: next, positionMs: 0, finished: false } }
+  const audio = { partIndex: next, positionMs: 0, finished: false }
+  // leave the view alone if the student is reading another part
+  if (s.currentPartIndex !== s.audio.partIndex) return { ...s, audio }
+  return { ...goToPart(test, s, next), audio }
 }
 
 function goToQuestion(test: Test, s: SessionState, n: number): SessionState {
@@ -226,7 +236,7 @@ export function sessionReducer(test: Test, s: SessionState, a: SessionAction): S
     case 'resume':
       return s.status === 'paused' ? { ...s, status: 'running' } : s
     case 'audioProgress':
-      return audioProgress(test, s, a.positionMs)
+      return audioProgress(test, s, a.partIndex, a.positionMs)
     case 'audioEnded':
       return audioEnded(test, s)
     case 'restore':
