@@ -110,6 +110,26 @@ describe('Library', () => {
     expect(screen.queryByRole('link', { name: /Test r\b/ })).toBeNull()
   })
 
+  it('filters by the writing section', async () => {
+    const make = (id: string, sections: InstalledTest['sections']): InstalledTest => ({
+      id,
+      title: `Test ${id}`,
+      kind: 'academic',
+      version: 1,
+      sections,
+      valid: true,
+      errors: [],
+      examEligible: false
+    })
+    listInstalled.mockResolvedValue([make('r', ['reading']), make('w', ['reading', 'writing'])])
+    renderLibrary('/library?section=writing')
+    expect(await screen.findByRole('link', { name: /Test w/ })).toHaveAttribute(
+      'href',
+      '/tests/w?section=writing'
+    )
+    expect(screen.queryByRole('link', { name: /Test r\b/ })).toBeNull()
+  })
+
   it('shows every test without a section filter', async () => {
     listInstalled.mockResolvedValue([
       {

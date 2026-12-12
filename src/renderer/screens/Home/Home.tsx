@@ -7,6 +7,7 @@ import { PageTransition } from '../../components/PageTransition'
 import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { Attempt, AttemptSummary } from '../../../shared/attempts'
+import { writingScoreLabel } from '../Results/writingLabel'
 import styles from './Home.module.css'
 
 const t = strings.home
@@ -17,7 +18,9 @@ function hasResult(attempt: AttemptSummary): attempt is FinishedAttempt {
   return attempt.result !== null
 }
 
-function scoreLabel(result: FinishedAttempt['result']): string {
+function scoreLabel(attempt: FinishedAttempt): string {
+  if (attempt.section === 'writing') return writingScoreLabel(attempt)
+  const { result } = attempt
   return result.band === null ? `${result.raw}/${result.total}` : `${t.band} ${result.band}`
 }
 
@@ -64,7 +67,7 @@ export function Home(): React.JSX.Element {
       <div className={styles.cards}>
         <Card to="/library" title={t.reading} hint={t.readingHint} />
         <Card to="/library?section=listening" title={t.listening} hint={t.listeningHint} />
-        <Card title={t.writing} hint={t.writingHint} badge={t.soon} disabled />
+        <Card to="/library?section=writing" title={t.writing} hint={t.writingHint} />
       </div>
 
       {recent.length > 0 && (
@@ -77,7 +80,7 @@ export function Home(): React.JSX.Element {
                 <span className={styles.meta}>
                   {sectionNames[attempt.section]} · {attempt.mode === 'exam' ? t.exam : t.practice}
                 </span>
-                <span className={styles.score}>{scoreLabel(attempt.result)}</span>
+                <span className={styles.score}>{scoreLabel(attempt)}</span>
                 <span className={styles.meta}>
                   {new Date(attempt.updatedAt).toLocaleDateString('az-AZ')}
                 </span>

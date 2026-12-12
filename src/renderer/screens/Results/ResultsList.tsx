@@ -7,6 +7,7 @@ import { useToast } from '../../components/toastContext'
 import { strings } from '../../strings'
 import type { AttemptSummary } from '../../../shared/attempts'
 import { formatBand } from './formatBand'
+import { writingScoreLabel } from './writingLabel'
 import styles from './ResultsList.module.css'
 
 const t = strings.results
@@ -17,7 +18,9 @@ function isFinished(attempt: AttemptSummary): attempt is Finished {
   return attempt.result !== null
 }
 
-function scoreLabel({ result }: Finished): string {
+function scoreLabel(attempt: Finished): string {
+  if (attempt.section === 'writing') return writingScoreLabel(attempt)
+  const { result } = attempt
   return result.band === null
     ? `${result.raw} / ${result.total}`
     : `${t.band} ${formatBand(result.band)}`

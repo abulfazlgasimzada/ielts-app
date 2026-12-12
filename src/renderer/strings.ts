@@ -13,7 +13,6 @@ export const strings = {
     listeningHint: 'Questions on audio',
     writing: 'Writing',
     writingHint: 'Writing tasks',
-    soon: 'Coming soon',
     resumeTitle: 'You have an unfinished test',
     resume: 'Continue',
     recent: 'Recent results',
@@ -21,7 +20,7 @@ export const strings = {
     exam: 'Exam',
     band: 'Band'
   },
-  sections: { reading: 'Reading', listening: 'Listening' },
+  sections: { reading: 'Reading', listening: 'Listening', writing: 'Writing' },
   results: {
     title: 'Results',
     empty: 'No finished attempts yet',
@@ -135,6 +134,17 @@ export const strings = {
     forward: 'Forward 5 seconds',
     seek: 'Seek',
     transcript: 'Transcript'
+  },
+  // Writing: library, test page and results list (Task 7)
+  writing: {
+    taskLength: (minWords: number, minutes: number) =>
+      `at least ${minWords} words · about ${minutes} minutes`,
+    pickTasks: 'Choose tasks',
+    timer: 'Timer (20 minutes for Task 1, 40 for Task 2)',
+    examInfo: '60 minutes · 2 tasks',
+    examUnavailable:
+      'Real exam mode is unavailable because this test does not have both Task 1 and Task 2.',
+    notGraded: 'Not graded'
   },
   toast: { close: 'Close' },
   errors: { load: 'Could not load the data' },

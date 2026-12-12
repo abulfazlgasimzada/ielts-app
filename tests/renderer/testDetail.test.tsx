@@ -165,6 +165,59 @@ describe('TestDetail listening', () => {
   })
 })
 
+function writingTask(number: 1 | 2): unknown {
+  return {
+    id: `w${number}`,
+    number,
+    title: `Task ${number}`,
+    prompt: [{ type: 'paragraph', id: 'b', text: 'Write.' }],
+    minWords: number === 1 ? 150 : 250
+  }
+}
+
+const writingTest = {
+  ...shortTest,
+  id: 'wr',
+  title: 'Writing test',
+  writing: { tasks: [writingTask(1), writingTask(2)] }
+} as unknown as Test
+
+describe('TestDetail writing', () => {
+  it('adds a Writing tab and lists the tasks', async () => {
+    getTest.mockResolvedValue(writingTest)
+    inProgress.mockResolvedValue(null)
+    renderDetail('/tests/wr')
+    await screen.findByText('First passage')
+    fireEvent.click(screen.getByRole('radio', { name: 'Writing' }))
+    expect(screen.getByText('Task 1')).toBeInTheDocument()
+    expect(screen.getAllByText('at least 150 words · about 20 minutes').length).toBe(1)
+    expect(screen.queryByText('First passage')).toBeNull()
+  })
+
+  it('shows the exam text for a test with both tasks', async () => {
+    getTest.mockResolvedValue(writingTest)
+    inProgress.mockResolvedValue(null)
+    renderDetail('/tests/wr?section=writing')
+    const exam = await screen.findByRole('radio', { name: 'Real exam' })
+    expect(exam).toBeEnabled()
+    fireEvent.click(exam)
+    expect(screen.getByText('60 minutes · 2 tasks')).toBeInTheDocument()
+  })
+
+  it('starts a practice attempt for the chosen task only', async () => {
+    getTest.mockResolvedValue(writingTest)
+    inProgress.mockResolvedValue(null)
+    save.mockResolvedValue(undefined)
+    renderDetail('/tests/wr?section=writing')
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Task 1/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    expect(await screen.findByText('session screen')).toBeInTheDocument()
+    const saved = save.mock.calls[0][0] as { section: string; session: { partIds: string[] } }
+    expect(saved.section).toBe('writing')
+    expect(saved.session.partIds).toEqual(['w2'])
+  })
+})
+
 describe('TestDetail double click', () => {
   it('saves the attempt only once', async () => {
     getTest.mockResolvedValue(shortTest)

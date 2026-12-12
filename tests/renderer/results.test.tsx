@@ -208,4 +208,45 @@ describe('ResultsList', () => {
     expect(await screen.findByText(/^Listening/)).toBeInTheDocument()
     expect(screen.getByText(/^Reading/)).toBeInTheDocument()
   })
+
+  it('labels writing attempts with the band or Not graded', async () => {
+    const { session, ...rest } = makeAttempt(null)
+    void session
+    const criterion = { band: 7, comment: '' }
+    const grade = {
+      model: 'm',
+      gradedAt: '2026-02-01T00:00:00Z',
+      wordCount: 200,
+      taskResponse: criterion,
+      coherence: criterion,
+      lexical: criterion,
+      grammar: criterion,
+      strengths: [],
+      improvements: []
+    }
+    const writing = {
+      ...rest,
+      section: 'writing',
+      result: { raw: 0, total: 0, band: null }
+    }
+    list.mockResolvedValue([
+      {
+        ...writing,
+        id: 'graded',
+        updatedAt: '2026-02-01T00:00:00Z',
+        grades: { 1: grade, 2: grade }
+      },
+      { ...writing, id: 'half', updatedAt: '2026-01-01T00:00:00Z', grades: { 1: grade } }
+    ])
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <ResultsList />
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    expect(await screen.findByText('Band 7')).toBeInTheDocument()
+    expect(screen.getByText('Not graded')).toBeInTheDocument()
+    expect(screen.getAllByText(/^Writing/).length).toBe(2)
+  })
 })
