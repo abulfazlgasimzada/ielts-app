@@ -8,15 +8,26 @@ import { mkdtempSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { FAKE_KEY, startFakeGemini } from '../e2e/fakeGemini'
 
 const outDir = 'docs/screenshots'
 const sampleContent = resolve('sample-content')
 const data = mkdtempSync(join(tmpdir(), 'ielts-shots-'))
 mkdirSync(data, { recursive: true })
 
+// Writing feedback is shown against a local stand-in for Gemini, so no real key is needed.
+// The plain-keys flag skips the OS keychain (see src/main/gemini/plainBox.ts).
+const gemini = await startFakeGemini()
+const appEnv = {
+  ...process.env,
+  IELTS_DATA_DIR: data,
+  IELTS_GEMINI_URL: gemini.url,
+  IELTS_E2E_PLAIN_KEYS: '1'
+}
+
 const app = await electron.launch({
   args: ['.', '--autoplay-policy=no-user-gesture-required'],
-  env: { ...process.env, IELTS_DATA_DIR: data }
+  env: appEnv
 })
 const page = await app.firstWindow()
 await page.waitForLoadState('domcontentloaded')
@@ -178,7 +189,10 @@ const btn = (name: string | RegExp): Locator => page.getByRole('button', { name 
 const radio = (name: string): Locator => page.getByRole('radio', { name })
 
 // Opens the sample test, picks a section and mode, and goes through to the exam screen.
-async function startTest(section: 'Reading' | 'Listening', exam: boolean): Promise<void> {
+async function startTest(
+  section: 'Reading' | 'Listening' | 'Writing',
+  exam: boolean
+): Promise<void> {
   await go('#/tests/sample-academic-1')
   await radio(section).click()
   await radio(exam ? 'Real exam' : 'Practice').click()
@@ -374,9 +388,135 @@ await shot('listening-transcript', [
   { target: transcript, step: 3, label: 'Read the transcript', side: 'right', fit: true }
 ])
 
+// --- Gemini key ---------------------------------------------------------------------------------
+await go('#/settings')
+// the one-time explanation is remembered in the profile, show it again on every run
+await page.evaluate(() => localStorage.removeItem('gemini-explained'))
+await page.reload()
+await page.waitForTimeout(800)
+const keyField = page.getByLabel('Gemini API key')
+await keyField.fill(FAKE_KEY)
+await page
+  .getByRole('heading', { name: 'Writing feedback (Gemini)' })
+  .evaluate((el) => el.scrollIntoView({ block: 'start' }))
+await shot('gemini-key', [
+  { target: keyField, step: 1, label: 'Paste your key here', side: 'down', len: 50 },
+  { target: btn('Save key'), step: 2, label: 'Then save it', side: 'down', len: 50 }
+])
+await btn('Save key').click()
+await shot('gemini-explain', [
+  {
+    target: page.getByRole('dialog').getByRole('button', { name: 'Save key' }),
+    step: 3,
+    side: 'left',
+    len: 50
+  }
+])
+await page.getByRole('dialog').getByRole('button', { name: 'Save key' }).click()
+await page.getByText('Key saved').waitFor()
+const modelBox = await page.getByLabel('Model').boundingBox()
+if (!modelBox) throw new Error('model select is not visible')
+await shot('gemini-saved', [
+  {
+    target: page.getByText('Key saved'),
+    step: 4,
+    label: 'The key is stored',
+    side: 'right',
+    fit: true
+  },
+  {
+    target: { ...modelBox, width: 220 },
+    step: 5,
+    label: 'Pick a model (optional)',
+    side: 'right',
+    len: 40
+  },
+  { target: btn('Remove key'), step: 6, label: 'Delete the key', side: 'down', len: 50 }
+])
+
+// --- Writing ----------------------------------------------------------------------------------
+await startTest('Writing', false)
+await btn('Start test').click()
+await page.waitForTimeout(600)
+const task1 =
+  'The bar chart compares the number of visitors to three museums in a small town between 2015 and 2025. ' +
+  'Overall, the science museum grew the fastest, while the art gallery stayed almost level. ' +
+  'In 2015 the history museum was the most popular, with around forty thousand visitors a year.'
+const task2 =
+  'Some people think that children should start learning a foreign language at primary school. ' +
+  'I agree with this view, because young learners pick up sounds easily and have more time to practise. ' +
+  'However, schools need trained teachers for it to work well.'
+await page.getByRole('textbox', { name: 'Your answer for Task 1' }).fill(task1)
+await shot('writing-editor', [
+  {
+    target: page.getByRole('img', { name: /./ }).first(),
+    step: 1,
+    label: 'Read the task and the chart',
+    side: 'right',
+    len: 50
+  },
+  {
+    target: page.getByRole('textbox', { name: 'Your answer for Task 1' }),
+    step: 2,
+    label: 'Write your answer here',
+    side: 'down',
+    len: 60
+  },
+  { target: page.getByText(/^Words: /), step: 3, label: 'Words so far', side: 'up', len: 50 },
+  { target: btn('Part 2'), step: 4, label: 'Switch to Task 2', side: 'right', len: 50 }
+])
+await btn('Part 2').click()
+await page.getByRole('textbox', { name: 'Your answer for Task 2' }).fill(task2)
+await btn('Finish').click()
+await page.waitForTimeout(500)
+const finishDialog = page.getByRole('dialog')
+if (await finishDialog.isVisible().catch(() => false)) {
+  await finishDialog.getByRole('button').last().click()
+}
+await btn('Grade with Gemini').first().waitFor()
+await shot('writing-results', [
+  {
+    target: btn('Grade with Gemini').first(),
+    step: 1,
+    label: 'Ask Gemini to grade it',
+    side: 'right',
+    len: 50
+  }
+])
+await btn('Grade with Gemini').first().click()
+await page
+  .getByText(/^Task band/)
+  .first()
+  .waitFor()
+await btn('Grade with Gemini').first().click()
+await page.getByText(/^Writing band/).waitFor()
+const criteriaList = page.locator('ul').filter({ hasText: 'Coherence and cohesion' }).first()
+await criteriaList.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+const taskBandLabel = page.getByText(/^Task band/).first()
+await shot('writing-graded', [
+  {
+    target: criteriaList,
+    step: 2,
+    label: 'Band and comment for each criterion',
+    side: 'down',
+    len: 40
+  },
+  { target: taskBandLabel, step: 3, label: 'Band for this task', side: 'right', fit: true }
+])
+await page.evaluate(() => document.querySelector('main')?.scrollTo(0, 0))
+await shot('writing-band', [
+  {
+    target: page.getByText(/^Writing band/),
+    step: 4,
+    label: 'Your Writing band',
+    side: 'right',
+    fit: true
+  }
+])
+
 // --- Settings ---------------------------------------------------------------------------------
 await app.close()
-const app2 = await electron.launch({ args: ['.'], env: { ...process.env, IELTS_DATA_DIR: data } })
+const app2 = await electron.launch({ args: ['.'], env: appEnv })
 const page2 = await app2.firstWindow()
 await page2.waitForLoadState('domcontentloaded')
 await page2.waitForTimeout(1200)
@@ -408,3 +548,4 @@ await page2.screenshot({ path: file })
 if (process.platform === 'darwin') execFileSync('sips', ['-Z', '1280', file], { stdio: 'ignore' })
 console.log('saved', file)
 await app2.close()
+await gemini.close()

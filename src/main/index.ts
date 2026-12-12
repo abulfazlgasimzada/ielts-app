@@ -4,6 +4,7 @@ import { CH } from '../shared/ipc'
 import { createAttemptStore } from './attempts/store'
 import { createContentStore } from './content/store'
 import { createKeyStore } from './gemini/keyStore'
+import { plainBox } from './gemini/plainBox'
 import { createHandlers, registerIpc } from './ipc'
 import { attemptsDir, contentDir, geminiKeyFile, settingsFile } from './paths'
 import { registerContentProtocol, registerContentScheme } from './protocol'
@@ -30,7 +31,10 @@ app.whenReady().then(() => {
       content,
       fetch: (url) => fetch(url),
       http: (url, init) => fetch(url, init),
-      keys: createKeyStore(geminiKeyFile(), safeStorage),
+      keys: createKeyStore(
+        geminiKeyFile(),
+        !app.isPackaged && process.env.IELTS_E2E_PLAIN_KEYS ? plainBox : safeStorage
+      ),
       geminiBaseUrl: app.isPackaged ? undefined : process.env.IELTS_GEMINI_URL,
       pickFolder: async () => {
         const options = { properties: ['openDirectory' as const] }

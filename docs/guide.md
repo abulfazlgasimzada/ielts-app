@@ -15,6 +15,11 @@ All screenshots use the original sample test from `sample-content/`.
 7. [Listening: real exam](#7-listening-real-exam)
 8. [Listening: practice](#8-listening-practice)
 9. [Settings](#9-settings)
+10. [Writing: the editor](#10-writing-the-editor)
+11. [Writing: results and grading](#11-writing-results-and-grading)
+12. [Writing feedback (Gemini)](#writing-feedback-gemini)
+    - [How to get a free Gemini key](#how-to-get-a-free-gemini-key)
+    - [Add the key to the app](#add-the-key-to-the-app)
 
 ---
 
@@ -176,3 +181,90 @@ In practice mode you control the audio yourself.
    `https://`. **Reset** restores the default.
 
 The candidate name shown in the top bar of the exam can be changed on the same page.
+
+---
+
+## 10. Writing: the editor
+
+Writing has two tasks. In **Real exam** mode you get one 60-minute timer for both. In **Practice**
+mode you can pick Task 1, Task 2 or both, and the timer is optional. Choose **Writing** on the test
+page and start it like any other section (see [Reading: practice](#2-reading-practice)).
+
+![Writing editor with the task, answer box, word count and Part buttons marked](screenshots/writing-editor.png)
+
+1. The task is on the left. Task 1 has a chart or diagram under the text.
+2. Type your answer in the box on the right. There is no spell check, like in the real test. In
+   Real exam mode you can only paste text that you copied from your own answers in this test.
+3. **Words** shows how many words you have written. Task 1 needs at least 150, Task 2 at least 250.
+4. Use **Part 1** and **Part 2** at the bottom left to switch between the tasks. Your text is kept.
+
+Your answers are saved as you type. If the app closes, **Continue** on the home page brings you back
+to the same text and the same time left. Click **Finish** (Practice) or **Submit** (Real exam) when
+you are done.
+
+---
+
+## 11. Writing: results and grading
+
+After you finish, the results page shows each task with your answer and its word count. A warning
+appears when you wrote less than the minimum.
+
+![Results with the Grade with Gemini button marked](screenshots/writing-results.png)
+
+1. Click **Grade with Gemini** under the task. This needs a key, see
+   [Writing feedback (Gemini)](#writing-feedback-gemini). Without a key, Writing still works and the
+   page links to Settings. Grading takes a few seconds, sometimes up to a minute.
+
+![Graded task with the four criteria and the task band marked](screenshots/writing-graded.png)
+
+2. You get a band and a comment for each of the four criteria: task response, coherence and
+   cohesion, lexical resource, and grammatical range and accuracy.
+3. The task band is the average of the four, rounded to the nearest half band. Below it you find
+   strengths and things to improve.
+
+![Writing band at the top of the results](screenshots/writing-band.png)
+
+4. When both tasks are graded, the **Writing band** appears at the top. Task 2 counts twice as much
+   as Task 1. The grades are saved with the attempt.
+
+If grading fails, for example because you are offline or the free limit is used up for now, the page
+shows what happened and **Try again** appears. Nothing is lost. The grade is an estimate from an AI
+model, not an official mark.
+
+---
+
+## Writing feedback (Gemini)
+
+Feedback on your Writing comes from Google Gemini, using your own free key. The key is stored
+encrypted on your computer and is only used when you press **Grade with Gemini**. The app then
+sends the task text, the Task 1 image and your answer to Google, and nothing else. Nothing is sent
+before you press the button.
+
+### How to get a free Gemini key
+
+1. Open [Google AI Studio](https://aistudio.google.com/apikey) in your browser.
+2. Sign in with a Google account.
+3. Click **Create API key**. If it asks for a project, choose **Create API key in new project**.
+4. Copy the key that appears. It is a long line of letters and digits.
+5. Keep the page open until the key is pasted into the app, then continue below.
+
+The free plan has daily limits. If you hit them, the app tells you and you can grade again later.
+
+### Add the key to the app
+
+![Settings with the key field and Save key marked](screenshots/gemini-key.png)
+
+1. Open **Settings** and find **Writing feedback (Gemini)**. Paste the key into **Gemini API key**.
+2. Click **Save key**.
+
+![The explanation shown the first time](screenshots/gemini-explain.png)
+
+3. The first time, the app explains what is sent to Google. Read it and click **Save key** again to
+   confirm. The app checks the key with Google before it saves it.
+
+![Settings after the key is saved](screenshots/gemini-saved.png)
+
+4. **Key saved** shows that the key is stored.
+5. **Model** is **Automatic** by default, which picks a suitable model for your key. You can choose
+   another one from the list.
+6. **Remove key** deletes the key from your computer. You can add it again at any time.
