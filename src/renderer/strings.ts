@@ -105,6 +105,13 @@ export const strings = {
     github: 'GitHub',
     saveFailed: 'Could not save settings'
   },
+  soundCheck: {
+    headphones: 'Put on your headphones',
+    hint: 'Play the sound and set a comfortable volume.',
+    play: 'Play sound',
+    volume: 'Volume',
+    continue: 'Continue'
+  },
   toast: { close: 'Close' },
   errors: { load: 'Could not load the data' },
   loading: 'Loading'
