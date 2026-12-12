@@ -100,7 +100,7 @@ test('practice Task 2: finish, add a key and grade the essay', async () => {
   const { page } = await launch()
   await openWriting(page, false)
   await page.getByRole('checkbox', { name: /Task 1/ }).uncheck()
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByRole('button', { name: 'Start test' }).click()
 
   await page.getByRole('textbox', { name: 'Your answer for Task 2' }).fill(essay(260))
@@ -125,7 +125,7 @@ test('practice Task 2: finish, add a key and grade the essay', async () => {
 test('exam resumes with the same text and the clock not reset', async () => {
   const first = await launch()
   await openWriting(first.page, true)
-  await first.page.getByRole('button', { name: 'Start' }).click()
+  await first.page.getByRole('button', { name: 'Start', exact: true }).click()
   await first.page.getByRole('button', { name: 'Start test' }).click()
 
   const text = 'The chart shows visitors to three museums over ten years'
@@ -153,7 +153,7 @@ test('a 429 shows the quota message and Try again works', async () => {
   await addKey(page)
   await openWriting(page, false)
   await page.getByRole('checkbox', { name: /Task 1/ }).uncheck()
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByRole('button', { name: 'Start test' }).click()
   await page.getByRole('textbox', { name: 'Your answer for Task 2' }).fill(essay(260))
   await page.getByRole('button', { name: 'Finish' }).click()
@@ -171,7 +171,7 @@ test('a 429 shows the quota message and Try again works', async () => {
 test('exam blocks pasting text from outside', async () => {
   const { app, page } = await launch()
   await openWriting(page, true)
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByRole('button', { name: 'Start test' }).click()
 
   const box = page.getByRole('textbox', { name: 'Your answer for Task 1' })

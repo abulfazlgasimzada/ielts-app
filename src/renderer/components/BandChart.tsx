@@ -15,8 +15,9 @@ type Props = {
 }
 
 const HEIGHT = 300
-const MARGIN = { top: 14, right: 92, bottom: 30, left: 30 }
+const MARGIN = { top: 14, right: 100, bottom: 30, left: 30 }
 const DEFAULT_WIDTH = 640
+// All end labels share one column right of the plot, so no dot or line can run through a label.
 const LABEL_GAP = 15
 const DAY = 24 * 60 * 60 * 1000
 
@@ -186,7 +187,11 @@ export function BandChart({ series, sections }: Props): React.JSX.Element {
                       fill="none"
                     />
                   )}
-                  <text x={plot.x(last.date) + 12} y={labelY[index]} className={styles.endLabel}>
+                  <text
+                    x={MARGIN.left + plot.innerW + 10}
+                    y={labelY[index]}
+                    className={styles.endLabel}
+                  >
                     {strings.sections[section]} {formatBand(last.band)}
                   </text>
                   {points.map((p) => (

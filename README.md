@@ -54,10 +54,12 @@ A desktop app for practising the IELTS test. It follows the look and behaviour o
 - **Real exam mode:** the full section with the official timing, no pause and an automatic submit.
 - **Reading, Listening and Writing:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
 - **Writing with feedback:** a Task 1 and Task 2 editor like the real test (word count, 60-minute exam timer, no spell check). For a band estimate on the four criteria you can add your own free Gemini key, see [Writing feedback](#writing-feedback-gemini).
+- **History:** a chart of your bands for Reading, Listening and Writing over time, a list of finished attempts and a Review mistakes list of your latest wrong answers.
+- **Full exam:** Listening, Reading and Writing in one sitting, with results only at the end and an estimated overall band (without Speaking).
 - **Saved as you go:** if the app closes or crashes, the test continues where you stopped. At most a few seconds of exam time are lost.
 - **Private:** everything stays on your computer. The app goes online to download test content and, only if you add a key, to check it and load the model list with Google; your answer, the task and the Task 1 image are sent only when you press Grade to get Writing feedback (see [Writing feedback](#writing-feedback-gemini)).
 
-Reading, Listening and Writing are ready (see [Roadmap](#roadmap)).
+All planned parts are ready: Reading, Listening, Writing, History and the full exam (see [Roadmap](#roadmap)).
 
 ---
 
@@ -196,6 +198,32 @@ In practice mode you control the audio.
 
 ![Graded Writing task](docs/screenshots/writing-graded.png)
 
+### 11. History
+
+1. Open **History** in the left menu. The cards show your attempts, latest band and best band for each section.
+2. Use **All / Reading / Listening / Writing** to filter the chart and the list.
+3. Put the mouse on a dot in the chart (or press Tab) to see the date and band. Turn on **Show as table** for the same data as numbers.
+4. **Review mistakes** at the bottom lists your latest wrong answers. Click a row to open that attempt.
+
+![History](docs/screenshots/history.png)
+
+### 12. Full exam
+
+1. Open a test that has Listening, Reading and Writing and click **Start full exam**.
+2. Do Listening, then click **Submit**. A **Next section** screen tells you what comes next and does not show your score. Click **Start Reading**, then do the same for Writing.
+3. If you close the app between sections, **Continue full exam** on Home takes you back.
+4. After Writing, grade it with Gemini to see the **Estimated overall (without Speaking)** band next to the three section bands.
+
+![Next section screen](docs/screenshots/full-next-section.png)
+
+![Full exam results](docs/screenshots/full-results.png)
+
+### 13. Updates
+
+When a newer version is published, a notice with a **Download** button appears on Home. You can turn the check off in **Settings** with **Tell me when a new version is out**.
+
+![New version notice](docs/screenshots/update-banner.png)
+
 ---
 
 ## Writing feedback (Gemini)
@@ -285,7 +313,7 @@ Bump `version` in `package.json`, commit, then `git tag v1.0.0` and `git push --
 - [x] Phase 1: Reading
 - [x] Phase 2: Listening
 - [x] Phase 3: Writing, with feedback from your own free Gemini API key
-- [ ] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
+- [x] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
 
 ---
 

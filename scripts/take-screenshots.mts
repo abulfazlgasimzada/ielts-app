@@ -4,11 +4,12 @@
 // Usage: npm run build && npm run screenshots
 import { _electron as electron } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
-import { mkdtempSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { FAKE_KEY, startFakeGemini } from '../e2e/fakeGemini'
+import { startFakeRelease } from '../e2e/fakeRelease'
 
 const outDir = 'docs/screenshots'
 const sampleContent = resolve('sample-content')
@@ -171,6 +172,8 @@ async function clearAnnotations(p: Page): Promise<void> {
 }
 
 async function shot(name: string, marks: Mark[] = []): Promise<void> {
+  // keep the pointer out of the way so no row looks hovered
+  await page.mouse.move(1270, 4)
   await page.waitForTimeout(700)
   if (marks.length) await annotate(page, marks)
   const file = join(outDir, `${name}.png`)
@@ -185,7 +188,8 @@ async function go(hash: string): Promise<void> {
   await page.waitForTimeout(500)
 }
 
-const btn = (name: string | RegExp): Locator => page.getByRole('button', { name })
+const btn = (name: string | RegExp, exact = false): Locator =>
+  page.getByRole('button', { name, exact })
 const radio = (name: string): Locator => page.getByRole('radio', { name })
 
 // Opens the sample test, picks a section and mode, and goes through to the exam screen.
@@ -196,7 +200,7 @@ async function startTest(
   await go('#/tests/sample-academic-1')
   await radio(section).click()
   await radio(exam ? 'Real exam' : 'Practice').click()
-  await btn('Start').click()
+  await btn('Start', true).click()
   const discard = btn('Discard and start')
   if (await discard.isVisible().catch(() => false)) await discard.click()
 }
@@ -227,9 +231,9 @@ if (await closeToast.isVisible().catch(() => false)) await closeToast.click()
 await shot('detail', [
   { target: radio('Reading'), step: 1, side: 'left' },
   { target: radio('Practice'), step: 2, side: 'left' },
-  { target: btn('Start'), step: 3 }
+  { target: btn('Start', true), step: 3 }
 ])
-await btn('Start').click()
+await btn('Start', true).click()
 await shot('ready', [{ target: btn('Start test'), step: 4, label: 'Begin the test' }])
 await btn('Start test').click()
 await page.waitForTimeout(600)
@@ -387,6 +391,13 @@ await transcript.scrollIntoViewIfNeeded()
 await shot('listening-transcript', [
   { target: transcript, step: 3, label: 'Read the transcript', side: 'right', fit: true }
 ])
+await btn('Finish').click()
+await page.waitForTimeout(500)
+const listeningConfirm = page.getByRole('dialog')
+if (await listeningConfirm.isVisible().catch(() => false)) {
+  await listeningConfirm.getByRole('button').last().click()
+}
+await page.waitForTimeout(800)
 
 // --- Gemini key ---------------------------------------------------------------------------------
 await go('#/settings')
@@ -514,16 +525,358 @@ await shot('writing-band', [
   }
 ])
 
-// --- Settings ---------------------------------------------------------------------------------
+// --- Full exam ----------------------------------------------------------------------------------
+const attemptsDir = join(data, 'attempts')
+type AnyAttempt = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+
+function readAttempts(): { file: string; attempt: AnyAttempt }[] {
+  return readdirSync(attemptsDir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => {
+      const file = join(attemptsDir, name)
+      return { file, attempt: JSON.parse(readFileSync(file, 'utf8')) as AnyAttempt }
+    })
+}
+
+// Copies of the real finished attempts become the older history, so the chart has progress to show.
+// Taken before the full exam below, which adds its own attempts.
+const templates = readAttempts()
+  .map((entry) => entry.attempt)
+  .filter((a) => a.result && !a.fullExamId)
+const template = (section: string): AnyAttempt => {
+  const found = templates.find((a) => a.section === section)
+  if (!found) throw new Error(`no finished ${section} attempt to copy`)
+  return found
+}
+
+await go('#/tests/sample-academic-1')
+await radio('Reading').click()
+await shot('full-exam-card', [
+  {
+    target: page.getByRole('heading', { name: 'Full exam' }),
+    step: 1,
+    label: 'Needs a full test',
+    side: 'right',
+    fit: true
+  },
+  {
+    target: btn('Start full exam'),
+    step: 2,
+    label: 'Start all three sections',
+    side: 'right',
+    len: 50
+  }
+])
+await btn('Start full exam').click()
+
+// Listening, handed in early with a few answers
+await btn('Start test').click()
+await btn('Play sound').click()
+await btn('Continue').click()
+const listeningAnswers: [number, string][] = [
+  [1, 'Whitlock'],
+  [2, 'Hartly'],
+  [3, 'Thursday'],
+  [4, '6.30'],
+  [5, '58'],
+  [6, 'apron']
+]
+for (const [n, text] of listeningAnswers) {
+  await page.getByRole('textbox', { name: `Question ${n}`, exact: true }).fill(text)
+}
+await btn('Submit').click()
+await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
+await page.getByRole('heading', { name: 'Listening is finished.' }).waitFor()
+await shot('full-next-section', [
+  {
+    target: page.getByRole('heading', { name: 'Listening is finished.' }),
+    step: 1,
+    label: 'No result yet',
+    side: 'right',
+    fit: true
+  },
+  {
+    target: page.getByText(/^Next: Reading/),
+    step: 2,
+    label: 'What comes next',
+    side: 'right',
+    fit: true
+  },
+  { target: btn('Start Reading'), step: 3, label: 'Begin the next section', side: 'left' }
+])
+
+// Leaving between sections keeps the full exam on Home
+await go('#/')
+await btn('Continue full exam').waitFor()
+await shot('full-continue', [
+  { target: btn('Continue full exam'), step: 1, label: 'Pick up where you stopped', side: 'left' },
+  { target: btn('Discard full exam'), step: 2, label: 'Or throw it away', side: 'left' }
+])
+await btn('Continue full exam').click()
+await btn('Start Reading').click()
+await btn('Start test').click()
+await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('iron baskets')
+await page.getByRole('textbox', { name: 'Question 2', exact: true }).fill('coal')
+await btn('Submit').click()
+await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
+await btn('Start Writing').click()
+await btn('Start test').click()
+await page.getByRole('textbox', { name: 'Your answer for Task 1' }).fill(task1)
+await btn('Part 2').click()
+await page.getByRole('textbox', { name: 'Your answer for Task 2' }).fill(task2)
+await btn('Submit').click()
+await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click()
+await page.getByText('Full exam results').waitFor()
+await shot('full-results-ungraded', [
+  {
+    target: page.getByText('Grade Writing to see the overall band'),
+    step: 1,
+    label: 'No overall band yet',
+    side: 'right',
+    fit: true
+  },
+  {
+    target: page.getByRole('link', { name: 'Grade Writing' }),
+    step: 2,
+    label: 'Grade the essay first',
+    side: 'left'
+  }
+])
+await page.getByRole('link', { name: 'Grade Writing' }).click()
+await btn('Grade with Gemini').first().click()
+await page
+  .getByText(/^Task band/)
+  .first()
+  .waitFor()
+await btn('Grade with Gemini').first().click()
+await page.getByText(/^Writing band/).waitFor()
+
+// The sample exam is answered only in part, so give its sections realistic bands and dates.
+const day = 24 * 60 * 60 * 1000
+const ago = (days: number): string => new Date(Date.now() - days * day).toISOString()
+for (const { file, attempt } of readAttempts()) {
+  if (!attempt.fullExamId) {
+    // the earlier practice attempts only answered a few questions, give them believable bands too
+    if (attempt.result && attempt.section === 'reading') {
+      attempt.result = { raw: 28, total: 40, band: 7 }
+      attempt.updatedAt = ago(2)
+    }
+    if (attempt.result && attempt.section === 'listening') {
+      attempt.result = { raw: 30, total: 40, band: 7 }
+      attempt.updatedAt = ago(3)
+    }
+    writeFileSync(file, JSON.stringify(attempt))
+    continue
+  }
+  if (attempt.section === 'listening') attempt.result = { raw: 31, total: 40, band: 7 }
+  if (attempt.section === 'reading') {
+    attempt.result = { raw: 29, total: 40, band: 6.5 }
+    // a few wrong answers, so Review mistakes has something to show
+    Object.assign(attempt.session.responses, {
+      '3': 'water',
+      '4': 'circles',
+      '5': 'wind',
+      '6': 'FALSE',
+      '7': 'TRUE',
+      '8': 'FALSE',
+      '9': 'FALSE',
+      '10': 'lamp room'
+    })
+  }
+  const offset = { listening: 0.1, reading: 0.07, writing: 0.04 }[attempt.section as string] ?? 0
+  attempt.createdAt = ago(1 + offset)
+  attempt.updatedAt = ago(1 + offset)
+  writeFileSync(file, JSON.stringify(attempt))
+}
+
+// --- History ------------------------------------------------------------------------------------
+type Older = { section: 'reading' | 'listening' | 'writing'; daysAgo: number; band: number }
+const older: Older[] = [
+  { section: 'reading', daysAgo: 63, band: 5 },
+  { section: 'listening', daysAgo: 56, band: 5.5 },
+  { section: 'writing', daysAgo: 52, band: 5.5 },
+  { section: 'reading', daysAgo: 49, band: 5.5 },
+  { section: 'listening', daysAgo: 42, band: 6 },
+  { section: 'reading', daysAgo: 35, band: 5.5 },
+  { section: 'writing', daysAgo: 30, band: 6 },
+  { section: 'listening', daysAgo: 28, band: 6.5 },
+  { section: 'reading', daysAgo: 21, band: 6 },
+  { section: 'writing', daysAgo: 16, band: 6.5 },
+  { section: 'listening', daysAgo: 14, band: 6.5 },
+  { section: 'reading', daysAgo: 9, band: 6.5 },
+  { section: 'listening', daysAgo: 5, band: 7 }
+]
+older.forEach((o, i) => {
+  const copy: AnyAttempt = structuredClone(template(o.section))
+  copy.id = `seed-${o.section}-${i}`
+  copy.mode = 'exam'
+  copy.createdAt = ago(o.daysAgo)
+  copy.updatedAt = ago(o.daysAgo)
+  if (o.section === 'writing') {
+    for (const task of ['1', '2']) {
+      for (const key of ['taskResponse', 'coherence', 'lexical', 'grammar']) {
+        copy.grades[task][key].band = o.band
+      }
+    }
+  } else {
+    copy.result = { raw: Math.round(o.band * 4), total: 40, band: o.band }
+  }
+  writeFileSync(join(attemptsDir, `${copy.id}.json`), JSON.stringify(copy))
+})
+
+await go('#/history')
+await page.getByRole('group', { name: 'Band chart' }).waitFor()
+await shot('history', [
+  {
+    target: page.getByRole('list', { name: 'Summary' }),
+    step: 1,
+    label: 'Latest and best band',
+    side: 'up',
+    len: 40
+  },
+  {
+    target: page.getByRole('radio', { name: 'Writing' }),
+    step: 2,
+    label: 'Show one section',
+    side: 'right'
+  },
+  {
+    target: page.getByRole('group', { name: 'Band chart' }),
+    step: 3,
+    label: 'Hover or Tab to a dot',
+    side: 'down',
+    len: 40
+  },
+  {
+    target: page.getByRole('switch', { name: 'Show as table' }),
+    step: 4,
+    label: 'Same data as a table',
+    side: 'up',
+    len: 30
+  }
+])
+await page.getByRole('switch', { name: 'Show as table' }).click()
+await shot('history-table', [
+  {
+    target: page.getByRole('table', { name: 'Band history' }),
+    step: 5,
+    label: 'Every attempt, by date',
+    side: 'right',
+    len: 40
+  }
+])
+await page.getByRole('switch', { name: 'Show as table' }).click()
+await page
+  .getByRole('heading', { name: 'Review mistakes' })
+  .evaluate((el) => el.scrollIntoView({ block: 'start' }))
+await shot('history-mistakes', [
+  {
+    target: page.getByRole('heading', { name: 'Review mistakes' }),
+    step: 1,
+    label: 'Your latest wrong answers',
+    side: 'right',
+    fit: true
+  },
+  {
+    target: page
+      .getByRole('link', { name: /^Q\d+ You:/ })
+      .first()
+      .getByText(/^Q\d+$/),
+    step: 2,
+    label: 'Open that attempt',
+    side: 'down',
+    len: 40
+  }
+])
+await page.evaluate(() => document.querySelector('main')?.scrollTo(0, 0))
+await page
+  .getByRole('heading', { name: 'Finished attempts' })
+  .evaluate((el) => el.scrollIntoView({ block: 'start' }))
+await shot('history-list', [
+  {
+    target: page.getByRole('link', { name: /^Full exam ·/ }),
+    step: 1,
+    label: 'A full exam is one row',
+    side: 'right',
+    len: 40
+  }
+])
+await page.getByRole('link', { name: /^Full exam ·/ }).click()
+await page.getByText('Estimated overall (without Speaking)').waitFor()
+await shot('full-results', [
+  {
+    target: page.getByText('Estimated overall (without Speaking)'),
+    step: 1,
+    label: 'Overall band',
+    side: 'right',
+    fit: true
+  },
+  {
+    target: page.getByRole('list').filter({ hasText: 'Detailed results' }),
+    step: 2,
+    label: 'One row per section',
+    side: 'down',
+    len: 50
+  },
+  {
+    target: page.getByRole('link', { name: /Detailed results/ }).first(),
+    step: 3,
+    label: 'Open the details',
+    side: 'up',
+    len: 28
+  }
+])
+
+// --- Settings and the update notice -------------------------------------------------------------
 await app.close()
-const app2 = await electron.launch({ args: ['.'], env: appEnv })
+// The release check normally asks GitHub; this stand-in answers with a newer version.
+// IELTS_RELEASES_URL is only read by an app that is not packaged.
+const release = await startFakeRelease('1.1.0')
+const app2 = await electron.launch({
+  args: ['.'],
+  env: { ...appEnv, IELTS_RELEASES_URL: release.url }
+})
 const page2 = await app2.firstWindow()
 await page2.waitForLoadState('domcontentloaded')
-await page2.waitForTimeout(1200)
+// the first check runs a few seconds after start
+await page2.waitForTimeout(7000)
+await page2.reload()
+await page2.getByText('Version 1.1.0 is available.').waitFor()
+await page2.waitForTimeout(800)
+async function shotOn(p: Page, name: string, marks: Mark[]): Promise<void> {
+  const file = join(outDir, `${name}.png`)
+  await annotate(p, marks)
+  await p.screenshot({ path: file })
+  await clearAnnotations(p)
+  if (process.platform === 'darwin') execFileSync('sips', ['-Z', '1280', file], { stdio: 'ignore' })
+  console.log('saved', file)
+}
+await shotOn(page2, 'update-banner', [
+  {
+    target: page2.getByText('Version 1.1.0 is available.'),
+    step: 1,
+    label: 'A newer version is out',
+    side: 'down',
+    len: 50,
+    fit: true
+  },
+  {
+    target: page2.getByRole('button', { name: 'Download' }),
+    step: 2,
+    label: 'Opens the download page',
+    side: 'down',
+    len: 90
+  },
+  {
+    target: page2.getByRole('button', { name: 'Dismiss' }),
+    step: 3,
+    side: 'down',
+    len: 36
+  }
+])
 await page2.evaluate(() => (location.hash = '#/settings'))
 await page2.waitForTimeout(800)
-const file = join(outDir, 'settings.png')
-await annotate(page2, [
+await shotOn(page2, 'settings', [
   {
     target: page2.getByRole('radio', { name: 'Extra large' }),
     step: 1,
@@ -544,8 +897,20 @@ await annotate(page2, [
     len: 40
   }
 ])
-await page2.screenshot({ path: file })
-if (process.platform === 'darwin') execFileSync('sips', ['-Z', '1280', file], { stdio: 'ignore' })
-console.log('saved', file)
+const updateCheck = page2.getByRole('checkbox', { name: 'Tell me when a new version is out' })
+const updateLabel = page2.getByText('Tell me when a new version is out')
+await updateCheck.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+await page2.waitForTimeout(500)
+await shotOn(page2, 'settings-updates', [
+  {
+    target: updateLabel,
+    step: 1,
+    label: 'Untick to stop the check',
+    side: 'right',
+    len: 50,
+    fit: true
+  }
+])
 await app2.close()
+await release.close()
 await gemini.close()

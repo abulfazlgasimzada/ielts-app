@@ -11,17 +11,11 @@ function parseAttempt(raw: unknown): Attempt | null {
 
 const validId = (id: string): boolean => /^[A-Za-z0-9-]{1,64}$/.test(id)
 
+// Everything except the session, so history, grades and full exams can be worked out from the list.
 function toSummary(a: Attempt): AttemptSummary {
-  return {
-    id: a.id,
-    testId: a.testId,
-    testTitle: a.testTitle,
-    section: a.section,
-    mode: a.mode,
-    createdAt: a.createdAt,
-    updatedAt: a.updatedAt,
-    result: a.result
-  }
+  const summary: Partial<Attempt> = { ...a }
+  delete summary.session
+  return summary as AttemptSummary
 }
 
 export type AttemptStore = {

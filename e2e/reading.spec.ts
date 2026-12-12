@@ -48,7 +48,7 @@ async function launch(): Promise<{ app: ElectronApplication; page: Page }> {
 
 async function openTest(page: Page): Promise<void> {
   await page.evaluate(() => (window.location.hash = '#/tests/sample-academic-1'))
-  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
 }
 
 test('imports the sample content folder into the library', async () => {
@@ -70,7 +70,7 @@ test('practice mode shows the expected answer after checking', async () => {
   const { page } = await launch()
   await openTest(page)
 
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByRole('button', { name: 'Start test' }).click()
 
   await page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('zzz')
@@ -87,7 +87,7 @@ test('resumes an interrupted exam with answers, flags and timer', async () => {
   await openTest(first.page)
 
   await first.page.getByRole('radio', { name: 'Real exam' }).click()
-  await first.page.getByRole('button', { name: 'Start' }).click()
+  await first.page.getByRole('button', { name: 'Start', exact: true }).click()
   await first.page.getByRole('button', { name: 'Start test' }).click()
 
   await first.page.getByRole('textbox', { name: 'Question 1', exact: true }).fill('lighthouse')
@@ -150,7 +150,7 @@ test('yellow on black contrast changes the exam colours', async () => {
   await page.evaluate(() => (window.location.hash = '#/settings'))
   await page.getByRole('radio', { name: 'Yellow on black' }).click()
   await openTest(page)
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByRole('button', { name: 'Start test' }).click()
 
   const root = page.locator('[data-exam-contrast="yellow-on-black"]')

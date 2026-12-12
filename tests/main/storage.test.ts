@@ -245,6 +245,16 @@ describe('content store edge cases', () => {
   })
 })
 
+describe('list', () => {
+  it('keeps the full exam id and drops the session', async () => {
+    const store = createAttemptStore(tmp)
+    await store.save({ ...attempt('a', '2026-01-01'), fullExamId: 'fx1' })
+    const [summary] = await store.list()
+    expect(summary.fullExamId).toBe('fx1')
+    expect('session' in summary).toBe(false)
+  })
+})
+
 describe('inProgressFor', () => {
   it('only returns unfinished attempts of the given test', async () => {
     const store = createAttemptStore(tmp)

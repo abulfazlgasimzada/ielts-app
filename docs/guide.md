@@ -17,7 +17,10 @@ All screenshots use the original sample test from `sample-content/`.
 9. [Settings](#9-settings)
 10. [Writing: the editor](#10-writing-the-editor)
 11. [Writing: results and grading](#11-writing-results-and-grading)
-12. [Writing feedback (Gemini)](#writing-feedback-gemini)
+12. [History](#12-history)
+13. [Full exam](#13-full-exam)
+14. [Updates](#14-updates)
+15. [Writing feedback (Gemini)](#writing-feedback-gemini)
     - [How to get a free Gemini key](#how-to-get-a-free-gemini-key)
     - [Add the key to the app](#add-the-key-to-the-app)
 
@@ -230,6 +233,107 @@ appears when you wrote less than the minimum.
 If grading fails, for example because you are offline or the free limit is used up for now, the page
 shows what happened and **Try again** appears. Nothing is lost. The grade is an estimate from an AI
 model, not an official mark.
+
+---
+
+## 12. History
+
+**History** shows your progress over time. It only uses finished attempts. Practice attempts that
+did not cover the whole test have no band, so they are listed but not drawn on the chart.
+
+![History with the summary, filter, chart and table switch marked](screenshots/history.png)
+
+1. The cards at the top show, for Reading, Listening and Writing, how many attempts you have
+   finished and your latest and best band.
+2. Click a section name (**All**, **Reading**, **Listening**, **Writing**) to show only that
+   section. The filter changes the chart and the list below it.
+3. The chart has one line for each section, with a dot for every attempt. Bands run from 0 to 9
+   and dates run along the bottom. Put the mouse on a dot, or press Tab to reach it, to see the
+   section, the date and the band. Only one attempt in a section shows as a single dot.
+4. Turn on **Show as table** if you prefer numbers. The table lists the same attempts.
+
+![The same data as a table](screenshots/history-table.png)
+
+5. The table has one row for each attempt: date, section and band. Turn the switch off to go back
+   to the chart.
+
+![Finished attempts, with a full exam as one row](screenshots/history-list.png)
+
+1. Under the chart, **Finished attempts** lists your results, newest first. Click a row to open
+   its results. The three sections of one full exam are shown as a single row (see
+   [Full exam](#13-full-exam)).
+
+![Review mistakes](screenshots/history-mistakes.png)
+
+1. **Review mistakes** lists your latest wrong answers from Reading and Listening, with your
+   answer and the correct one.
+2. Click a row to open the results of that attempt and read the explanation.
+
+---
+
+## 13. Full exam
+
+The full exam is Listening, Reading and Writing in one sitting, in that order, about 2 hours 45
+minutes. Results are hidden until the whole exam is done. Speaking is not part of the app.
+
+![Test page with the Full exam card marked](screenshots/full-exam-card.png)
+
+1. Open a test from the library. The **Full exam** card appears above the section choice only when
+   the test has a full Listening, a full Reading and a full Writing section.
+2. Click **Start full exam**. The Listening exam starts first. It works like the real exam in
+   [Listening: real exam](#7-listening-real-exam).
+3. Click **Submit** when you are done, then confirm. You can hand in early.
+
+![The Next section screen](screenshots/full-next-section.png)
+
+4. A plain screen tells you the section is finished. It does not show your score. It says what
+   comes next and how long it takes.
+5. Click **Start Reading** when you are ready. The Reading clock starts only now.
+6. Do the same for Writing: **Submit**, then **Start Writing**, then write both tasks.
+
+If you close the app between sections, nothing is lost. **Home** shows the full exam so you can
+carry on later. Each section keeps its own saved clock, and no section can be skipped or repeated.
+
+![Home with Continue full exam](screenshots/full-continue.png)
+
+1. Click **Continue full exam** on Home to go on from where you stopped.
+2. **Discard full exam** deletes every section of that full exam.
+
+![Full results before Writing is graded](screenshots/full-results-ungraded.png)
+
+1. After Writing is submitted, the results page shows one row for each section. The overall band
+   is not shown until Writing has a band.
+2. Click **Grade Writing** and grade both tasks with Gemini (see
+   [Writing feedback (Gemini)](#writing-feedback-gemini)).
+
+![Full results with the overall band](screenshots/full-results.png)
+
+1. The overall band is the average of the Listening, Reading and Writing bands, rounded to the
+   nearest half band. It is marked **Estimated overall (without Speaking)** because it leaves out
+   Speaking.
+2. Each section has its own row with its band.
+3. Click **Detailed results** to open the full results of that section.
+
+---
+
+## 14. Updates
+
+When a newer version of the app is published, the app tells you. It checks once when it starts
+and then once a day. It only asks for the number of the latest release on GitHub and sends nothing
+about you. If the computer is offline, nothing is shown.
+
+![Home with the new version notice](screenshots/update-banner.png)
+
+1. A notice with the new version number appears at the top of **Home**.
+2. Click **Download** to open the release page in your browser, then download the installer for
+   your system and install it as described in the README.
+3. Click **Dismiss** to hide the notice for that version. It comes back when an even newer version
+   is published.
+
+![Settings with the update switch marked](screenshots/settings-updates.png)
+
+1. To stop the check, open **Settings** and untick **Tell me when a new version is out**. It takes
+   effect at once.
 
 ---
 

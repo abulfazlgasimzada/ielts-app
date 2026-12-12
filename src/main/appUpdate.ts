@@ -52,12 +52,13 @@ export function compareVersions(a: string, b: string): number {
 
 export async function checkLatestRelease(
   http: HttpLike,
-  current: string
+  current: string,
+  url: string = RELEASE_URL
 ): Promise<LatestRelease | null> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   try {
-    const res = await http(RELEASE_URL, {
+    const res = await http(url, {
       method: 'GET',
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'IELTS-App' },
       signal: controller.signal
@@ -66,14 +67,14 @@ export async function checkLatestRelease(
     if (!res.ok) return null
     const body = (await res.json()) as Record<string, unknown> | null
     if (typeof body !== 'object' || body === null) return null
-    const { tag_name: tag, html_url: url, prerelease, draft } = body
-    if (typeof tag !== 'string' || typeof url !== 'string') return null
+    const { tag_name: tag, html_url: pageUrl, prerelease, draft } = body
+    if (typeof tag !== 'string' || typeof pageUrl !== 'string') return null
     if (prerelease === true || draft === true) return null
     const parsed = parse(tag)
     if (!parsed || parsed.pre !== null) return null
-    if (!url.startsWith(ALLOWED_PREFIX)) return null
+    if (!pageUrl.startsWith(ALLOWED_PREFIX)) return null
     if (compareVersions(tag, current) <= 0) return null
-    return { version: tag.trim().replace(/^v/, ''), url }
+    return { version: tag.trim().replace(/^v/, ''), url: pageUrl }
   } catch {
     return null
   } finally {
@@ -92,6 +93,7 @@ export function createUpdateChecker(deps: {
   http: HttpLike
   current: string
   enabled: () => Promise<boolean>
+  url?: string
 }): UpdateChecker {
   let cached: LatestRelease | null = null
   let first: NodeJS.Timeout | undefined
@@ -99,7 +101,9 @@ export function createUpdateChecker(deps: {
 
   async function run(): Promise<void> {
     try {
-      cached = (await deps.enabled()) ? await checkLatestRelease(deps.http, deps.current) : null
+      cached = (await deps.enabled())
+        ? await checkLatestRelease(deps.http, deps.current, deps.url)
+        : null
     } catch {
       cached = null
     }
