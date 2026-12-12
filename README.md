@@ -1,13 +1,11 @@
-<p align="center"><img src="docs/icon.png" alt="Bandwise icon" width="128" height="128"></p>
-
-<h1 align="center">Bandwise</h1>
-
-<p align="center"><em>Free IELTS practice · by desttex</em></p>
-
 <p align="center">
-  A free desktop app for IELTS Reading, Listening and Writing practice,<br>
-  with an exam screen that works like the computer-delivered test.
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
+    <img src="docs/readme/hero.svg" alt="Bandwise: free IELTS practice for Reading, Listening and Writing" width="900">
+  </picture>
 </p>
+
+<p align="center"><em>by desttex</em></p>
 
 <p align="center">
   <a href="https://github.com/wdest/ielts-app/releases/latest"><img src="docs/buttons/download-macos.svg" alt="Download for macOS"></a>
@@ -19,17 +17,19 @@
   <a href="#how-to-use"><img src="docs/buttons/user-guide.svg" alt="User guide"></a>
   &nbsp;
   <a href="docs/content-format.md"><img src="docs/buttons/write-tests.svg" alt="Write your own tests"></a>
+  &nbsp;
+  <a href="#troubleshooting"><img src="docs/buttons/troubleshooting.svg" alt="Troubleshooting"></a>
 </p>
 
 ![Home screen](docs/screenshots/home.png)
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Contents
 
-1. [Azərbaycanca](#azərbaycanca)
-2. [What it is](#what-it-is)
-3. [Install](#install)
+1. [What it is](#what-it-is)
+2. [Install](#install)
+3. [Troubleshooting](#troubleshooting)
 4. [How to use](#how-to-use)
 5. [Writing feedback (Gemini)](#writing-feedback-gemini)
 6. [Test content](#test-content)
@@ -40,59 +40,278 @@
 11. [Author](#author)
 12. [License](#license)
 
----
-
-## Azərbaycanca
-
-IELTS-ə hazırlaşanlar üçün pulsuz masaüstü proqram (macOS və Windows). İmtahan ekranı real kompüter variantı kimidir: mətn və suallar yan-yana, işarələmə, qeydlər, taymer. İki rejim var: Practice (fasilə, dərhal yoxlama) və Real exam (fasiləsiz, avtomatik təhvil). Testlər ayrıca GitHub deposundan yüklənir və internet olmadan da işləyir. Proqramın interfeysi ingiliscədir.
-
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## What it is
 
 A desktop app for practising the IELTS test. It follows the look and behaviour of the computer-delivered exam: passage and questions side by side, highlighting, notes, a countdown timer and all the usual question types. Answers are scored and converted to a band estimate.
 
+<table>
+  <tr>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/timer.svg" alt="" width="36" height="36"><br>
+      <b>Practice or real exam</b><br>
+      <sub>Pause and check answers as you go, or sit the full section with official timing and auto submit.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/book.svg" alt="" width="36" height="36"><br>
+      <b>Reading and Listening</b><br>
+      <sub>All the usual question types, highlights, notes and a sound check before the audio starts.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/pen.svg" alt="" width="36" height="36"><br>
+      <b>Writing with feedback</b><br>
+      <sub>Task 1 and Task 2 editor with a word count. Optional band estimate with your own free Gemini key.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/headphones.svg" alt="" width="36" height="36"><br>
+      <b>Listening player</b><br>
+      <sub>One audio file per part, volume in the top bar and a transcript after you check your answers.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/chart.svg" alt="" width="36" height="36"><br>
+      <b>History</b><br>
+      <sub>A band chart over time, a list of attempts and a Review mistakes list.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/layers.svg" alt="" width="36" height="36"><br>
+      <b>Full exam</b><br>
+      <sub>Listening, Reading and Writing in one sitting with an estimated overall band (no Speaking).</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/save.svg" alt="" width="36" height="36"><br>
+      <b>Saved as you go</b><br>
+      <sub>If the app closes, the test continues where you stopped.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <img src="docs/readme/icons/lock.svg" alt="" width="36" height="36"><br>
+      <b>Private</b><br>
+      <sub>Everything stays on your computer. Writing goes to Google only when you press Grade.</sub>
+    </td>
+  </tr>
+</table>
+
+More on the Gemini part under [Writing feedback](#writing-feedback-gemini).
+
 ![The exam screen](docs/screenshots/exam.png)
 
-- **Practice mode:** pick the parts you want, use an optional timer, pause any time and check your answers with explanations.
-- **Real exam mode:** the full section with the official timing, no pause and an automatic submit.
-- **Reading, Listening and Writing:** Listening has a sound check, one audio file per part, a top bar with the audio status and volume, and a transcript after you check your answers in practice mode.
-- **Writing with feedback:** a Task 1 and Task 2 editor like the real test (word count, 60-minute exam timer, no spell check). For a band estimate on the four criteria you can add your own free Gemini key, see [Writing feedback](#writing-feedback-gemini).
-- **History:** a chart of your bands for Reading, Listening and Writing over time, a list of finished attempts and a Review mistakes list of your latest wrong answers.
-- **Full exam:** Listening, Reading and Writing in one sitting, with results only at the end and an estimated overall band (without Speaking).
-- **Saved as you go:** if the app closes or crashes, the test continues where you stopped. At most a few seconds of exam time are lost.
-- **Private:** everything stays on your computer. The app goes online to download test content and, only if you add a key, to check it and load the model list with Google; your answer, the task and the Task 1 image are sent only when you press Grade to get Writing feedback (see [Writing feedback](#writing-feedback-gemini)).
+<p align="center"><img src="docs/readme/demo.gif" alt="Short demo: open a test, answer, highlight, check answers and see the result" width="720"></p>
 
 All planned parts are ready: Reading, Listening, Writing, History and the full exam (see [Roadmap](#roadmap)).
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Install
 
-1. Download the installer for your system from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top of this page lead there too): the `Bandwise-<version>-mac.dmg` for macOS or the `Bandwise-<version>-windows-setup.exe` for Windows.
+Download the installer from the [latest release](https://github.com/wdest/ielts-app/releases/latest) (the buttons at the top lead there too): `Bandwise-<version>-mac.dmg` for macOS or `Bandwise-<version>-windows-setup.exe` for Windows.
 
-The builds are not code-signed yet, so the first launch shows a warning.
+- **macOS:** 13 Ventura or newer, Apple Silicon or Intel.
+- **Windows:** Windows 10 or 11, 64-bit.
+
+The builds are not code-signed yet, so the first launch shows a warning. That is expected; the steps below get past it. If something else goes wrong, see [Troubleshooting](#troubleshooting).
 
 **macOS**
 
-1. Open the `.dmg` and drag **Bandwise** to **Applications**.
-2. Open **Bandwise** from Applications. macOS says it can't check the app; click **Done** (or **OK**).
-3. Go to **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**, then confirm with your password. From now on the app opens normally.
-4. If macOS says the app **"is damaged and can't be opened"**, open **Terminal**, paste this line, press Enter, then open the app again:
+1. Open the `.dmg` and drag **Bandwise** to **Applications**, then eject the disk image.
+2. Open **Bandwise** from Applications. macOS shows **“Bandwise” Not Opened**; click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**. Confirm with your password. From then on the app opens normally.
+
+**Windows**
+
+1. Run the `Bandwise-<version>-windows-setup.exe` file. If the browser blocks the download, choose **Keep**.
+2. When SmartScreen appears, click **More info**, then **Run anyway**.
+3. Follow the setup and start the app from the desktop shortcut.
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
+
+## Troubleshooting
+
+The pictures below are illustrations of the system dialogs, not real screenshots. Your version of macOS or Windows may word things a little differently. Click a problem to open its steps.
+
+### macOS
+
+<details>
+<summary>“Bandwise” Not Opened: Apple could not verify “Bandwise” is free of malware that may harm your Mac or compromise your privacy</summary>
+
+This is the normal first-launch warning for an app that is not notarized. It also shows when you open the app straight from the disk image window.
+
+1. Click **Done**. Do not click Move to Trash.
+2. Drag **Bandwise** from the disk image to **Applications** first (and eject the disk image), then open it from Applications.
+3. Open **System Settings → Privacy & Security**, scroll down to the message about Bandwise and click **Open Anyway**.
+4. Enter your password, then open the app again.
+
+Or, instead of steps 3 and 4, open **Terminal**, paste `xattr -cr /Applications/Bandwise.app`, press Enter and open the app again.
+
+<p align="center"><img src="docs/readme/install/mac-cannot-verify.svg" alt="Illustration of the macOS dialog with the Done button marked" width="520"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+<p align="center"><img src="docs/readme/install/mac-open-anyway.svg" alt="Illustration of Privacy and Security with the Open Anyway button marked" width="520"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+</details>
+
+<details>
+<summary>There is no “Open Anyway” button</summary>
+
+The button only appears after you have tried to open the app.
+
+1. Open **Bandwise** from Applications once and click **Done** on the warning.
+2. Go to **System Settings → Privacy & Security** right away and scroll down.
+3. **Open Anyway** shows for about an hour after that attempt. If it is gone, open the app again to bring it back.
+
+</details>
+
+<details>
+<summary>“Bandwise” is damaged and can't be opened. You should move it to the Trash</summary>
+
+The app is not damaged. macOS has marked it as downloaded from the internet.
+
+1. Open **Terminal** (Applications → Utilities).
+2. Paste this line and press Enter:
 
    ```
    xattr -cr /Applications/Bandwise.app
    ```
 
-   It only removes the "downloaded from the internet" mark from the app; nothing else changes.
+3. Open the app again.
 
-**Windows**
+It only removes the "downloaded from the internet" mark from the app. Nothing else changes.
 
-1. Run the `Bandwise-<version>-windows-setup.exe` file.
-2. When SmartScreen appears, click **More info**, then **Run anyway**.
-3. Follow the setup and start the app from the desktop shortcut.
+<p align="center"><img src="docs/readme/install/mac-terminal.svg" alt="Illustration of Terminal with the command marked" width="520"><br><sub>Illustration, not a real screenshot.</sub></p>
 
----
+</details>
+
+<details>
+<summary>Settings are lost, or the app can't update itself</summary>
+
+This happens when the app runs straight from the disk image or the Downloads folder.
+
+1. Quit Bandwise (**Cmd+Q**).
+2. Open the `.dmg` and drag **Bandwise** to **Applications**.
+3. Eject the disk image (right-click it in Finder, then **Eject**).
+4. Start Bandwise from Applications.
+
+</details>
+
+<details>
+<summary>An item named “Bandwise” already exists, or “Bandwise” is in use</summary>
+
+You are replacing an older version while it is still running.
+
+1. Quit Bandwise with **Cmd+Q**. Closing the window is not enough.
+2. If it still seems to run, open **Activity Monitor**, select Bandwise and click the stop button.
+3. Drag the new **Bandwise** to **Applications** and choose **Replace**.
+
+</details>
+
+<details>
+<summary>“Bandwise” requires a newer version of macOS</summary>
+
+Bandwise needs **macOS 13 Ventura** or newer (Apple Silicon or Intel). Older systems can't run the app. Check yours under **Apple menu → About This Mac**.
+
+</details>
+
+<details>
+<summary>There is no sound in Listening</summary>
+
+1. Open **System Settings → Sound** and check that the right output device is selected and the volume is up.
+2. Make sure the Mac is not muted and headphones or Bluetooth speakers are connected.
+3. In the app, run the **sound check** at the start of the exam and move the **Volume** slider.
+4. Quit Bandwise (**Cmd+Q**) and open it again if the device changed while it was running.
+
+</details>
+
+### Windows
+
+<details>
+<summary>Bandwise-…-windows-setup.exe isn't commonly downloaded (Edge) or is an uncommon file (Chrome)</summary>
+
+The browser blocks files it has not seen often. The file is safe if you got it from the release page.
+
+1. Open the downloads list of the browser.
+2. Click **Keep** next to the file. In Edge, open the **…** menu next to it if you don't see it.
+3. If asked again, click **Keep anyway** (in Chrome: **Show more**, then **Keep anyway**).
+
+<p align="center"><img src="docs/readme/install/windows-keep-download.svg" alt="Illustration of the browser download warning with Keep and Keep anyway marked" width="620"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+</details>
+
+<details>
+<summary>Windows protected your PC</summary>
+
+This is SmartScreen, which warns about apps that are not signed yet.
+
+1. Click **More info**.
+2. Click **Run anyway**.
+3. Follow the setup.
+
+<p align="center"><img src="docs/readme/install/windows-smartscreen.svg" alt="Illustration of the SmartScreen dialog with More info and Run anyway marked" width="620"><br><sub>Illustration, not a real screenshot.</sub></p>
+
+</details>
+
+<details>
+<summary>There is no “Run anyway” button</summary>
+
+1. Close the dialog. Right-click the `.exe` file and choose **Properties**.
+2. At the bottom of the **General** tab tick **Unblock**, then click **OK**.
+3. Run the file again.
+
+If there is no **Unblock** box, or the button is still missing on a school or work PC, an administrator has blocked unsigned apps. Ask them to allow it, or use a personal computer.
+
+</details>
+
+<details>
+<summary>The file disappeared after downloading, or Windows Security removed a threat</summary>
+
+Antivirus programs sometimes flag unsigned apps by mistake.
+
+1. Open **Windows Security → Virus & threat protection → Protection history**.
+2. Find the Bandwise entry, open it and choose **Actions → Allow on device**.
+3. Download the installer again from the [release page](https://github.com/wdest/ielts-app/releases/latest) and run it.
+
+If you use another antivirus, add the installer to its exceptions list.
+
+</details>
+
+<details>
+<summary>Setup says Bandwise is running and can't continue</summary>
+
+1. Close Bandwise. Look for its icon in the system tray (the arrow near the clock) and quit it there.
+2. If setup still complains, press **Ctrl+Shift+Esc** to open Task Manager, select **Bandwise** and click **End task**.
+3. Click **Retry** in setup.
+
+</details>
+
+<details>
+<summary>This app can't run on your PC</summary>
+
+The installer is 64-bit for **Windows 10 or 11 on x64**. It does not run on 32-bit Windows, on Windows 7 or 8, or on ARM versions of Windows. Check **Settings → System → About**.
+
+</details>
+
+<details>
+<summary>How do I uninstall Bandwise?</summary>
+
+1. Open **Settings → Apps → Installed apps**.
+2. Find **Bandwise**, open its menu and click **Uninstall**.
+
+</details>
+
+### Both systems
+
+<details>
+<summary>Tests don't download</summary>
+
+1. Check that the computer is online. Open any website to be sure.
+2. Click **Check for updates** in **Library** again. A short network error often goes away on the second try.
+3. If a firewall, VPN or school or work proxy is in the way, allow Bandwise or try another network.
+4. Check that **Content address** in **Settings** is the default. **Reset** restores it.
+
+Tests you already downloaded keep working without internet.
+
+</details>
+
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## How to use
 
@@ -235,7 +454,7 @@ When a newer version is published, a notice with a **Download** button appears o
 
 ![New version notice](docs/screenshots/update-banner.png)
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Writing feedback (Gemini)
 
@@ -251,7 +470,7 @@ New to this? [How to get a free Gemini key](docs/guide.md#how-to-get-a-free-gemi
 
 ![Where to paste the key](docs/screenshots/gemini-key.png)
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Test content
 
@@ -262,7 +481,7 @@ Tests are not bundled with the app, apart from one original sample in `sample-co
 - **Changing the source:** Settings has a content URL field. It must start with `https://` and point to a `manifest.json`. **Reset** restores the default.
 - **Importing a folder:** **Import folder** installs tests from a local folder laid out like `sample-content/`.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Writing your own tests
 
@@ -290,7 +509,7 @@ npm run sample-audio
 
 It is a dev tool for the sample test only, and needs macOS.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Building from source
 
@@ -311,6 +530,7 @@ npm run lint
 npm test                          # unit tests
 npm run build && npm run test:e2e # end-to-end tests against the built app
 npm run build && npm run screenshots # refresh the annotated screenshots in the guides
+npm run build && npm run demo        # re-record docs/readme/demo.gif (needs ffmpeg)
 ```
 
 ### Release a new version
@@ -319,7 +539,7 @@ Bump `version` in `package.json`, commit, then `git tag v1.0.0` and `git push --
 
 After the workflow finishes, open the draft release on GitHub and press Publish.
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Roadmap
 
@@ -328,15 +548,13 @@ After the workflow finishes, open the draft release on GitHub and press Publish.
 - [x] Phase 3: Writing, with feedback from your own free Gemini API key
 - [x] Phase 4: attempt history, a full Listening → Reading → Writing exam, installers and CI
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Disclaimer
 
 This project is not affiliated with IELTS, the British Council, IDP or Cambridge.
 
-Bu layihənin IELTS, British Council, IDP və ya Cambridge ilə heç bir əlaqəsi yoxdur.
-
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## Author
 
@@ -348,7 +566,7 @@ Made by **desttex**.
   <a href="https://instagram.com/desttex.me"><img src="docs/buttons/instagram.svg" alt="Instagram: @desttex.me"></a>
 </p>
 
----
+<p align="center"><img src="docs/readme/divider.svg" alt="" width="540"></p>
 
 ## License
 

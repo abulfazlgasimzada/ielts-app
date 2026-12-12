@@ -25,6 +25,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "screenshots": "tsx scripts/take-screenshots.mts",
+    "demo": "tsx scripts/record-demo.mts",
     "sample-audio": "tsx scripts/make-sample-audio.ts",
     "sample-chart": "tsx scripts/make-sample-chart.mts",
     "icons": "tsx scripts/make-icons.mts"
